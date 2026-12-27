@@ -1,0 +1,278 @@
+import { useState } from 'react';
+import { GraduationCap, Moon, Sun, Loader2 } from 'lucide-react';
+import { useAuth } from '../lib/auth';
+import { useTheme } from '../lib/theme';
+import { configureDocumentLocale, countryOptions, currencyOptions, defaultCurrencyForCountry } from '../lib/regional-data';
+import { languageOptions, type LanguageCode } from '../lib/regional-data';
+import { timeZoneOptions } from '../lib/regional-data';
+import { translateCurrent } from '../lib/translations';
+
+type Mode = 'signin' | 'signup';
+
+export default function AuthScreen() {
+  const { signIn, signUpSchool, authError } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [mode, setMode] = useState<Mode>('signin');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [schoolCode, setSchoolCode] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [schoolName, setSchoolName] = useState('');
+  const [country, setCountry] = useState('Uganda');
+  const [currency, setCurrency] = useState('UGX');
+  const [preferredLanguage, setPreferredLanguage] = useState<LanguageCode>('en');
+  const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      let err: string | null;
+      if (mode === 'signin') {
+        err = await signIn(schoolCode, email, password);
+      } else {
+        err = await signUpSchool(email, password, fullName, schoolName, country, currency, timezone, preferredLanguage);
+      }
+      if (err) setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const inputClass =
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500';
+
+  return (
+    <div className="flex min-h-screen bg-slate-100 dark:bg-slate-950">
+      <div className="relative hidden flex-1 overflow-hidden bg-primary-900 lg:block">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-950 via-primary-800 to-sky-900" aria-hidden="true" />
+        <div className="relative z-10 flex h-full flex-col justify-between p-12">
+          <div className="flex items-center gap-3 text-white">
+            <div className="rounded-xl bg-primary-500 p-2.5">
+              <GraduationCap className="h-7 w-7" />
+            </div>
+            <span className="text-2xl font-bold tracking-tight">Saptech</span>
+          </div>
+          <div className="max-w-md text-white">
+            <h1 className="text-4xl font-bold leading-tight">{translateCurrent("Run your whole school from one place.")}</h1>
+            <p className="mt-4 text-lg text-primary-100">
+              Students, attendance, exams, and fees — securely separated for every school, in every country.
+            </p>
+          </div>
+          <p className="text-sm text-primary-200">Trusted multi-tenant school management platform</p>
+        </div>
+      </div>
+
+      <div className="flex flex-1 items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md">
+          <div className="mb-8 flex items-center justify-between">
+            <div className="flex items-center gap-2 lg:hidden">
+              <div className="rounded-lg bg-primary-600 p-2">
+                <GraduationCap className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-xl font-bold text-slate-900 dark:text-white">Saptech</span>
+            </div>
+            <button
+              onClick={toggleTheme}
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"
+              aria-label={translateCurrent('Toggle dark mode')}
+            >
+              {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
+          </div>
+
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            {translateCurrent(mode === 'signin' ? 'Welcome back' : 'Register your school')}
+          </h2>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            {mode === 'signin'
+              ? 'Sign in to your school dashboard.'
+              : 'Create your school account to get started.'}
+          </p>
+
+          {(error || authError) && (
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+            >
+              {error ?? authError}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {mode === 'signin' && (
+              <div>
+                <label htmlFor="auth-school-code" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  {translateCurrent("School code")}
+                </label>
+                <input
+                  id="auth-school-code"
+                  className={inputClass}
+                  value={schoolCode}
+                  onChange={(e) => setSchoolCode(e.target.value.toUpperCase())}
+                  autoComplete="organization"
+                  maxLength={16}
+                  pattern="([A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})"
+                  placeholder={translateCurrent("School code")}
+                  required
+                />
+              </div>
+            )}
+            {mode === 'signup' && (
+              <>
+                <div>
+                  <label htmlFor="auth-full-name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {translateCurrent("Your full name")}
+                  </label>
+                  <input
+                    id="auth-full-name"
+                    className={inputClass}
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Jane Nakato"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="auth-school-name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {translateCurrent("School name")}
+                  </label>
+                  <input
+                    id="auth-school-name"
+                    className={inputClass}
+                    value={schoolName}
+                    onChange={(e) => setSchoolName(e.target.value)}
+                    placeholder="Saptech Academy"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="auth-country" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                      {translateCurrent("Country")}
+                    </label>
+                    <select
+                      id="auth-country"
+                      className={inputClass}
+                      value={country}
+                      onChange={(e) => {
+                        setCountry(e.target.value);
+                        setCurrency(defaultCurrencyForCountry(e.target.value));
+                        configureDocumentLocale(preferredLanguage, e.target.value);
+                      }}
+                      required
+                    >
+                      {countryOptions.map((option) => (
+                        <option key={option.code} value={option.name}>{option.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="auth-timezone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                      {translateCurrent("School time zone")}
+                    </label>
+                    <select id="auth-timezone" className={inputClass} value={timezone} onChange={(e) => setTimezone(e.target.value)} required>
+                      {timeZoneOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="auth-language" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                      {translateCurrent("Interface language")}
+                    </label>
+                    <select
+                      id="auth-language"
+                      className={inputClass}
+                      value={preferredLanguage}
+                      onChange={(e) => {
+                        const language = e.target.value as LanguageCode;
+                        setPreferredLanguage(language);
+                        configureDocumentLocale(language, country);
+                      }}
+                      required
+                    >
+                      {languageOptions.map((option) => <option key={option.code} value={option.code}>{option.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="auth-currency" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                      {translateCurrent("Currency")}
+                    </label>
+                    <select
+                      id="auth-currency"
+                      className={inputClass}
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value)}
+                      required
+                    >
+                      {currencyOptions.map((option) => (
+                        <option key={option.code} value={option.code}>
+                          {option.name} ({option.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </>
+            )}
+            <div>
+              <label htmlFor="auth-email" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                {translateCurrent("Email address")}
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                className={inputClass}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@school.com"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="auth-password" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                {translateCurrent("Password")}
+              </label>
+              <input
+                id="auth-password"
+                type="password"
+                className={inputClass}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                minLength={12}
+                required
+              />
+            </div>
+            <button type="submit" className="btn-primary w-full py-2.5" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {translateCurrent(mode === 'signin' ? 'Sign in' : 'Create school account')}
+            </button>
+          </form>
+
+          {mode === 'signup' && (
+            <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+              Your school code will be available in Settings after registration. Share it with your staff so they can sign in.
+            </p>
+          )}
+          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
+            <button
+              onClick={() => {
+                setMode(mode === 'signin' ? 'signup' : 'signin');
+                setError(null);
+              }}
+              className="font-semibold text-primary-600 hover:underline dark:text-primary-400"
+            >
+              {translateCurrent(mode === 'signin' ? 'Register your school' : 'Sign in')}
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

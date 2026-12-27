@@ -1,0 +1,26 @@
+import { z } from 'zod';
+import { isSupportedCountry, isSupportedCurrency, isSupportedTimeZone, supportedLanguages } from '../utils/regional-data.js';
+
+const password = z.string().min(12).max(128);
+const email = z.string().trim().email().max(254).transform((value) => value.toLowerCase());
+export const languagePreferenceSchema = z.object({
+  preferred_language: z.enum(supportedLanguages),
+}).strict();
+
+export const signInSchema = z.object({
+  school_code: z.string().trim().regex(/^(?:[A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})$/).transform((value) => value.toUpperCase()),
+  email,
+  password: z.string().min(1).max(128),
+});
+
+export const registerSchema = z.object({
+  email,
+  password,
+  full_name: z.string().trim().min(2).max(120),
+  school_name: z.string().trim().min(2).max(160),
+  country: z.string().trim().min(2).max(80).refine(isSupportedCountry, 'Choose a supported country.'),
+  currency: z.string().trim().regex(/^[A-Za-z]{3}$/).transform((value) => value.toUpperCase())
+    .refine(isSupportedCurrency, 'Choose a supported ISO currency code.'),
+  timezone: z.string().trim().min(1).max(100).refine(isSupportedTimeZone, 'Choose a valid time zone.'),
+  preferred_language: z.enum(supportedLanguages),
+});

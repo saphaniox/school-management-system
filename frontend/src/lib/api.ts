@@ -1,0 +1,263 @@
+import type {
+  Announcement,
+  Attendance,
+  Exam,
+  FeeStructure,
+  Invoice,
+  Mark,
+  Payment,
+  Profile,
+  PlatformAdmin,
+  PlatformAdminAccount,
+  PlatformAuditEvent,
+  PlatformOverview,
+  PlatformSchool,
+  School,
+  SchoolClass,
+  Staff,
+  StaffAccessRequest,
+  StaffAccessStatus,
+  Student,
+  Subject,
+  TaxRate,
+  Term,
+} from './models';
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+interface AuthContext {
+  profile: Profile;
+  school: School;
+}
+
+export interface ResourcePage<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api${path}`, {
+    ...init,
+    headers,
+    credentials: 'include',
+  });
+  if (response.status === 204) return undefined as T;
+  const payload: unknown = await response.json();
+  if (!response.ok) {
+    const message =
+      typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
+        ? payload.error
+        : `Request failed with status ${response.status}.`;
+    throw new ApiError(message, response.status);
+  }
+  return payload as T;
+}
+
+export function errorMessage(error: unknown, fallback = 'Request failed.'): string {
+  return error instanceof Error ? error.message : fallback;
+}
+
+function queryString(params: Record<string, string | number | undefined>) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) query.set(key, String(value));
+  }
+  const value = query.toString();
+  return value ? `?${value}` : '';
+}
+
+async function listAllPages<T>(path: string, filters: Record<string, string | number | undefined>) {
+  const items: T[] = [];
+  let page = 1;
+  let total = 0;
+  do {
+    const result = await request<ResourcePage<T>>(
+      `${path}${queryString({ ...filters, page, limit: 1000 })}`
+    );
+    items.push(...result.items);
+    total = result.total;
+    if (result.items.length === 0) break;
+    page += 1;
+  } while (items.length < total);
+  return items;
+}
+
+export const api = {
+  auth: {
+    me: () => request<AuthContext>('/auth/me'),
+    login: (school_code: string, email: string, password: string) =>
+      request<AuthContext>('/auth/login', { method: 'POST', body: JSON.stringify({ school_code, email, password }) }),
+    register: (input: {
+      email: string;
+      password: string;
+      full_name: string;
+      school_name: string;
+      country: string;
+      currency: string;
+      timezone: string;
+      preferred_language: string;
+    }) => request<AuthContext>('/auth/register', { method: 'POST', body: JSON.stringify(input) }),
+    updateLanguage: (preferred_language: Profile['preferred_language']) =>
+      request<AuthContext>('/auth/preferences', {
+        method: 'PATCH',
+        body: JSON.stringify({ preferred_language }),
+      }),
+    logout: () => request<void>('/auth/logout', { method: 'POST' }),
+    acceptInvitation: (school_code: string, token: string, password: string) =>
+      request<AuthContext>('/auth/accept-invitation', {
+        method: 'POST',
+        body: JSON.stringify({ school_code, token, password }),
+      }),
+    changePassword: (current_password: string, new_password: string) =>
+      request<AuthContext>('/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ current_password, new_password }),
+      }),
+  },
+  platformAuth: {
+    me: () => request<PlatformAdmin>('/platform-auth/me'),
+    login: (email: string, password: string) =>
+      request<PlatformAdmin>('/platform-auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      }),
+    logout: () => request<void>('/platform-auth/logout', { method: 'POST' }),
+    changePassword: (current_password: string, new_password: string) =>
+      request<void>('/platform-auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ current_password, new_password }),
+      }),
+  },
+  platform: {
+    overview: () => request<PlatformOverview>('/platform/overview'),
+    schools: (filters: Record<string, string | number | undefined> = {}) =>
+      request<ResourcePage<PlatformSchool>>(`/platform/schools${queryString(filters)}`),
+    school: (id: string) => request<PlatformSchool>(`/platform/schools/${id}`),
+    setSchoolStatus: (id: string, status: 'active' | 'suspended') =>
+      request<{ changed: boolean; school_name: string | null; status: string }>(`/platform/schools/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      }),
+    admins: () => request<PlatformAdminAccount[]>('/platform/admins'),
+    createAdmin: (input: {
+      email: string;
+      full_name: string;
+      password: string;
+      role: PlatformAdmin['role'];
+    }) => request<PlatformAdmin>('/platform/admins', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+    setAdminActive: (id: string, active: boolean) =>
+      request<{ changed: boolean; email: string; active: boolean }>(`/platform/admins/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ active }),
+      }),
+    resetAdminPassword: (id: string, password: string) =>
+      request<{ email: string; active: boolean }>(`/platform/admins/${id}/password`, {
+        method: 'PATCH',
+        body: JSON.stringify({ password }),
+      }),
+    audit: (filters: Record<string, string | number | undefined> = {}) =>
+      request<ResourcePage<PlatformAuditEvent>>(`/platform/audit${queryString(filters)}`),
+  },
+  list: {
+    students: (filters: Record<string, string | number | undefined> = {}) =>
+      listAllPages<Student>('/students', filters),
+    studentsPage: (filters: Record<string, string | number | undefined>) =>
+      request<ResourcePage<Student>>(`/students${queryString(filters)}`),
+    staff: (filters: Record<string, string | undefined> = {}) => request<Staff[]>(`/staff${queryString(filters)}`),
+    classes: () => request<SchoolClass[]>('/classes'),
+    subjects: () => request<Subject[]>('/subjects'),
+    terms: () => request<Term[]>('/academic-terms'),
+    attendance: (filters: Record<string, string | undefined>) =>
+      request<Attendance[]>(`/attendance${queryString(filters)}`),
+    attendancePage: (filters: Record<string, string | number | undefined>) =>
+      request<ResourcePage<Attendance>>(`/attendance${queryString(filters)}`),
+    exams: () => request<Exam[]>('/exams'),
+    marks: (filters: Record<string, string | undefined>) => request<Mark[]>(`/marks${queryString(filters)}`),
+    feeStructures: () => request<FeeStructure[]>('/fee-structures'),
+    taxRates: () => request<TaxRate[]>('/tax-rates'),
+    invoices: () => request<Invoice[]>('/invoices'),
+    payments: () => request<Payment[]>('/payments'),
+    announcements: () => request<Announcement[]>('/announcements'),
+    users: () => request<Pick<Profile, 'id' | 'full_name'>[]>('/users'),
+    staffAccess: () => request<StaffAccessStatus[]>('/staff-access'),
+  },
+  create: {
+    student: (body: Partial<Student>) => request<Student>('/students', { method: 'POST', body: JSON.stringify(body) }),
+    staff: (body: Partial<Staff>) => request<Staff>('/staff', { method: 'POST', body: JSON.stringify(body) }),
+    class: (body: Partial<SchoolClass>) => request<SchoolClass>('/classes', { method: 'POST', body: JSON.stringify(body) }),
+    subject: (body: Partial<Subject>) => request<Subject>('/subjects', { method: 'POST', body: JSON.stringify(body) }),
+    term: (body: Partial<Term>) => request<Term>('/academic-terms', { method: 'POST', body: JSON.stringify(body) }),
+    exam: (body: Partial<Exam>) => request<Exam>('/exams', { method: 'POST', body: JSON.stringify(body) }),
+    feeStructure: (body: Partial<FeeStructure>) =>
+      request<FeeStructure>('/fee-structures', { method: 'POST', body: JSON.stringify(body) }),
+    invoice: (body: {
+      student_id: string;
+      term_id: string | null;
+      total_amount: number;
+      category: string;
+      tax_rate_id: string | null;
+    }) =>
+      request<Invoice>('/invoices', { method: 'POST', body: JSON.stringify(body) }),
+    payment: (body: {
+      invoice_id: string;
+      amount: number;
+      transaction_currency: string;
+      exchange_rate: number;
+      method: string;
+      reference: string | null;
+    }) =>
+      request<Payment>('/payments', { method: 'POST', body: JSON.stringify(body) }),
+    taxRate: (body: { name: string; rate: number; is_inclusive: boolean }) =>
+      request<TaxRate>('/tax-rates', { method: 'POST', body: JSON.stringify(body) }),
+    announcement: (body: { title: string; body: string; pinned: boolean }) =>
+      request<Announcement>('/announcements', { method: 'POST', body: JSON.stringify(body) }),
+  },
+  update: {
+    student: (id: string, body: Partial<Student>) =>
+      request<Student>(`/students/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    staff: (id: string, body: Partial<Staff>) =>
+      request<Staff>(`/staff/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    term: (id: string, body: Partial<Term>) =>
+      request<Term>(`/academic-terms/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    announcement: (id: string, body: Partial<Announcement>) =>
+      request<Announcement>(`/announcements/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    school: (body: Partial<School>) => request<School>('/schools/me', { method: 'PATCH', body: JSON.stringify(body) }),
+    taxRate: (id: string, body: Partial<TaxRate>) =>
+      request<TaxRate>(`/tax-rates/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  },
+  remove: (resource: string, id: string) =>
+    request<void>(`/${resource}/${id}`, { method: 'DELETE' }),
+  provisionStaffAccess: (staffId: string, input: StaffAccessRequest) =>
+    request<{ method: StaffAccessRequest['method']; role: StaffAccessRequest['role'] }>(
+      `/staff-access/${staffId}`,
+      { method: 'POST', body: JSON.stringify(input) }
+    ),
+  saveAttendance: (class_id: string, date: string, rows: { student_id: string; status: Attendance['status'] }[]) =>
+    request<void>('/attendance/batch', { method: 'POST', body: JSON.stringify({ class_id, date, rows }) }),
+  saveMarks: (exam_id: string, rows: { student_id: string; score: number }[]) =>
+    request<void>('/marks/batch', { method: 'POST', body: JSON.stringify({ exam_id, rows }) }),
+  dashboard: (date: string) =>
+    request<{
+      students: number;
+      classes: number;
+      attendance_total: number;
+      attendance_present: number;
+      billed: number | null;
+      collected: number | null;
+    }>(`/dashboard${queryString({ date })}`),
+};

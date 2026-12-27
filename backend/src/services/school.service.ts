@@ -1,0 +1,24 @@
+import { HttpError } from '../utils/http-error.js';
+import { getDashboard, updateSchool } from '../models/school.model.js';
+import { updateTenantDirectoryMetadata } from '../database/tenant-registry.model.js';
+import { currentTenantContext } from '../database/tenant-context.js';
+
+export async function saveSchool(
+  schoolId: string,
+  actorId: string,
+  payload: Record<string, unknown>
+) {
+  if (Object.keys(payload).length === 0) throw new HttpError(400, 'No changes were provided.');
+  const school = await updateSchool(schoolId, actorId, payload);
+  if (!school) throw new HttpError(404, 'School not found.');
+  const tenant = currentTenantContext();
+  if (!tenant) throw new Error('Updating school directory metadata requires a tenant context.');
+  await updateTenantDirectoryMetadata(schoolId, {
+    ...school,
+  });
+  return school;
+}
+
+export function getSchoolDashboard(schoolId: string, date: string | null, includeFinance: boolean) {
+  return getDashboard(schoolId, date, includeFinance);
+}

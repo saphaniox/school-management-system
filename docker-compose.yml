@@ -1,0 +1,83 @@
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    command: ["node", "backend/dist/database/migrate.js"]
+    restart: "no"
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in Coolify}
+      REGISTRY_DATABASE_URL: ${REGISTRY_DATABASE_URL:?Set REGISTRY_DATABASE_URL in Coolify}
+      REGISTRY_MIGRATIONS_DATABASE_URL: ${REGISTRY_MIGRATIONS_DATABASE_URL:?Set REGISTRY_MIGRATIONS_DATABASE_URL in Coolify}
+      TENANT_DATABASE_URL: ${TENANT_DATABASE_URL:?Set TENANT_DATABASE_URL in Coolify}
+      TENANT_DATABASE_PROVISIONER_URL: ${TENANT_DATABASE_PROVISIONER_URL:?Set TENANT_DATABASE_PROVISIONER_URL in Coolify}
+      TENANT_RUNTIME_SECRET: ${TENANT_RUNTIME_SECRET:?Set TENANT_RUNTIME_SECRET in Coolify}
+      DATABASE_SSL: ${DATABASE_SSL:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      STORAGE_DIR: /app/private-uploads
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    restart: unless-stopped
+    expose:
+      - "4000"
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in Coolify}
+      REGISTRY_DATABASE_URL: ${REGISTRY_DATABASE_URL:?Set REGISTRY_DATABASE_URL in Coolify}
+      REGISTRY_MIGRATIONS_DATABASE_URL: ${REGISTRY_MIGRATIONS_DATABASE_URL:?Set REGISTRY_MIGRATIONS_DATABASE_URL in Coolify}
+      TENANT_DATABASE_URL: ${TENANT_DATABASE_URL:?Set TENANT_DATABASE_URL in Coolify}
+      TENANT_DATABASE_PROVISIONER_URL: ${TENANT_DATABASE_PROVISIONER_URL:?Set TENANT_DATABASE_PROVISIONER_URL in Coolify}
+      TENANT_RUNTIME_SECRET: ${TENANT_RUNTIME_SECRET:?Set TENANT_RUNTIME_SECRET in Coolify}
+      DATABASE_SSL: ${DATABASE_SSL:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      STORAGE_DIR: /app/private-uploads
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
+    volumes:
+      - private_uploads:/app/private-uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/api/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  private_uploads:

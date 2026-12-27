@@ -1,0 +1,171 @@
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import { createSchoolAndOwner, createSession, deleteSession, findUserByEmail, findUserAndSchoolBySession, updatePreferredLanguage } from '../models/auth.model.js';
+import { inTransaction } from '../database/pool.js';
+import { writeAudit } from '../models/audit.model.js';
+import { env } from '../config/env.js';
+import { HttpError } from '../utils/http-error.js';
+import { acceptInvitationAndCreateUser, changeUserPassword, findUserPassword } from '../models/staff-access.model.js';
+import { currentTenantContext, withTenantContext } from '../database/tenant-context.js';
+import { activateTenant, createTenantRecord, findTenantBySchoolCode, removeTenantRecord } from '../database/tenant-registry.model.js';
+import { dropTenantDatabase, provisionTenantDatabase } from '../database/migrations.js';
+
+const dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
+
+function hashToken(token: string) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function newSessionToken() {
+  return randomBytes(32).toString('base64url');
+}
+
+function sessionCookieValue(schoolCode: string, token: string) {
+  return `${schoolCode}.${token}`;
+}
+
+async function persistSession(userId: string) {
+  const token = newSessionToken();
+  const expiresAt = new Date(Date.now() + env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
+  await createSession(userId, hashToken(token), expiresAt);
+  return token;
+}
+
+export async function signIn(schoolCode: string, email: string, password: string) {
+  const tenant = await findTenantBySchoolCode(schoolCode);
+  const user = tenant
+    ? await withTenantContext(tenant, () => findUserByEmail(email))
+    : undefined;
+  const valid = await bcrypt.compare(password, user?.password_hash ?? dummyPasswordHash);
+  if (!tenant || !user || !valid) throw new HttpError(401, 'Invalid school code, email, or password.');
+  return withTenantContext(tenant, async () => {
+    const token = await persistSession(user.id);
+    const context = await findUserAndSchoolBySession(hashToken(token), tenant.schoolCode);
+    if (!context) {
+      await deleteSession(hashToken(token));
+      throw new HttpError(401, 'Your school account is not available.');
+    }
+    return { token: sessionCookieValue(tenant.schoolCode, token), context };
+  });
+}
+
+export async function registerSchool(input: {
+  email: string;
+  password: string;
+  full_name: string;
+  school_name: string;
+  country: string;
+  currency: string;
+  timezone: string;
+  preferred_language: string;
+}) {
+  const passwordHash = await bcrypt.hash(input.password, 12);
+  const schoolId = randomUUID();
+  const tenant = {
+    id: schoolId,
+    schoolCode: randomBytes(8).toString('hex').toUpperCase(),
+    databaseName: `school_${schoolId.replace(/-/g, '')}`,
+  };
+  await createTenantRecord(tenant, {
+    name: input.school_name,
+    country: input.country,
+    ownerEmail: input.email,
+  });
+  let provisioned = false;
+  try {
+    await provisionTenantDatabase(tenant);
+    provisioned = true;
+    const result = await withTenantContext(tenant, async () => {
+      const created = await inTransaction(async (client) => {
+        const ownerContext = await createSchoolAndOwner(client, {
+          schoolId,
+          email: input.email,
+          passwordHash,
+          fullName: input.full_name,
+          schoolName: input.school_name,
+          country: input.country,
+          currency: input.currency,
+          timezone: input.timezone,
+          preferredLanguage: input.preferred_language,
+        });
+        await writeAudit(client, {
+          schoolId,
+          actorId: ownerContext.profile.id,
+          action: 'create',
+          entity: 'school',
+          entityId: schoolId,
+        });
+        return ownerContext;
+      });
+      const token = await persistSession(created.profile.id);
+      const context = await findUserAndSchoolBySession(hashToken(token), tenant.schoolCode);
+      if (!context) throw new HttpError(500, 'The school account could not be initialized.');
+      return { token: sessionCookieValue(tenant.schoolCode, token), context };
+    });
+    await activateTenant(schoolId);
+    return result;
+  } catch (error) {
+    if (provisioned) await dropTenantDatabase(tenant.databaseName);
+    await removeTenantRecord(schoolId);
+    throw error;
+  }
+}
+
+export async function acceptStaffInvitation(schoolCode: string, token: string, password: string) {
+  const tenant = await findTenantBySchoolCode(schoolCode);
+  if (!tenant) throw new HttpError(410, 'This invitation is invalid, expired, or already used.');
+  const passwordHash = await bcrypt.hash(password, 12);
+  return withTenantContext(tenant, async () => {
+    const created = await acceptInvitationAndCreateUser(hashToken(token), passwordHash);
+    const sessionToken = await persistSession(created.userId);
+    const context = await findUserAndSchoolBySession(hashToken(sessionToken), tenant.schoolCode);
+    if (!context) {
+      await deleteSession(hashToken(sessionToken));
+      throw new HttpError(401, 'Your school account is not available.');
+    }
+    return {
+      token: sessionCookieValue(tenant.schoolCode, sessionToken),
+      context,
+    };
+  });
+}
+
+export async function changeOwnPassword(
+  userId: string,
+  sessionTokenHash: string,
+  currentPassword: string,
+  newPassword: string
+) {
+  const user = await findUserPassword(userId);
+  if (!user || !(await bcrypt.compare(currentPassword, user.password_hash))) {
+    throw new HttpError(400, 'Current password is incorrect.');
+  }
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await changeUserPassword(userId, sessionTokenHash, passwordHash);
+  const tenant = currentTenantContext();
+  if (!tenant) throw new Error('Password changes require an authenticated tenant context.');
+  const context = await findUserAndSchoolBySession(sessionTokenHash, tenant.schoolCode);
+  if (!context) throw new HttpError(401, 'Your account is no longer available.');
+  return context;
+}
+
+export async function signOut(tokenHash: string) {
+  await deleteSession(tokenHash);
+}
+
+export async function getSessionContext(tokenHash: string) {
+  const tenant = currentTenantContext();
+  if (!tenant) throw new Error('Session lookups require an authenticated tenant context.');
+  return findUserAndSchoolBySession(tokenHash, tenant.schoolCode);
+}
+
+export async function updateLanguagePreference(userId: string, tokenHash: string, language: string) {
+  await updatePreferredLanguage(userId, language);
+  const tenant = currentTenantContext();
+  if (!tenant) throw new Error('Language updates require an authenticated tenant context.');
+  const context = await findUserAndSchoolBySession(tokenHash, tenant.schoolCode);
+  if (!context) throw new HttpError(401, 'Your account is no longer available.');
+  return context;
+}
+
+export { hashToken };

@@ -1,0 +1,48 @@
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import helmet from 'helmet';
+import { env } from './config/env.js';
+import authRoutes from './routes/auth.routes.js';
+import resourceRoutes from './routes/resource.routes.js';
+import schoolRoutes from './routes/school.routes.js';
+import academicRoutes from './routes/academic.routes.js';
+import fileRoutes from './routes/files.routes.js';
+import staffAccessRoutes from './routes/staff-access.routes.js';
+import platformAdminAuthRoutes from './routes/platform-admin-auth.routes.js';
+import platformAdminRoutes from './routes/platform-admin.routes.js';
+import { errorHandler } from './middleware/error-handler.js';
+import { requireTrustedOrigin } from './middleware/require-origin.js';
+import { registryPool } from './database/registry-pool.js';
+
+const app = express();
+app.set('trust proxy', env.TRUST_PROXY);
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(cors({
+  origin: env.APP_ORIGIN,
+  credentials: true,
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type'],
+}));
+app.use(cookieParser());
+app.use(express.json({ limit: '1mb' }));
+app.use('/api', requireTrustedOrigin);
+
+app.get('/api/health', async (_req, res) => {
+  await registryPool.query('SELECT 1 FROM tenants LIMIT 0');
+  res.json({ status: 'ok' });
+});
+app.use('/api/auth', authRoutes);
+app.use('/api/platform-auth', platformAdminAuthRoutes);
+app.use('/api/platform', platformAdminRoutes);
+app.use('/api/schools', schoolRoutes);
+app.use('/api', academicRoutes);
+app.use('/api/files', fileRoutes);
+app.use('/api/staff-access', staffAccessRoutes);
+app.use('/api', resourceRoutes);
+
+app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }));
+app.use(errorHandler);
+
+export default app;
