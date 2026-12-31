@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { pool } from '../database/pool.js';
 import { writeAudit } from './audit.model.js';
 import type { ResourceDefinition } from '../services/resource-definitions.js';
+import { teacherResourceScope } from '../services/resource-access.js';
 import { inTransaction } from '../database/pool.js';
 import { calculateTax } from '../utils/money.js';
 import { HttpError } from '../utils/http-error.js';
@@ -13,10 +14,17 @@ export async function listResource(
   orderBy: string,
   limit: number,
   page?: number,
-  search?: string
+  search?: string,
+  teacherUserId?: string,
+  selectOverride?: string
 ) {
-  const values: unknown[] = [schoolId];
+  const select = selectOverride ?? definition.select;
+  const values: unknown[] = teacherUserId ? [schoolId, teacherUserId] : [schoolId];
   const where = ['school_id = $1'];
+  if (teacherUserId) {
+    const scope = teacherResourceScope(definition.table);
+    if (scope) where.push(scope);
+  }
   const stableOrderBy = `${orderBy}, id ASC`;
   for (const [field, value] of Object.entries(filters)) {
     values.push(value);
@@ -32,7 +40,7 @@ export async function listResource(
   if (page === undefined) {
     values.push(limit);
     const result = await pool.query(
-      `SELECT ${definition.select} FROM ${definition.table}
+      `SELECT ${select} FROM ${definition.table}
         WHERE ${whereClause}
         ORDER BY ${stableOrderBy}
         LIMIT $${values.length}`,
@@ -46,7 +54,7 @@ export async function listResource(
   values.push(limit, offset);
   const [result, countResult] = await Promise.all([
     pool.query(
-      `SELECT ${definition.select} FROM ${definition.table}
+      `SELECT ${select} FROM ${definition.table}
         WHERE ${whereClause}
         ORDER BY ${stableOrderBy}
         LIMIT $${values.length - 1} OFFSET $${values.length}`,
@@ -69,9 +77,16 @@ export async function createResource(
   definition: ResourceDefinition,
   schoolId: string,
   actorId: string,
+  actorRole: string,
   payload: Record<string, unknown>
 ) {
   return inTransaction(async (client) => {
+    if (definition.table === 'exams' && actorRole === 'teacher') {
+      const classId = payload.class_id;
+      if (typeof classId !== 'string' || !await teacherOwnsClass(client, schoolId, actorId, classId)) {
+        throw new HttpError(403, 'Teachers can only create exams for their assigned classes.');
+      }
+    }
     if (definition.table === 'academic_terms' && payload.is_current === true) {
       await client.query('UPDATE academic_terms SET is_current = false WHERE school_id = $1', [schoolId]);
     }
@@ -152,10 +167,26 @@ export async function updateResource(
   definition: ResourceDefinition,
   schoolId: string,
   actorId: string,
+  actorRole: string,
   id: string,
   payload: Record<string, unknown>
 ) {
   return inTransaction(async (client) => {
+    if (definition.table === 'exams' && actorRole === 'teacher') {
+      const existing = await client.query<{ class_id: string | null }>(
+        'SELECT class_id FROM exams WHERE id = $1 AND school_id = $2 FOR UPDATE',
+        [id, schoolId]
+      );
+      const oldClassId = existing.rows[0]?.class_id;
+      const nextClassId = payload.class_id === undefined ? oldClassId : payload.class_id;
+      if (
+        !oldClassId || typeof nextClassId !== 'string' ||
+        !await teacherOwnsClass(client, schoolId, actorId, oldClassId) ||
+        !await teacherOwnsClass(client, schoolId, actorId, nextClassId)
+      ) {
+        throw new HttpError(403, 'Teachers can only edit exams for their assigned classes.');
+      }
+    }
     if (definition.table === 'tax_rates' && payload.is_active === false) {
       const assignedFees = await client.query(
         'SELECT 1 FROM fee_structures WHERE school_id = $1 AND tax_rate_id = $2 LIMIT 1',
@@ -197,6 +228,15 @@ export async function updateResource(
     });
     return row;
   });
+}
+
+async function teacherOwnsClass(client: PoolClient, schoolId: string, teacherUserId: string, classId: string) {
+  const assigned = await client.query(
+    `SELECT 1 FROM classes c JOIN staff s ON s.id = c.class_teacher_id AND s.school_id = c.school_id
+      WHERE c.id = $1 AND c.school_id = $2 AND s.user_id = $3`,
+    [classId, schoolId, teacherUserId]
+  );
+  return Boolean(assigned.rowCount);
 }
 
 export async function deleteResource(

@@ -170,6 +170,7 @@ export default function Exams() {
           </div>
         ) : (
           <div className="card overflow-hidden">
+            <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-800/60">
                 <tr>
@@ -216,6 +217,7 @@ export default function Exams() {
                 })}
               </tbody>
             </table>
+            </div>
             {canEdit && (
               <div className="flex justify-end border-t border-slate-100 px-4 py-3 dark:border-slate-800">
                 <button
@@ -320,7 +322,7 @@ export default function Exams() {
               required
             />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Class")}>
               <select className="input" value={form.class_id} onChange={(e) => setForm({ ...form, class_id: e.target.value })}>
                 <option value="">Whole school</option>
@@ -346,7 +348,7 @@ export default function Exams() {
               </select>
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Term (optional)")}>
               <select className="input" value={form.term_id} onChange={(e) => setForm({ ...form, term_id: e.target.value })}>
                 <option value="">{translateCurrent("None")}</option>

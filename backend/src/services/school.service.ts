@@ -19,6 +19,6 @@ export async function saveSchool(
   return school;
 }
 
-export function getSchoolDashboard(schoolId: string, date: string | null, includeFinance: boolean) {
-  return getDashboard(schoolId, date, includeFinance);
+export function getSchoolDashboard(schoolId: string, date: string | null, actorRole: string, actorId: string) {
+  return getDashboard(schoolId, date, actorRole, actorId);
 }

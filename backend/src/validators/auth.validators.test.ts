@@ -1,6 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { registerSchema, signInSchema } from './auth.validators.js';
+import { completePasswordResetSchema, registerSchema, requestPasswordResetSchema, signInSchema } from './auth.validators.js';
+
+test('password recovery accepts current and legacy school codes and normalizes email', () => {
+  const result = requestPasswordResetSchema.safeParse({
+    school_code: 'a1b2c3d4e5',
+    email: 'Owner@School.com',
+  });
+  assert.equal(result.success, true);
+  if (result.success) {
+    assert.equal(result.data.school_code, 'A1B2C3D4E5');
+    assert.equal(result.data.email, 'owner@school.com');
+  }
+});
+
+test('password recovery rejects malformed codes and weak reset passwords', () => {
+  assert.equal(requestPasswordResetSchema.safeParse({ school_code: 'school', email: 'owner@school.com' }).success, false);
+  assert.equal(completePasswordResetSchema.safeParse({
+    school_code: 'A1B2C3D4E5',
+    token: 'a'.repeat(43),
+    password: 'too-short',
+  }).success, false);
+  assert.equal(completePasswordResetSchema.safeParse({
+    school_code: 'A1B2C3D4E5',
+    token: 'a'.repeat(43),
+    password: 'strong-password-123',
+  }).success, true);
+});
 
 test('sign-in requires and normalizes a school code', () => {
   const result = signInSchema.safeParse({

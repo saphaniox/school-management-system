@@ -11,6 +11,7 @@ import fileRoutes from './routes/files.routes.js';
 import staffAccessRoutes from './routes/staff-access.routes.js';
 import platformAdminAuthRoutes from './routes/platform-admin-auth.routes.js';
 import platformAdminRoutes from './routes/platform-admin.routes.js';
+import studentPortalRoutes from './routes/student-portal.routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { requireTrustedOrigin } from './middleware/require-origin.js';
 import { registryPool } from './database/registry-pool.js';
@@ -27,6 +28,10 @@ app.use(cors({
 }));
 app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 app.use('/api', requireTrustedOrigin);
 
 app.get('/api/health', async (_req, res) => {
@@ -36,6 +41,7 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/platform-auth', platformAdminAuthRoutes);
 app.use('/api/platform', platformAdminRoutes);
+app.use('/api/portal', studentPortalRoutes);
 app.use('/api/schools', schoolRoutes);
 app.use('/api', academicRoutes);
 app.use('/api/files', fileRoutes);

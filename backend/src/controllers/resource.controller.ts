@@ -21,7 +21,10 @@ export const list: RequestHandler = async (req, res) => {
   if (!req.user || !definition.readRoles.includes(req.user.role)) {
     throw new HttpError(403, 'You do not have permission to view this data.');
   }
-  res.json(await getResources(definition, req.user.school_id, req.query));
+  res.json(await getResources(definition, req.user.school_id, req.query, {
+    id: req.user.id,
+    role: req.user.role,
+  }));
 };
 
 export const create: RequestHandler = async (req, res) => {
@@ -33,7 +36,7 @@ export const create: RequestHandler = async (req, res) => {
   const payload = parseResourceBody(resource, req.body, true);
   if (!payload) throw new HttpError(404, 'Resource not found.');
   res.status(201).json(
-    await createRecord(definition, req.user.school_id, req.user.id, payload)
+    await createRecord(definition, req.user.school_id, req.user.id, req.user.role, payload)
   );
 };
 
@@ -50,6 +53,7 @@ export const update: RequestHandler = async (req, res) => {
     definition,
     req.user.school_id,
     req.user.id,
+    req.user.role,
     id,
     payload
   );

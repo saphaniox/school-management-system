@@ -131,6 +131,7 @@ export async function createStaffInvitation(input: {
        RETURNING expires_at`,
       [input.schoolId, input.staffId, staff.email, input.role, input.tokenHash, input.actorId]
     );
+    const school = await client.query<{ name: string }>('SELECT name FROM schools WHERE id = $1', [input.schoolId]);
     await writeAudit(client, {
       schoolId: input.schoolId,
       actorId: input.actorId,
@@ -138,7 +139,7 @@ export async function createStaffInvitation(input: {
       entity: 'staff_account',
       entityId: input.staffId,
     });
-    return { email: staff.email, full_name: staff.full_name, expires_at: result.rows[0].expires_at };
+    return { email: staff.email, full_name: staff.full_name, school_name: school.rows[0]?.name, expires_at: result.rows[0].expires_at };
   });
 }
 

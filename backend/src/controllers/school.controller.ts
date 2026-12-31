@@ -15,6 +15,9 @@ export const update: RequestHandler = async (req, res) => {
 
 export const dashboard: RequestHandler = async (req, res) => {
   if (!req.user) throw new HttpError(401, 'Authentication required.');
+  if (req.user.role === 'parent' || req.user.role === 'student') {
+    throw new HttpError(403, 'Use the family portal to view linked student records.');
+  }
   const rawDate = req.query.date;
   if (rawDate !== undefined && typeof rawDate !== 'string') throw new HttpError(400, 'Invalid date.');
   const date = typeof rawDate === 'string' ? rawDate : null;
@@ -24,6 +27,5 @@ export const dashboard: RequestHandler = async (req, res) => {
       throw new HttpError(400, 'Invalid date.');
     }
   }
-  const includeFinance = ['school_owner', 'school_admin', 'bursar'].includes(req.user.role);
-  res.json(await getSchoolDashboard(req.user.school_id, date, includeFinance));
+  res.json(await getSchoolDashboard(req.user.school_id, date, req.user.role, req.user.id));
 };

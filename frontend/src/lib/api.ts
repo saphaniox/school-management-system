@@ -7,13 +7,17 @@ import type {
   Mark,
   Payment,
   Profile,
+  EmailProvider,
   PlatformAdmin,
   PlatformAdminAccount,
   PlatformAuditEvent,
   PlatformOverview,
+  PlatformEmailSettings,
   PlatformSchool,
   School,
+  DashboardSummary,
   SchoolClass,
+  StudentPortalSummary,
   Staff,
   StaffAccessRequest,
   StaffAccessStatus,
@@ -47,7 +51,7 @@ export interface ResourcePage<T> {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api${path}`, {
     ...init,
     headers,
@@ -99,6 +103,16 @@ export const api = {
     me: () => request<AuthContext>('/auth/me'),
     login: (school_code: string, email: string, password: string) =>
       request<AuthContext>('/auth/login', { method: 'POST', body: JSON.stringify({ school_code, email, password }) }),
+    requestPasswordReset: (school_code: string, email: string) =>
+      request<{ message: string }>('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ school_code, email }),
+      }),
+    resetPassword: (school_code: string, token: string, password: string) =>
+      request<void>('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ school_code, token, password }),
+      }),
     register: (input: {
       email: string;
       password: string;
@@ -117,6 +131,11 @@ export const api = {
     logout: () => request<void>('/auth/logout', { method: 'POST' }),
     acceptInvitation: (school_code: string, token: string, password: string) =>
       request<AuthContext>('/auth/accept-invitation', {
+        method: 'POST',
+        body: JSON.stringify({ school_code, token, password }),
+      }),
+    acceptPortalInvitation: (school_code: string, token: string, password: string) =>
+      request<AuthContext>('/portal/accept-invitation', {
         method: 'POST',
         body: JSON.stringify({ school_code, token, password }),
       }),
@@ -169,6 +188,12 @@ export const api = {
       request<{ email: string; active: boolean }>(`/platform/admins/${id}/password`, {
         method: 'PATCH',
         body: JSON.stringify({ password }),
+      }),
+    emailSettings: () => request<PlatformEmailSettings>('/platform/email-settings'),
+    updateEmailSettings: (primary_provider: EmailProvider, fallback_provider: Exclude<EmailProvider, 'disabled'> | null) =>
+      request<PlatformEmailSettings>('/platform/email-settings', {
+        method: 'PATCH',
+        body: JSON.stringify({ primary_provider, fallback_provider }),
       }),
     audit: (filters: Record<string, string | number | undefined> = {}) =>
       request<ResourcePage<PlatformAuditEvent>>(`/platform/audit${queryString(filters)}`),
@@ -242,22 +267,30 @@ export const api = {
   },
   remove: (resource: string, id: string) =>
     request<void>(`/${resource}/${id}`, { method: 'DELETE' }),
+  files: {
+    upload: (file: File) => {
+      const body = new FormData();
+      body.append('file', file);
+      return request<{ id: string; url: string; original_name: string; mime_type: string; size_bytes: number }>('/files', {
+        method: 'POST',
+        body,
+      });
+    },
+  },
   provisionStaffAccess: (staffId: string, input: StaffAccessRequest) =>
     request<{ method: StaffAccessRequest['method']; role: StaffAccessRequest['role'] }>(
       `/staff-access/${staffId}`,
       { method: 'POST', body: JSON.stringify(input) }
     ),
+  inviteStudentPortalAccess: (input: { student_id: string; email: string; full_name: string; role: 'parent' | 'student'; relationship: string | null; guardian_authorized: boolean }) =>
+    request<{ linked_existing: boolean; invitation_sent: boolean; student_name: string }>('/portal/access', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  studentPortal: () => request<StudentPortalSummary>('/portal/me'),
   saveAttendance: (class_id: string, date: string, rows: { student_id: string; status: Attendance['status'] }[]) =>
     request<void>('/attendance/batch', { method: 'POST', body: JSON.stringify({ class_id, date, rows }) }),
   saveMarks: (exam_id: string, rows: { student_id: string; score: number }[]) =>
     request<void>('/marks/batch', { method: 'POST', body: JSON.stringify({ exam_id, rows }) }),
-  dashboard: (date: string) =>
-    request<{
-      students: number;
-      classes: number;
-      attendance_total: number;
-      attendance_present: number;
-      billed: number | null;
-      collected: number | null;
-    }>(`/dashboard${queryString({ date })}`),
+  dashboard: (date: string) => request<DashboardSummary>(`/dashboard${queryString({ date })}`),
 };

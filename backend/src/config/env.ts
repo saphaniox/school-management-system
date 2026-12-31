@@ -16,19 +16,35 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   STORAGE_DIR: z.string().min(1).default('./private-uploads'),
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(20).default(8),
-  SMTP_HOST: z.string().min(1).optional(),
+  EMAIL_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default(process.env.SMTP_HOST ? 'smtp' : 'disabled'),
+  EMAIL_FALLBACK_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default('disabled'),
+  EMAIL_FROM: z.preprocess((value) => value === '' ? undefined : value, z.string().min(3).optional()),
+  EMAIL_REPLY_TO: z.preprocess((value) => value === '' ? undefined : value, z.string().email().optional()),
+  RESEND_API_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+  BREVO_API_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+  SMTP_HOST: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_SECURE: z.enum(['true', 'false']).default('false'),
-  SMTP_USER: z.string().min(1).optional(),
-  SMTP_PASSWORD: z.string().min(1).optional(),
-  SMTP_FROM: z.string().email().optional(),
+  SMTP_USER: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+  SMTP_PASSWORD: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+  SMTP_FROM: z.preprocess((value) => value === '' ? undefined : value, z.string().email().optional()),
 });
 
 export const env = envSchema.parse(process.env);
 if (new URL(env.APP_ORIGIN).origin !== env.APP_ORIGIN) {
   throw new Error('APP_ORIGIN must be an origin without a path.');
 }
-const smtpConfigured = Boolean(env.SMTP_HOST || env.SMTP_USER || env.SMTP_PASSWORD || env.SMTP_FROM);
-if (smtpConfigured && (!env.SMTP_HOST || !env.SMTP_FROM || Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD))) {
-  throw new Error('Configure SMTP_HOST and SMTP_FROM, and set both SMTP_USER and SMTP_PASSWORD when authentication is required.');
+const emailFrom = env.EMAIL_FROM ?? env.SMTP_FROM;
+if (env.SMTP_HOST && Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) {
+  throw new Error('SMTP_USER and SMTP_PASSWORD must either both be set or both be empty.');
 }
+
+export const emailConfig = {
+  from: emailFrom,
+  defaults: { primary: env.EMAIL_PROVIDER, fallback: env.EMAIL_FALLBACK_PROVIDER === 'disabled' ? null : env.EMAIL_FALLBACK_PROVIDER },
+  configuredProviders: {
+    smtp: Boolean(env.SMTP_HOST && emailFrom),
+    resend: Boolean(env.RESEND_API_KEY && emailFrom),
+    brevo: Boolean(env.BREVO_API_KEY && emailFrom),
+  },
+};

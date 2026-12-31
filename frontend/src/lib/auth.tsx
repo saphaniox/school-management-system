@@ -22,6 +22,7 @@ interface AuthState {
   ) => Promise<string | null>;
   signOut: () => Promise<string | null>;
   acceptInvitation: (schoolCode: string, token: string, password: string) => Promise<string | null>;
+  acceptPortalInvitation: (schoolCode: string, token: string, password: string) => Promise<string | null>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   updateLanguage: (language: LanguageCode) => Promise<string | null>;
 }
@@ -119,6 +120,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const acceptPortalInvitation = async (schoolCode: string, token: string, password: string): Promise<string | null> => {
+    try {
+      applyContext(await api.auth.acceptPortalInvitation(schoolCode, token, password));
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not accept portal invitation.';
+    }
+  };
+
   const changePassword = async (currentPassword: string, newPassword: string): Promise<string | null> => {
     try {
       applyContext(await api.auth.changePassword(currentPassword, newPassword));
@@ -148,6 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUpSchool,
         signOut,
         acceptInvitation,
+        acceptPortalInvitation,
         changePassword,
         updateLanguage,
       }}

@@ -6,6 +6,8 @@ import AppLayout from './components/AppLayout';
 import { Spinner } from './components/ui';
 
 const AuthScreen = lazy(() => import('./pages/AuthScreen'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const PasswordRecovery = lazy(() => import('./pages/PasswordRecovery'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Students = lazy(() => import('./pages/Students'));
 const Classes = lazy(() => import('./pages/Classes'));
@@ -19,6 +21,11 @@ const Settings = lazy(() => import('./pages/Settings'));
 const ChangePassword = lazy(() => import('./pages/ChangePassword'));
 const AcceptInvitation = lazy(() => import('./pages/AcceptInvitation'));
 const PlatformAdminApp = lazy(() => import('./pages/PlatformAdminApp'));
+const StudentPortal = lazy(() => import('./pages/StudentPortal'));
+const AcceptPortalInvitation = lazy(() => import('./pages/AcceptPortalInvitation'));
+const PrivacyNotice = lazy(() => import('./pages/PrivacyNotice'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 
 function ProtectedApp() {
   const { profile, loading } = useAuth();
@@ -30,22 +37,40 @@ function ProtectedApp() {
       </div>
     );
   }
-  if (!profile) return <AuthScreen />;
+  if (!profile) {
+    return (
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<AuthScreen initialMode="signin" />} />
+        <Route path="/register" element={<AuthScreen initialMode="signup" />} />
+        <Route path="/forgot-password" element={<PasswordRecovery mode="request" />} />
+        <Route path="/reset-password" element={<PasswordRecovery mode="reset" />} />
+        <Route path="/privacy" element={<PrivacyNotice />} />
+        <Route path="/legal/terms" element={<TermsOfService />} />
+        <Route path="/support" element={<SupportPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
   if (profile.must_change_password) return <ChangePassword />;
+  if (profile.role === 'parent' || profile.role === 'student') return <StudentPortal />;
 
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/students" element={<Students />} />
+        <Route path="/students" element={profile.role === 'bursar' ? <Navigate to="/fees" replace /> : <Students />} />
         <Route path="/classes" element={<Classes />} />
-        <Route path="/attendance" element={<AttendancePage />} />
-        <Route path="/exams" element={<Exams />} />
-        <Route path="/fees" element={<Fees />} />
-        <Route path="/staff" element={<Staff />} />
+        <Route path="/attendance" element={['school_owner', 'school_admin', 'headteacher', 'teacher'].includes(profile.role) ? <AttendancePage /> : <Navigate to="/" replace />} />
+        <Route path="/exams" element={['school_owner', 'school_admin', 'headteacher', 'teacher'].includes(profile.role) ? <Exams /> : <Navigate to="/" replace />} />
+        <Route path="/fees" element={profile.role === 'teacher' ? <Navigate to="/" replace /> : <Fees />} />
+        <Route path="/staff" element={['school_owner', 'school_admin', 'headteacher'].includes(profile.role) ? <Staff /> : <Navigate to="/" replace />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/announcements" element={<Announcements />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings" element={['school_owner', 'school_admin'].includes(profile.role) ? <Settings /> : <Navigate to="/" replace />} />
+        <Route path="/privacy" element={<PrivacyNotice />} />
+        <Route path="/legal/terms" element={<TermsOfService />} />
+        <Route path="/support" element={<SupportPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -56,6 +81,7 @@ function AppRouter() {
   const location = useLocation();
   if (location.pathname.startsWith('/platform')) return <PlatformAdminApp />;
   if (location.pathname === '/accept-invitation') return <AcceptInvitation />;
+  if (location.pathname === '/accept-portal-invitation') return <AcceptPortalInvitation />;
   return <ProtectedApp />;
 }
 

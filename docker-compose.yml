@@ -21,6 +21,18 @@ services:
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-disabled}
+      EMAIL_FALLBACK_PROVIDER: ${EMAIL_FALLBACK_PROVIDER:-disabled}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
 
   api:
     build:
@@ -45,6 +57,18 @@ services:
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-disabled}
+      EMAIL_FALLBACK_PROVIDER: ${EMAIL_FALLBACK_PROVIDER:-disabled}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     volumes:
       - private_uploads:/app/private-uploads
     depends_on:
@@ -79,5 +103,24 @@ services:
       retries: 3
       start_period: 5s
 
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo '0 2 * * * /bin/sh /opt/saptech/backup.sh >> /proc/1/fd/1 2>&1' > /etc/crontabs/root
+        crond -f -l 2
+    environment:
+      REGISTRY_DATABASE_URL: ${REGISTRY_DATABASE_URL:?Set REGISTRY_DATABASE_URL}
+      TENANT_DATABASE_PROVISIONER_URL: ${TENANT_DATABASE_PROVISIONER_URL:?Set TENANT_DATABASE_PROVISIONER_URL}
+      BACKUP_DIR: /backups
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - private_uploads:/uploads:ro
+      - saptech_backups:/backups
+      - ./ops/backup.sh:/opt/saptech/backup.sh:ro
+
 volumes:
   private_uploads:
+  saptech_backups:

@@ -256,6 +256,7 @@ export default function AttendancePage() {
         </div>
       ) : (
         <div className="card overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
             <thead className="bg-slate-50 dark:bg-slate-800/60">
               <tr>
@@ -303,6 +304,7 @@ export default function AttendancePage() {
               ))}
             </tbody>
           </table>
+          </div>
           {canMark && (
             <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 dark:border-slate-800">
               <span className="text-sm text-slate-500 dark:text-slate-400">

@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { createSchoolAndOwner, createSession, deleteSession, findUserByEmail, findUserAndSchoolBySession, updatePreferredLanguage } from '../models/auth.model.js';
+import { createSchoolAndOwner, createSession, createSchoolPasswordReset, consumeSchoolPasswordReset, deleteSchoolPasswordReset, deleteSession, findUserByEmail, findUserAndSchoolBySession, updatePreferredLanguage } from '../models/auth.model.js';
 import { inTransaction } from '../database/pool.js';
 import { writeAudit } from '../models/audit.model.js';
 import { env } from '../config/env.js';
@@ -9,6 +9,7 @@ import { acceptInvitationAndCreateUser, changeUserPassword, findUserPassword } f
 import { currentTenantContext, withTenantContext } from '../database/tenant-context.js';
 import { activateTenant, createTenantRecord, findTenantBySchoolCode, removeTenantRecord } from '../database/tenant-registry.model.js';
 import { dropTenantDatabase, provisionTenantDatabase } from '../database/migrations.js';
+import { isEmailDeliveryConfigured, sendInvitationAccepted, sendPasswordChanged, sendSchoolPasswordReset, sendSchoolWelcome } from './email.service.js';
 
 const dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
 
@@ -47,6 +48,35 @@ export async function signIn(schoolCode: string, email: string, password: string
     }
     return { token: sessionCookieValue(tenant.schoolCode, token), context };
   });
+}
+
+export async function requestSchoolPasswordReset(schoolCode: string, email: string) {
+  if (!await isEmailDeliveryConfigured()) {
+    throw new HttpError(503, 'Password recovery email is unavailable until a working provider is selected in the platform dashboard.');
+  }
+  const tenant = await findTenantBySchoolCode(schoolCode);
+  if (!tenant) return;
+  await withTenantContext(tenant, async () => {
+    const user = await findUserByEmail(email);
+    if (!user) return;
+    const token = randomBytes(32).toString('base64url');
+    await createSchoolPasswordReset(user.id, hashToken(token), new Date(Date.now() + 30 * 60 * 1000));
+    try {
+      await sendSchoolPasswordReset({ email: user.email, fullName: user.full_name, schoolCode: tenant.schoolCode, token });
+    } catch (error) {
+      await deleteSchoolPasswordReset(user.id, hashToken(token));
+      throw error;
+    }
+  });
+}
+
+export async function completeSchoolPasswordReset(schoolCode: string, token: string, password: string) {
+  const tenant = await findTenantBySchoolCode(schoolCode);
+  if (!tenant) throw new HttpError(400, 'This password reset link is invalid or expired.');
+  const passwordHash = await bcrypt.hash(password, 12);
+  const changed = await withTenantContext(tenant, () => consumeSchoolPasswordReset(hashToken(token), passwordHash));
+  if (!changed) throw new HttpError(400, 'This password reset link is invalid or expired.');
+  await sendPasswordChanged({ email: changed.email, fullName: changed.full_name });
 }
 
 export async function registerSchool(input: {
@@ -103,6 +133,7 @@ export async function registerSchool(input: {
       return { token: sessionCookieValue(tenant.schoolCode, token), context };
     });
     await activateTenant(schoolId);
+    await sendSchoolWelcome({ email: input.email, fullName: input.full_name, schoolName: input.school_name, schoolCode: tenant.schoolCode });
     return result;
   } catch (error) {
     if (provisioned) await dropTenantDatabase(tenant.databaseName);
@@ -123,6 +154,12 @@ export async function acceptStaffInvitation(schoolCode: string, token: string, p
       await deleteSession(hashToken(sessionToken));
       throw new HttpError(401, 'Your school account is not available.');
     }
+    await sendInvitationAccepted({
+      email: context.profile.email,
+      fullName: context.profile.full_name,
+      schoolName: context.school.name,
+      schoolCode: tenant.schoolCode,
+    });
     return {
       token: sessionCookieValue(tenant.schoolCode, sessionToken),
       context,
@@ -146,6 +183,7 @@ export async function changeOwnPassword(
   if (!tenant) throw new Error('Password changes require an authenticated tenant context.');
   const context = await findUserAndSchoolBySession(sessionTokenHash, tenant.schoolCode);
   if (!context) throw new HttpError(401, 'Your account is no longer available.');
+  await sendPasswordChanged({ email: context.profile.email, fullName: context.profile.full_name, schoolName: context.school.name });
   return context;
 }
 

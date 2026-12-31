@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { GraduationCap, Moon, Sun, Loader2 } from 'lucide-react';
+import { Moon, Sun, Loader2 } from 'lucide-react';
+import BrandMark from '../components/BrandMark';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { configureDocumentLocale, countryOptions, currencyOptions, defaultCurrencyForCountry } from '../lib/regional-data';
 import { languageOptions, type LanguageCode } from '../lib/regional-data';
 import { timeZoneOptions } from '../lib/regional-data';
 import { translateCurrent } from '../lib/translations';
+import { Link, useNavigate } from 'react-router-dom';
 
 type Mode = 'signin' | 'signup';
 
-export default function AuthScreen() {
+export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: Mode }) {
+  const navigate = useNavigate();
   const { signIn, signUpSchool, authError } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [mode, setMode] = useState<Mode>('signin');
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,21 +52,19 @@ export default function AuthScreen() {
   return (
     <div className="flex min-h-screen bg-slate-100 dark:bg-slate-950">
       <div className="relative hidden flex-1 overflow-hidden bg-primary-900 lg:block">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-950 via-primary-800 to-sky-900" aria-hidden="true" />
+        <div className="absolute inset-0 bg-primary-900" aria-hidden="true" />
         <div className="relative z-10 flex h-full flex-col justify-between p-12">
           <div className="flex items-center gap-3 text-white">
-            <div className="rounded-xl bg-primary-500 p-2.5">
-              <GraduationCap className="h-7 w-7" />
+            <div className="grid h-12 w-12 place-items-center rounded-xl bg-white p-0.5">
+              <BrandMark className="h-full w-full" />
             </div>
             <span className="text-2xl font-bold tracking-tight">Saptech</span>
           </div>
           <div className="max-w-md text-white">
-            <h1 className="text-4xl font-bold leading-tight">{translateCurrent("Run your whole school from one place.")}</h1>
-            <p className="mt-4 text-lg text-primary-100">
-              Students, attendance, exams, and fees — securely separated for every school, in every country.
-            </p>
+            <h1 className="text-4xl font-bold leading-tight">Student records, attendance, exams, and fees in Saptech.</h1>
+            <p className="mt-4 text-lg text-primary-100">Keep the main school records together and give staff access according to their role.</p>
           </div>
-          <p className="text-sm text-primary-200">Trusted multi-tenant school management platform</p>
+          <p className="text-sm text-primary-200">Saptech school management</p>
         </div>
       </div>
 
@@ -71,8 +72,8 @@ export default function AuthScreen() {
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center justify-between">
             <div className="flex items-center gap-2 lg:hidden">
-              <div className="rounded-lg bg-primary-600 p-2">
-                <GraduationCap className="h-5 w-5 text-white" />
+              <div className="grid h-10 w-10 place-items-center rounded-lg bg-white p-0.5">
+                <BrandMark className="h-full w-full" />
               </div>
               <span className="text-xl font-bold text-slate-900 dark:text-white">Saptech</span>
             </div>
@@ -151,7 +152,7 @@ export default function AuthScreen() {
                     required
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="auth-country" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {translateCurrent("Country")}
@@ -243,7 +244,7 @@ export default function AuthScreen() {
                 className={inputClass}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 minLength={12}
                 required
               />
@@ -254,6 +255,12 @@ export default function AuthScreen() {
             </button>
           </form>
 
+          {mode === 'signin' && (
+            <div className="mt-4 text-right">
+              <Link to="/forgot-password" className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">Forgot your password?</Link>
+            </div>
+          )}
+
           {mode === 'signup' && (
             <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
               Your school code will be available in Settings after registration. Share it with your staff so they can sign in.
@@ -263,7 +270,9 @@ export default function AuthScreen() {
             {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
             <button
               onClick={() => {
-                setMode(mode === 'signin' ? 'signup' : 'signin');
+                const nextMode = mode === 'signin' ? 'signup' : 'signin';
+                setMode(nextMode);
+                navigate(nextMode === 'signup' ? '/register' : '/login');
                 setError(null);
               }}
               className="font-semibold text-primary-600 hover:underline dark:text-primary-400"

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Search, Users, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Users, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { SchoolClass, Student } from '../lib/models';
 import { useAuth } from '../lib/auth';
 import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field, StatusBadge } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
+import ProfileImageField from '../components/ProfileImageField';
+import PersonAvatar from '../components/PersonAvatar';
+import { removeDetachedProfileImage } from '../lib/files';
 
 const emptyForm = {
   first_name: '',
@@ -18,6 +21,7 @@ const emptyForm = {
   guardian_phone: '',
   guardian_email: '',
   address: '',
+  photo_url: '',
   status: 'active' as Student['status'],
 };
 const pageSize = 50;
@@ -38,10 +42,19 @@ export default function Students() {
   const [editing, setEditing] = useState<Student | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [portalStudent, setPortalStudent] = useState<Student | null>(null);
+  const [portalRole, setPortalRole] = useState<'parent' | 'student'>('parent');
+  const [portalEmail, setPortalEmail] = useState('');
+  const [portalName, setPortalName] = useState('');
+  const [portalRelationship, setPortalRelationship] = useState('Parent');
+  const [guardianAuthorized, setGuardianAuthorized] = useState(false);
+  const [portalSaving, setPortalSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const requestVersion = useRef(0);
 
   const canEdit = profile?.role !== 'teacher' && profile?.role !== 'parent' && profile?.role !== 'student';
   const canDelete = profile?.role === 'school_owner' || profile?.role === 'school_admin';
+  const canManagePortal = canDelete;
 
   const load = async () => {
     if (!schoolId) return;
@@ -113,9 +126,46 @@ export default function Students() {
       guardian_phone: s.guardian_phone ?? '',
       guardian_email: s.guardian_email ?? '',
       address: s.address ?? '',
+      photo_url: s.photo_url ?? '',
       status: s.status,
     });
     setModalOpen(true);
+  };
+
+  const openPortalAccess = (student: Student) => {
+    setPortalStudent(student);
+    setPortalRole('parent');
+    setPortalEmail(student.guardian_email ?? '');
+    setPortalName(student.guardian_name ?? '');
+    setPortalRelationship('Parent');
+    setGuardianAuthorized(false);
+    setError(null);
+  };
+
+  const invitePortal = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!portalStudent) return;
+    setPortalSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await api.inviteStudentPortalAccess({
+        student_id: portalStudent.id,
+        email: portalEmail,
+        full_name: portalName,
+        role: portalRole,
+        relationship: portalRole === 'parent' ? portalRelationship : null,
+        guardian_authorized: guardianAuthorized,
+      });
+      setPortalStudent(null);
+      setNotice(result.linked_existing
+        ? 'The existing account is now linked to this student.'
+        : `A portal invitation was sent to ${portalEmail}.`);
+    } catch (inviteError) {
+      setError(errorMessage(inviteError, 'Could not set up portal access.'));
+    } finally {
+      setPortalSaving(false);
+    }
   };
 
   const save = async (e: React.FormEvent) => {
@@ -133,11 +183,14 @@ export default function Students() {
       guardian_phone: form.guardian_phone || null,
       guardian_email: form.guardian_email || null,
       address: form.address || null,
+      photo_url: form.photo_url || null,
       status: form.status,
     };
     try {
-      if (editing) await api.update.student(editing.id, payload);
-      else await api.create.student(payload);
+      if (editing) {
+        await api.update.student(editing.id, payload);
+        await removeDetachedProfileImage(editing.photo_url, payload.photo_url);
+      } else await api.create.student(payload);
       setModalOpen(false);
       if (!editing && page !== 1) setPage(1);
       else void load();
@@ -156,6 +209,7 @@ export default function Students() {
     }))) return;
     try {
       await api.remove('students', s.id);
+      await removeDetachedProfileImage(s.photo_url, null);
       if (students.length === 1 && page > 1) setPage((current) => current - 1);
       else void load();
     } catch (err) {
@@ -168,7 +222,7 @@ export default function Students() {
       {dialog}
       <PageHeader
         title="Students"
-        subtitle={`${total} student(s)`}
+        subtitle={`${total} ${total === 1 ? 'student' : 'students'}`}
         action={
           canEdit ? (
             <button onClick={openAdd} className="btn-primary">
@@ -179,6 +233,7 @@ export default function Students() {
       />
 
       {error && <div className="mb-4"><ErrorNote message={error} /></div>}
+      {notice && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">{notice}</p>}
 
       <div className="card mb-4 flex flex-col gap-3 p-4 sm:flex-row">
         <div className="relative flex-1">
@@ -243,10 +298,7 @@ export default function Students() {
                   <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
-                          {s.first_name[0]}
-                          {s.last_name[0]}
-                        </div>
+                        <PersonAvatar name={`${s.first_name} ${s.last_name}`} photoUrl={s.photo_url} />
                         <div>
                           <p className="font-medium text-slate-900 dark:text-white">
                             {s.first_name} {s.last_name}
@@ -274,6 +326,12 @@ export default function Students() {
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
+                          {canManagePortal && <button
+                            onClick={() => openPortalAccess(s)}
+                            className="rounded-lg p-2 text-slate-400 hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-primary-950"
+                            aria-label={`Set up family portal access for ${s.first_name} ${s.last_name}`}
+                            title="Set up family portal access"
+                          ><UserPlus className="h-4 w-4" /></button>}
                           {canDelete && (
                             <button
                               onClick={() => void remove(s)}
@@ -319,7 +377,8 @@ export default function Students() {
 
       <Modal open={modalOpen} title={editing ? 'Edit student' : 'Add student'} onClose={() => setModalOpen(false)}>
         <form onSubmit={save} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <ProfileImageField label="Student photo" value={form.photo_url} onChange={(photo_url) => setForm({ ...form, photo_url })} />
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("First name")}>
               <input
                 className="input"
@@ -337,7 +396,7 @@ export default function Students() {
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Gender")}>
               <select
                 className="input"
@@ -359,7 +418,7 @@ export default function Students() {
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Class")}>
               <select
                 className="input"
@@ -383,7 +442,7 @@ export default function Students() {
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Guardian name")}>
               <input
                 className="input"
@@ -437,6 +496,23 @@ export default function Students() {
             </button>
           </div>
         </form>
+      </Modal>
+      <Modal open={portalStudent !== null} title="Set up family portal access" onClose={() => setPortalStudent(null)}>
+        {portalStudent && <form onSubmit={(event) => void invitePortal(event)} className="space-y-4">
+          <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">Give a parent or student a private sign-in to records for {portalStudent.first_name} {portalStudent.last_name}.</p>
+          <Field label="Account type"><select className="input" value={portalRole} onChange={(event) => {
+            const next = event.target.value as 'parent' | 'student';
+            setPortalRole(next);
+            if (next === 'student') { setPortalName(`${portalStudent.first_name} ${portalStudent.last_name}`); setPortalRelationship(''); }
+            else { setPortalName(portalStudent.guardian_name ?? ''); setPortalRelationship('Parent'); }
+          }}><option value="parent">Parent or guardian</option><option value="student">Student</option></select></Field>
+          <Field label="Full name"><input className="input" value={portalName} onChange={(event) => setPortalName(event.target.value)} maxLength={120} required /></Field>
+          <Field label="Email address"><input className="input" type="email" autoComplete="email" value={portalEmail} onChange={(event) => setPortalEmail(event.target.value)} maxLength={254} required /></Field>
+          {portalRole === 'parent' && <Field label="Relationship to student"><input className="input" value={portalRelationship} onChange={(event) => setPortalRelationship(event.target.value)} maxLength={80} required /></Field>}
+          {portalRole === 'parent' && <label className="flex items-start gap-2 text-sm leading-6 text-slate-600 dark:text-slate-300"><input type="checkbox" className="mt-1 accent-primary-600" checked={guardianAuthorized} onChange={(event) => setGuardianAuthorized(event.target.checked)} required /><span>I confirm I am authorized to share this student’s information with this parent or guardian.</span></label>}
+          <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">New accounts receive a one-time invitation by email. An existing parent or student account is linked directly and keeps its current password.</p>
+          <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={() => setPortalStudent(null)}>Cancel</button><button type="submit" className="btn-primary" disabled={portalSaving}>{portalSaving && <Spinner />}{portalSaving ? 'Saving' : 'Continue'}</button></div>
+        </form>}
       </Modal>
     </div>
   );

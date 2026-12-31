@@ -7,7 +7,7 @@ The application is split into two workspaces:
 
 School registration and settings use the maintained `countries-list` ISO data for country and currency choices. Currency display follows the user's browser locale and each currency's standard decimal precision. Fee and payment values retain up to four decimal places for currencies and units that require them; `npm run db:migrate` applies the precision upgrade to existing school databases without losing current values.
 
-School settings also store an IANA time zone, week start day, and configurable grading bands. User language preferences currently cover English, Swahili, French, Arabic, Spanish, Portuguese, Chinese, Hindi, Bengali, Urdu, German, Dutch, Japanese, Korean, and Russian. Navigation, page titles, common actions, key form labels, and statuses are localized; longer explanatory copy remains English and should be translated before claiming full localization. Arabic and Urdu set right-to-left document direction. Have the current translations reviewed by fluent speakers before production. School and contact phone numbers accept international and national forms, with browser telephone autofill support. Tax rates and inclusive/exclusive tax amounts are configured per school and snapshotted on invoices. Payments can be entered in any supported ISO currency with a manually supplied exchange rate; the school’s accounting currency remains the reporting currency. Apply migrations `005` and `006` to each existing tenant database before using these features. Currency cannot be changed after financial records exist.
+School settings also store an IANA time zone, week start day, and configurable grading bands. User language preferences currently cover English, Swahili, French, Arabic, Spanish, Portuguese, Chinese, Hindi, Bengali, Urdu, German, Dutch, Japanese, Korean, and Russian. Navigation, page titles, common actions, key form labels, and statuses are localized; longer explanatory copy remains English and should be translated before claiming full localization. Arabic and Urdu set right-to-left document direction. Have the current translations reviewed by fluent speakers before production. School and contact phone numbers accept international and national forms, with browser telephone autofill support. Tax rates and inclusive/exclusive tax amounts are configured per school and snapshotted on invoices. Payments can be entered in any supported ISO currency with a manually supplied exchange rate; the school’s accounting currency remains the reporting currency. Apply migrations `005` through `009` to existing tenant databases before using these features. School password recovery uses the configured email provider and one-time reset links that expire after 30 minutes. Currency cannot be changed after financial records exist.
 
 Each school gets its own PostgreSQL database and dedicated runtime login. The registry database stores school routing and directory metadata, platform-admin accounts and sessions, and platform audit events; it does not store student, academic, staff, or finance records. The Express API owns authentication, authorization, validation, database access, audit records, and private file storage. The browser never connects directly to PostgreSQL.
 
@@ -41,7 +41,7 @@ Requirements: Node.js 20+, npm, and PostgreSQL 15+.
 
    The command prompts for the admin email, name, and password; password input is hidden. It refuses to create another initial super-admin after one exists. Then open `/#/platform/login`. Create any additional platform admins from the dashboard, and share temporary passwords only through a secure channel.
 
-The first school owner is created through the registration screen. A new 16-character school code is shown in Settings and is required at sign-in; staff also need it when signing in. Previously issued 10-character codes remain valid. The code identifies the school but is not a password. Passwords must be at least 12 characters. School owners/admins can provision staff accounts with a temporary password (staff must change it at first sign-in) or send a one-time email invitation. Invitation links include the school code. Email invitations are enabled after SMTP is configured below. Parent and student accounts are not enabled until record-specific access controls are implemented.
+The first school owner is created through the registration screen. A new 16-character school code is shown in Settings and is required at sign-in; staff also need it when signing in. Previously issued 10-character codes remain valid. The code identifies the school but is not a password. Passwords must be at least 12 characters. School owners/admins can provision staff accounts with a temporary password (staff must change it at first sign-in) or send a one-time email invitation. Invitation links include the school code. School owners/admins can also invite parent and student portal accounts for a specific active student; parent invitations require an authorization acknowledgement. Families can view linked students' attendance, marks, fee statements, and school announcements. Family access is read-only, and an administrator can link an existing family account to another student.
 
 ## Database accounts
 
@@ -65,9 +65,21 @@ GRANT CONNECT ON DATABASE school_registry TO registry_app;
 
 Set `REGISTRY_MIGRATIONS_DATABASE_URL` to `registry_migrator` and `REGISTRY_DATABASE_URL` to `registry_app`, both targeting `school_registry`. Point `TENANT_DATABASE_PROVISIONER_URL` at `tenant_provisioner`; `TENANT_DATABASE_URL` uses the same PostgreSQL host/port, and the API replaces its database and login credentials with each tenant's values. Create these roles with your secret manager or another secure method for production. Keep PostgreSQL bound to localhost or a private network and firewall its port from the public internet. The tenant runtime roles must not own tenant tables and must not have `CREATEDB`, `CREATEROLE`, superuser, or `BYPASSRLS` privileges.
 
-## Staff invitation email
+## Email delivery
 
-Temporary-password staff accounts work without an email provider. To enable invitation links, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and `SMTP_FROM` in `backend/.env`; set both `SMTP_USER` and `SMTP_PASSWORD` when the SMTP server requires authentication. The one-time setup link expires after 48 hours. Do not send temporary passwords by email or chat.
+Saptech sends branded HTML and plain-text emails for school welcome, staff invitations, invitation acceptance, password reset, and password changes. Set provider credentials in Dokploy or `backend/.env`, then choose the primary and optional fallback provider in the platform dashboard under **Email delivery**. Only superadmins can change that selection:
+
+- **Resend:** set `RESEND_API_KEY`.
+- **Brevo:** set `BREVO_API_KEY`.
+- **SMTP:** set `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`, and `SMTP_SECURE`; set both `SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication. Earlier non-Compose deployments with `SMTP_HOST` and no `EMAIL_PROVIDER` continue to use SMTP and may keep `SMTP_FROM` as the sender fallback.
+
+For all providers, set `EMAIL_FROM="Saptech <accounts@sapsms.com>"`. The superadmin's dashboard selection is saved in the registry database and takes precedence over `EMAIL_PROVIDER` after it is saved.
+
+Optionally set `EMAIL_REPLY_TO` to a monitored support address. Add the chosen provider's API key only to the backend service environment in Dokploy; never put it in Vercel or commit it to the repository. Verify the sending domain with the provider and publish the DNS records it gives you before sending production mail. Use a verified sender address on that domain. `EMAIL_FROM` accepts an address such as `accounts@sapsms.com` or a display name such as `Saptech <accounts@sapsms.com>`.
+
+For provider failover, set both provider credentials and choose the desired combination in **Email delivery**, such as Resend primary with Brevo fallback or Brevo primary with Resend fallback. The API keys remain in Dokploy; the registry database stores only the provider selection. The selection changes without an application redeploy and is recorded in the platform audit log.
+
+Temporary-password staff accounts work without an email provider. Staff setup links expire after 48 hours and password reset links after 30 minutes. Welcome and security notification messages are best-effort, so provider downtime does not block account creation or password changes. Do not send temporary passwords by email or chat.
 
 ## Architecture and security
 
@@ -83,6 +95,10 @@ Temporary-password staff accounts work without an email provider. To enable invi
 - Login and registration are rate-limited. Requests are schema-validated, state-changing requests require the configured exact `APP_ORIGIN`, and Express uses Helmet and credentialed CORS.
 - Sensitive finance, student, academic, and staff endpoints enforce role checks. Mutations write audit records.
 - Uploads are size-limited, signature-checked (JPEG, PNG, WebP, PDF), stored outside the public web root with generated names, and served only after authentication and same-school/owner checks. Set `STORAGE_DIR` to a persistent private disk location.
+- Student and staff profile images and school logos use private file storage. Image links are tied to records in the same school, and old profile images are removed after a successful replacement or removal.
+- The family portal returns only records for student IDs linked to the signed-in parent/student account. General staff APIs do not expose the school-wide user directory to family accounts.
+- Attendance status changes for absences/late arrivals, new invoices, recorded payments, and new announcements send optional family emails to linked, active parent portal accounts. A guardian contact email alone does not receive these notices. Notification email failures do not block the school action.
+- The public landing page links to the privacy notice, terms, and support page. Review the notice against the actual operating entity, hosting locations, retention policy, consent process, and local obligations before onboarding student data.
 
 ## Coolify Docker deployment
 
@@ -102,7 +118,26 @@ Before deploying:
 
    In Coolify, use an interactive terminal for the running API container and run the same Node command. The first super-admin is created only once; use **Admin accounts** in the platform console to add other administrators. Open `/#/platform/login` on the deployed HTTPS origin to sign in.
 
-The `migrate` service applies registry and active-tenant migrations before the API starts. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. To enable invitation email, add the SMTP variables from `backend/.env.example` to the Compose resource; leave them unset otherwise. Do not publish the PostgreSQL port or put database credentials in the repository.
+The `migrate` service applies registry and active-tenant migrations before the API starts. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. To enable email, set the selected provider variables from `backend/.env.example` in the Compose resource; leave `EMAIL_PROVIDER=disabled` otherwise. Do not publish the PostgreSQL port or put database credentials in the repository.
+
+## Dokploy API with a Vercel frontend
+
+This setup runs the API and migrations on your VPS and serves the React frontend from Vercel. Vercel forwards `/api` requests to the Dokploy API while keeping the browser on the Vercel origin. This preserves the app's `HttpOnly`, `SameSite=Strict` session cookie behavior.
+
+1. Point a public hostname such as `api.example.com` at your VPS. Create a Dokploy Docker Compose application from this repository and select `docker-compose.dokploy.yml` as its Compose file. Add a Dokploy domain for the `api` service on container port `4000`, with HTTPS enabled. The PostgreSQL port must stay private.
+2. Add the required database variables from `backend/.env.example` in Dokploy. Set `APP_ORIGIN` to the exact production frontend origin, for example `https://school.example.com` or the stable `https://your-project.vercel.app` address. Do not add a trailing slash. Use `DATABASE_SSL=true` with certificate verification when PostgreSQL is remote. Set `TRUST_PROXY=1` behind Dokploy's proxy.
+3. Deploy the Dokploy application. Its `migrate` service applies registry and active-tenant migrations before `api` starts. The Compose file mounts `private_uploads` at `/app/private-uploads`; uploaded photos and documents live there. The `backup` service creates nightly PostgreSQL custom-format dumps and an uploads archive under the `saptech_backups` named volume, retaining 14 days by default. It sets the tenant ID for each dump so forced row-level security includes that school's records. Set `BACKUP_RETENTION_DAYS` to change retention. The backup and database volumes are on the same VPS; configure Dokploy or another encrypted offsite copy and test restores before onboarding schools.
+4. After the `api` service is healthy, open its Dokploy terminal and create the first platform super-admin once:
+
+   ```sh
+   node backend/dist/database/bootstrap-platform-admin.js
+   ```
+
+   Enter the admin email, name and password at the prompt. Then sign in at `https://sapsms.com/#/platform/login` (or the Vercel URL until the domain is connected). Create additional platform admins from the platform dashboard.
+5. Import the repository into Vercel with the repository root as the project root. The checked-in `vercel.ts` sets the frontend build command and output directory. Add `BACKEND_ORIGIN` to Vercel's Production environment, using only the API origin, for example `https://api.sapsms.com`. Do not set `VITE_API_URL`; browser requests should stay on the Vercel origin and use the `/api` rewrites.
+6. Deploy the Vercel project. Set Dokploy `APP_ORIGIN` to the exact production browser origin (for example `https://sapsms.com`, without a trailing slash) and redeploy the API. API requests from other Vercel preview hostnames will fail the backend's exact-origin check unless you configure a matching staging API and origin.
+
+Configure Resend, Brevo, or SMTP in Dokploy if you need staff invitation email or school-account password recovery. Use a persistent volume backup for uploads and a separate PostgreSQL backup for the database records.
 
 ## VPS deployment checklist
 

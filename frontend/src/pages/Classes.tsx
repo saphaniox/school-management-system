@@ -240,7 +240,7 @@ export default function Classes() {
               required
             />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Level (optional)")}>
               <input
                 className="input"
@@ -258,7 +258,7 @@ export default function Classes() {
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Capacity")}>
               <input
                 type="number"

@@ -98,7 +98,7 @@ export default function Announcements() {
       {dialog}
       <PageHeader
         title="Announcements"
-        subtitle="News and notices for your whole school."
+        subtitle="Post notices and updates for your school community."
         action={
           canPost ? (
             <button className="btn-primary" onClick={() => setModalOpen(true)}>

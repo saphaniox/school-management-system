@@ -6,12 +6,16 @@ import { convertToBaseCurrency, roundMoney } from '../utils/money.js';
 export async function saveAttendance(
   schoolId: string,
   actorId: string,
+  actorRole: string,
   input: { class_id: string; date: string; rows: { student_id: string; status: string }[] }
 ) {
   return inTransaction(async (client) => {
     const classResult = await client.query(
-      'SELECT id FROM classes WHERE id = $1 AND school_id = $2',
-      [input.class_id, schoolId]
+      `SELECT c.id FROM classes c WHERE c.id = $1 AND c.school_id = $2
+        AND ($3::text <> 'teacher' OR EXISTS (
+          SELECT 1 FROM staff s WHERE s.id = c.class_teacher_id AND s.school_id = c.school_id AND s.user_id = $4
+        ))`,
+      [input.class_id, schoolId, actorRole, actorId]
     );
     if (!classResult.rowCount) throw new HttpError(404, 'Class not found.');
     const studentIds = input.rows.map((row) => row.student_id);
@@ -23,13 +27,15 @@ export async function saveAttendance(
       throw new HttpError(400, 'The register contains a student outside this active class.');
     }
 
-    await client.query(
+    const changed = await client.query<{ student_id: string; status: string; date: string }>(
       `INSERT INTO attendance (school_id, student_id, class_id, date, status, recorded_by)
        SELECT $1, submitted.student_id, $2, $3, submitted.status, $6
          FROM unnest($4::uuid[], $5::text[]) AS submitted(student_id, status)
        ON CONFLICT (student_id, date)
        DO UPDATE SET class_id = EXCLUDED.class_id, status = EXCLUDED.status, recorded_by = EXCLUDED.recorded_by
-       WHERE attendance.school_id = EXCLUDED.school_id`,
+       WHERE attendance.school_id = EXCLUDED.school_id
+         AND attendance.status IS DISTINCT FROM EXCLUDED.status
+       RETURNING student_id, status, date::text AS date`,
       [
         schoolId,
         input.class_id,
@@ -46,12 +52,14 @@ export async function saveAttendance(
       entity: 'attendance',
       entityId: `${input.class_id}:${input.date}`,
     });
+    return changed.rows;
   });
 }
 
 export async function saveMarks(
   schoolId: string,
   actorId: string,
+  actorRole: string,
   input: { exam_id: string; rows: { student_id: string; score: number }[] }
 ) {
   return inTransaction(async (client) => {
@@ -61,11 +69,23 @@ export async function saveMarks(
     );
     const exam = examResult.rows[0];
     if (!exam) throw new HttpError(404, 'Exam not found.');
+    if (actorRole === 'teacher' && exam.class_id) {
+      const assigned = await client.query(
+        `SELECT 1 FROM classes c JOIN staff s ON s.id = c.class_teacher_id AND s.school_id = c.school_id
+          WHERE c.id = $1 AND c.school_id = $2 AND s.user_id = $3`,
+        [exam.class_id, schoolId, actorId]
+      );
+      if (!assigned.rowCount) throw new HttpError(403, 'You can only enter marks for your assigned classes.');
+    }
     const studentIds = input.rows.map((row) => row.student_id);
     const studentResult = await client.query(
       `SELECT id, class_id FROM students
-        WHERE school_id = $1 AND status = 'active' AND id = ANY($2::uuid[])`,
-      [schoolId, studentIds]
+        WHERE school_id = $1 AND status = 'active' AND id = ANY($2::uuid[])
+          AND ($3::text <> 'teacher' OR class_id IN (
+            SELECT c.id FROM classes c JOIN staff s ON s.id = c.class_teacher_id AND s.school_id = c.school_id
+             WHERE c.school_id = $1 AND s.user_id = $4
+          ))`,
+      [schoolId, studentIds, actorRole, actorId]
     );
     if (studentResult.rowCount !== studentIds.length) {
       throw new HttpError(400, 'The marks contain a student outside this school.');

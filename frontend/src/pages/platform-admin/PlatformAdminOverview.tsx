@@ -91,7 +91,7 @@ export default function PlatformAdminOverview() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Platform overview" subtitle="Monitor school onboarding, tenant status, and database storage from one place." />
+      <PageHeader title="Platform overview" subtitle="Review schools, their status, and approximate database storage." />
       {error && <ErrorNote message={error} />}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform metrics">
         {statCards.map((card) => <MetricCard key={card.label} {...card} />)}

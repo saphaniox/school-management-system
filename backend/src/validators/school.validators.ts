@@ -36,4 +36,5 @@ export const updateSchoolSchema = z.object({
   phone: z.string().trim().max(40).refine(isValidPhoneNumber, 'Enter a valid phone number with country code when applicable.')
     .nullable().optional(),
   email: z.string().email().max(254).nullable().optional(),
+  logo_url: z.string().regex(/^\/api\/files\/[0-9a-fA-F-]{36}$/).nullable().optional(),
 }).strict();

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
-  GraduationCap,
   LayoutDashboard,
   Users,
   School,
@@ -22,10 +21,11 @@ import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { translate } from '../lib/translations';
 import { Spinner } from './ui';
+import BrandMark from './BrandMark';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/students', label: 'Students', icon: Users, roles: ['school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'] },
+  { to: '/students', label: 'Students', icon: Users, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
   { to: '/classes', label: 'Classes & Subjects', icon: School },
   { to: '/attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
   { to: '/exams', label: 'Exams & Marks', icon: FileText, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
@@ -111,12 +111,14 @@ export default function AppLayout() {
 
   const brand = (
     <div className="flex items-center gap-2.5 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-      <div className="rounded-lg bg-primary-600 p-2">
-        <GraduationCap className="h-5 w-5 text-white" />
+      <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700">
+        {school?.logo_url
+          ? <img src={school.logo_url} alt="" className="h-full w-full object-contain" />
+          : <BrandMark className="h-full w-full" />}
       </div>
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">Saptech</p>
-        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{school?.name ?? 'School'}</p>
+        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{school?.name ?? 'School'}</p>
+        <p className="truncate text-xs text-slate-500 dark:text-slate-400">School management</p>
       </div>
     </div>
   );
@@ -158,10 +160,12 @@ export default function AppLayout() {
       {/* Mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
         <div className="flex items-center gap-2">
-          <div className="rounded-lg bg-primary-600 p-1.5">
-            <GraduationCap className="h-4 w-4 text-white" />
+          <div className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700">
+            {school?.logo_url
+              ? <img src={school.logo_url} alt="" className="h-full w-full object-contain" />
+              : <BrandMark className="h-full w-full" />}
           </div>
-          <span className="font-bold text-slate-900 dark:text-white">Saptech</span>
+          <span className="max-w-[55vw] truncate font-bold text-slate-900 dark:text-white">{school?.name ?? 'School'}</span>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -216,7 +220,7 @@ export default function AppLayout() {
         </div>
       )}
 
-      <main className="rtl-main min-h-screen flex-1 px-4 pb-10 pt-16 lg:ml-60 lg:px-8 lg:pt-8">
+      <main className="rtl-main min-h-screen min-w-0 flex-1 px-3 pb-10 pt-16 sm:px-4 lg:ml-60 lg:px-8 lg:pt-8">
         {profile === null ? (
           <div className="flex items-center justify-center py-24">
             <Spinner className="h-8 w-8 text-primary-600" />

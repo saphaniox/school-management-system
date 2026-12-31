@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { BriefcaseBusiness, Building2, ClipboardList, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
+import { BriefcaseBusiness, Building2, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck } from 'lucide-react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, api, errorMessage } from '../lib/api';
 import type { PlatformAdmin } from '../lib/models';
-import { ErrorNote, Spinner } from '../components/ui';
+import { ErrorNote, Spinner, ThemeToggle } from '../components/ui';
+import BrandMark from '../components/BrandMark';
 import PlatformAdminAudit from './platform-admin/PlatformAdminAudit';
 import PlatformAdminOverview from './platform-admin/PlatformAdminOverview';
 import PlatformAdminSchools from './platform-admin/PlatformAdminSchools';
 import PlatformAdmins from './platform-admin/PlatformAdmins';
+import PlatformEmailSettings from './platform-admin/PlatformEmailSettings';
 
 function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => void }) {
   const [email, setEmail] = useState('');
@@ -29,10 +31,11 @@ function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => vo
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 dark:bg-slate-950">
+    <main className="relative flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 dark:bg-slate-950">
+      <div className="absolute right-5 top-5"><ThemeToggle /></div>
       <section className="card w-full max-w-md p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-xl bg-primary-600 p-3 text-white"><ShieldCheck className="h-6 w-6" /></div>
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white p-0.5"><BrandMark className="h-full w-full" /></div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">Saptech</p>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">Platform administration</h1>
@@ -110,7 +113,8 @@ function ChangePlatformAdminPassword({
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 dark:bg-slate-950">
+    <main className="relative flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 dark:bg-slate-950">
+      <div className="absolute right-5 top-5"><ThemeToggle /></div>
       <section className="card w-full max-w-md p-8">
         <div className="mb-5 flex items-center gap-3">
           <ShieldCheck className="h-7 w-7 text-primary-600" />
@@ -156,7 +160,10 @@ function PlatformLayout({
     { to: '/platform', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/platform/schools', label: 'Schools', icon: Building2, end: false },
     ...(admin.role === 'super_admin'
-      ? [{ to: '/platform/admins', label: 'Admin accounts', icon: BriefcaseBusiness, end: false }]
+      ? [
+          { to: '/platform/admins', label: 'Admin accounts', icon: BriefcaseBusiness, end: false },
+          { to: '/platform/email', label: 'Email delivery', icon: Mail, end: false },
+        ]
       : []),
     { to: '/platform/audit', label: 'Audit log', icon: ClipboardList, end: false },
   ];
@@ -165,7 +172,7 @@ function PlatformLayout({
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 lg:flex">
       <aside className="flex w-full flex-col border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:fixed lg:inset-y-0 lg:w-64 lg:border-b-0 lg:border-r">
         <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-5 dark:border-slate-800">
-          <div className="rounded-lg bg-primary-600 p-2 text-white"><ShieldCheck className="h-5 w-5" /></div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white p-0.5"><BrandMark className="h-full w-full" /></div>
           <div>
             <p className="font-bold text-slate-900 dark:text-white">Saptech</p>
             <p className="text-xs text-slate-500 dark:text-slate-400">Platform console</p>
@@ -192,9 +199,7 @@ function PlatformLayout({
             <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{admin.full_name}</p>
             <p className="truncate text-xs text-slate-500">{admin.role.replace('_', ' ')}</p>
           </div>
-          <button type="button" className="btn-secondary px-3 py-2" onClick={onLogout} aria-label="Sign out">
-            <LogOut className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1"><ThemeToggle /><button type="button" className="btn-secondary px-3 py-2" onClick={onLogout} aria-label="Sign out"><LogOut className="h-4 w-4" /></button></div>
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64 lg:p-8">
@@ -269,6 +274,7 @@ export default function PlatformAdminApp() {
         <Route index element={<PlatformAdminOverview />} />
         <Route path="schools" element={<PlatformAdminSchools admin={admin} />} />
         <Route path="admins" element={admin.role === 'super_admin' ? <PlatformAdmins admin={admin} /> : <Navigate to="/platform" replace />} />
+        <Route path="email" element={admin.role === 'super_admin' ? <PlatformEmailSettings admin={admin} /> : <Navigate to="/platform" replace />} />
         <Route path="audit" element={<PlatformAdminAudit />} />
         <Route path="*" element={<Navigate to="/platform" replace />} />
       </Route>

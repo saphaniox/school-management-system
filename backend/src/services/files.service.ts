@@ -65,7 +65,29 @@ export async function getDownloadableFile(id: string, schoolId: string, userId: 
   const result = await pool.query<{ storage_key: string; original_name: string; mime_type: string }>(
     `SELECT storage_key, original_name, mime_type
        FROM stored_files WHERE id = $1 AND school_id = $2
-         AND (uploaded_by = $3 OR $4 = ANY($5::text[]))`,
+         AND (
+           uploaded_by = $3 OR $4 = ANY($5::text[])
+           OR (mime_type LIKE 'image/%' AND (
+             EXISTS (SELECT 1 FROM schools WHERE id = $2 AND logo_url = '/api/files/' || stored_files.id::text)
+             OR ($4 = ANY(ARRAY['headteacher', 'teacher']::text[]) AND EXISTS (
+               SELECT 1 FROM students st WHERE st.school_id = $2
+                 AND st.photo_url = '/api/files/' || stored_files.id::text
+                 AND ($4 <> 'teacher' OR EXISTS (
+                   SELECT 1 FROM classes c JOIN staff s ON s.id = c.class_teacher_id AND s.school_id = c.school_id
+                    WHERE c.id = st.class_id AND c.school_id = $2 AND s.user_id = $3
+                 ))
+             ))
+             OR ($4 = 'headteacher' AND EXISTS (
+               SELECT 1 FROM staff WHERE school_id = $2 AND photo_url = '/api/files/' || stored_files.id::text
+             ))
+             OR ($4 = ANY(ARRAY['parent', 'student']::text[]) AND EXISTS (
+               SELECT 1 FROM student_portal_access spa
+                 JOIN students st ON st.id = spa.student_id AND st.school_id = spa.school_id
+                WHERE spa.school_id = $2 AND spa.user_id = $3
+                  AND st.photo_url = '/api/files/' || stored_files.id::text
+             ))
+           ))
+         )`,
     [id, schoolId, userId, role, adminRoles]
   );
   const file = result.rows[0];
@@ -86,6 +108,13 @@ export async function removeStoredFile(id: string, schoolId: string, actorId: st
     );
     const existing = result.rows[0] as { storage_key: string; uploaded_by: string } | undefined;
     if (!existing || (existing.uploaded_by !== actorId && !adminRoles.includes(role))) return null;
+    const linked = await client.query(
+      `SELECT 1 FROM students WHERE school_id = $1 AND photo_url = $2
+       UNION ALL SELECT 1 FROM staff WHERE school_id = $1 AND photo_url = $2
+       UNION ALL SELECT 1 FROM schools WHERE id = $1 AND logo_url = $2 LIMIT 1`,
+      [schoolId, `/api/files/${id}`]
+    );
+    if (linked.rowCount) throw new HttpError(409, 'Remove this image from its profile before deleting the file.');
     await client.query('DELETE FROM stored_files WHERE id = $1 AND school_id = $2', [id, schoolId]);
     await writeAudit(client, {
       schoolId,

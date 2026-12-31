@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { pool } from '../database/pool.js';
+import { inTransaction, pool } from '../database/pool.js';
 import { localeForCountry } from '../utils/regional-data.js';
 
 export interface AuthUser {
@@ -131,4 +131,39 @@ export async function findUserAndSchoolBySession(tokenHash: string, schoolCode: 
 
 export async function deleteSession(tokenHash: string) {
   await pool.query('DELETE FROM sessions WHERE token_hash = $1', [tokenHash]);
+}
+
+export async function createSchoolPasswordReset(userId: string, tokenHash: string, expiresAt: Date) {
+  await pool.query('DELETE FROM school_password_resets WHERE user_id = $1', [userId]);
+  await pool.query(
+    `INSERT INTO school_password_resets (school_id, user_id, token_hash, expires_at)
+     SELECT school_id, id, $2, $3 FROM users WHERE id = $1 AND disabled_at IS NULL`,
+    [userId, tokenHash, expiresAt]
+  );
+}
+
+export async function deleteSchoolPasswordReset(userId: string, tokenHash: string) {
+  await pool.query('DELETE FROM school_password_resets WHERE user_id = $1 AND token_hash = $2', [userId, tokenHash]);
+}
+
+export async function consumeSchoolPasswordReset(tokenHash: string, passwordHash: string) {
+  return inTransaction(async (client) => {
+    const result = await client.query<{ user_id: string }>(
+      `UPDATE school_password_resets
+          SET used_at = now()
+        WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+        RETURNING user_id`,
+      [tokenHash]
+    );
+    const reset = result.rows[0];
+    if (!reset) return false;
+    const updated = await client.query<{ email: string; full_name: string }>(
+      'UPDATE users SET password_hash = $2, must_change_password = false WHERE id = $1 AND disabled_at IS NULL RETURNING email, full_name',
+      [reset.user_id, passwordHash]
+    );
+    if (updated.rowCount !== 1) return false;
+    await client.query('DELETE FROM sessions WHERE user_id = $1', [reset.user_id]);
+    await client.query('DELETE FROM school_password_resets WHERE user_id = $1', [reset.user_id]);
+    return updated.rows[0];
+  });
 }

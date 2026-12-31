@@ -3,16 +3,18 @@ import { cookieOptions } from '../middleware/authenticate.js';
 import { env } from '../config/env.js';
 import {
   acceptStaffInvitation,
+  completeSchoolPasswordReset,
   changeOwnPassword,
   getSessionContext,
   registerSchool,
+  requestSchoolPasswordReset,
   signIn,
   signOut,
   updateLanguagePreference,
 } from '../services/auth.service.js';
 import { acceptStaffInvitationSchema, changePasswordSchema } from '../validators/staff-access.validators.js';
 import { HttpError } from '../utils/http-error.js';
-import { languagePreferenceSchema } from '../validators/auth.validators.js';
+import { completePasswordResetSchema, languagePreferenceSchema, requestPasswordResetSchema } from '../validators/auth.validators.js';
 
 export const updateLanguage: RequestHandler = async (req, res) => {
   if (!req.user || !req.sessionTokenHash) throw new HttpError(401, 'Authentication required.');
@@ -30,6 +32,18 @@ export const login: RequestHandler = async (req, res) => {
   const result = await signIn(req.body.school_code, req.body.email, req.body.password);
   res.cookie(env.SESSION_COOKIE_NAME, result.token, cookieOptions());
   res.json(result.context);
+};
+
+export const requestPasswordReset: RequestHandler = async (req, res) => {
+  const body = requestPasswordResetSchema.parse(req.body);
+  await requestSchoolPasswordReset(body.school_code, body.email);
+  res.status(202).json({ message: 'If the account exists, a password reset link will be sent to its email address.' });
+};
+
+export const completePasswordReset: RequestHandler = async (req, res) => {
+  const body = completePasswordResetSchema.parse(req.body);
+  await completeSchoolPasswordReset(body.school_code, body.token, body.password);
+  res.status(204).end();
 };
 
 export const me: RequestHandler = async (req, res) => {

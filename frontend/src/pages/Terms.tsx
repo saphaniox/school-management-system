@@ -177,7 +177,7 @@ export default function Terms() {
               required
             />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Start date")}>
               <input
                 type="date"

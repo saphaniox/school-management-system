@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseResourceBody, resourceDefinitions } from './resource-definitions.js';
 import { HttpError } from '../utils/http-error.js';
+import { teacherResourceScope } from './resource-access.js';
 
 test('create payloads cannot choose a tenant or record ID', () => {
   assert.throws(
@@ -25,6 +26,18 @@ test('finance records and student personal data have role-scoped access', () => 
   assert.equal(resourceDefinitions.invoices!.readRoles.includes('teacher'), false);
   assert.equal(resourceDefinitions.students!.readRoles.includes('parent'), false);
   assert.equal(resourceDefinitions.invoices!.readRoles.includes('bursar'), true);
+});
+
+test('teachers can only read class records assigned to their staff account', () => {
+  assert.match(teacherResourceScope('students') ?? '', /assigned_staff\.user_id = \$2/);
+  assert.match(teacherResourceScope('attendance') ?? '', /assigned_class\.id/);
+  assert.match(teacherResourceScope('marks') ?? '', /assigned_student\.class_id/);
+  assert.equal(teacherResourceScope('invoices'), undefined);
+  assert.equal(resourceDefinitions.students!.writeRoles.includes('teacher'), false);
+  assert.equal(resourceDefinitions.students!.writeRoles.includes('bursar'), false);
+  assert.equal(resourceDefinitions.users!.readRoles.includes('teacher'), false);
+  assert.equal(resourceDefinitions.users!.readRoles.includes('bursar'), false);
+  assert.equal(resourceDefinitions.students!.readRoles.includes('bursar'), true);
 });
 
 test('fee amounts accept four decimal places but reject finer precision', () => {

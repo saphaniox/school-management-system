@@ -1,8 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { env } from '../config/env.js';
 import { createStaffAccount, createStaffInvitation, listStaffAccess, revokeStaffInvitation } from '../models/staff-access.model.js';
-import { sendStaffInvitation } from './email.service.js';
+import { isEmailDeliveryConfigured, sendStaffInvitation } from './email.service.js';
 import { HttpError } from '../utils/http-error.js';
 import type { Role } from '../utils/roles.js';
 import type { createStaffAccessSchema } from '../validators/staff-access.validators.js';
@@ -43,8 +42,8 @@ export async function provisionStaffAccess(
     };
   }
 
-  if (!env.SMTP_HOST || !env.SMTP_FROM) {
-    throw new HttpError(503, 'Email invitations are unavailable until SMTP is configured.');
+  if (!await isEmailDeliveryConfigured()) {
+    throw new HttpError(503, 'Email invitations are unavailable until a working provider is selected in the platform dashboard.');
   }
   const token = randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
@@ -59,13 +58,14 @@ export async function provisionStaffAccess(
     await sendStaffInvitation({
       email: invitation.email,
       fullName: invitation.full_name,
+      ...(invitation.school_name ? { schoolName: invitation.school_name } : {}),
       schoolCode: requireTenantContext().schoolCode,
       token,
     });
   } catch {
     await revokeStaffInvitation(tokenHash);
     console.error('Failed to send staff account invitation.');
-    throw new HttpError(502, 'The invitation email could not be sent. Check SMTP configuration and try again.');
+    throw new HttpError(502, 'The invitation email could not be sent. Check the email provider configuration and try again.');
   }
   return {
     method: input.method,

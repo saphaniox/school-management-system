@@ -21,6 +21,8 @@ import {
   updatePlatformAdminStatusSchema,
   updatePlatformSchoolStatusSchema,
 } from '../validators/platform-admin.validators.js';
+import { updatePlatformEmailSettingsSchema } from '../validators/platform-email-settings.validators.js';
+import { getPlatformEmailSettings, updatePlatformEmailSettings } from '../services/platform-email-settings.service.js';
 
 export const overview: RequestHandler = async (req, res) => {
   if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
@@ -79,4 +81,13 @@ export const auditLog: RequestHandler = async (req, res) => {
     page: query.page,
     pageSize: query.page_size,
   }));
+};
+
+export const emailSettings: RequestHandler = async (_req, res) => {
+  res.json(await getPlatformEmailSettings());
+};
+
+export const updateEmailSettings: RequestHandler = async (req, res) => {
+  const selection = updatePlatformEmailSettingsSchema.parse(req.body);
+  res.json(await updatePlatformEmailSettings(req.platformAdmin, selection));
 };

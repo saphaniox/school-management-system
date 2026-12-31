@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   auditLog,
+  emailSettings,
   createAdmin,
   getSchool,
   listAdmins,
@@ -8,6 +9,7 @@ import {
   overview,
   resetAdminPassword,
   updateAdminStatus,
+  updateEmailSettings,
   updateSchoolStatus,
 } from '../controllers/platform-admin.controller.js';
 import {
@@ -27,6 +29,8 @@ routes.get('/admins', requirePlatformSuperAdmin, listAdmins);
 routes.post('/admins', requirePlatformSuperAdmin, createAdmin);
 routes.patch('/admins/:id/status', requirePlatformSuperAdmin, updateAdminStatus);
 routes.patch('/admins/:id/password', requirePlatformSuperAdmin, resetAdminPassword);
+routes.get('/email-settings', requirePlatformSuperAdmin, emailSettings);
+routes.patch('/email-settings', requirePlatformSuperAdmin, updateEmailSettings);
 routes.get('/audit', auditLog);
 
 export default routes;

@@ -57,6 +57,29 @@ export interface School {
   created_at: string;
 }
 
+export interface DashboardSummary {
+  date: string;
+  students: { active: number; enrolled_30_days: number; without_class: number };
+  classes: { total: number; without_teacher: number };
+  staff: { total: number; teachers: number } | null;
+  current_term: { name: string; start_date: string | null; end_date: string | null } | null;
+  attendance: { date: string; total: number; present: number; rate: number | null; classes_unmarked: number }[];
+  academics: {
+    marked: number;
+    average_percent: number | null;
+    top_classes: { name: string; average_percent: number; marks_count: number }[];
+  } | null;
+  finance: {
+    billed: number;
+    collected: number;
+    outstanding: number;
+    open_invoices: number;
+    billed_30_days: number;
+    collected_30_days: number;
+  } | null;
+  activity: { entity: string; action: string; actor: string | null; created_at: string }[] | null;
+}
+
 export type PlatformAdminRole = 'super_admin' | 'support_admin';
 
 export interface PlatformAdmin {
@@ -67,6 +90,30 @@ export interface PlatformAdmin {
   must_change_password: boolean;
   last_login_at: string | null;
   created_at: string;
+}
+
+export type EmailProvider = 'disabled' | 'smtp' | 'resend' | 'brevo';
+export interface PlatformEmailSettings {
+  primary_provider: EmailProvider;
+  fallback_provider: Exclude<EmailProvider, 'disabled'> | null;
+  sender_configured: boolean;
+  providers: { id: Exclude<EmailProvider, 'disabled'>; configured: boolean }[];
+}
+
+export interface StudentPortalSummary {
+  students: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    admission_no: string | null;
+    photo_url: string | null;
+    class_name: string | null;
+    relationship: string | null;
+  }[];
+  attendance: { student_id: string; date: string; status: 'present' | 'absent' | 'late' | 'excused' }[];
+  marks: { student_id: string; exam_name: string; subject_name: string | null; score: number | string | null; max_marks: number | string; exam_date: string | null }[];
+  invoices: { id: string; student_id: string; total_amount: number | string; paid_amount: number | string; status: 'unpaid' | 'partial' | 'paid'; category: string; created_at: string; term_name: string | null }[];
+  announcements: Announcement[];
 }
 
 export interface PlatformSchool {
@@ -128,6 +175,7 @@ export interface Staff {
   role_title: string | null;
   phone: string | null;
   email: string | null;
+  photo_url: string | null;
   is_teaching: boolean;
   created_at: string;
 }

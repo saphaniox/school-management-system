@@ -65,8 +65,24 @@ export async function migrateRegistryDatabase() {
     await applyMigrations(pool, registryMigrationsDir);
     const runtimeRole = decodeURIComponent(new URL(env.REGISTRY_DATABASE_URL).username);
     if (!runtimeRole) throw new Error('REGISTRY_DATABASE_URL must include a runtime database role.');
+    const runtimeRoleCheck = await pool.query<{
+      rolsuper: boolean;
+      rolcreatedb: boolean;
+      rolcreaterole: boolean;
+      rolbypassrls: boolean;
+    }>(
+      'SELECT rolsuper, rolcreatedb, rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname = $1',
+      [runtimeRole]
+    );
+    const role = runtimeRoleCheck.rows[0];
+    if (!role) throw new Error('The registry runtime database role does not exist.');
+    if (role.rolsuper || role.rolcreatedb || role.rolcreaterole || role.rolbypassrls) {
+      throw new Error('The registry runtime database role must not be a superuser, create databases or roles, or bypass row-level security.');
+    }
     await pool.query('REVOKE ALL ON SCHEMA public FROM PUBLIC');
     await pool.query(`GRANT USAGE ON SCHEMA public TO ${quoteIdentifier(runtimeRole)}`);
+    await pool.query(`GRANT SELECT ON schema_migrations TO ${quoteIdentifier(runtimeRole)}`);
+    await pool.query(`GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO ${quoteIdentifier(runtimeRole)}`);
     await pool.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON tenants TO ${quoteIdentifier(runtimeRole)}`);
     await pool.query(
       `GRANT SELECT, INSERT, UPDATE, DELETE ON platform_admins, platform_admin_sessions
@@ -77,6 +93,9 @@ export async function migrateRegistryDatabase() {
     );
     await pool.query(
       `GRANT SELECT, INSERT ON platform_admin_audit_log TO ${quoteIdentifier(runtimeRole)}`
+    );
+    await pool.query(
+      `GRANT SELECT, INSERT, UPDATE ON platform_email_settings TO ${quoteIdentifier(runtimeRole)}`
     );
   } finally {
     await pool.end();

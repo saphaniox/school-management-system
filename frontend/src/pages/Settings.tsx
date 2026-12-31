@@ -9,6 +9,8 @@ import { countryOptions, currencyOptions } from '../lib/regional-data';
 import { languageOptions, timeZoneOptions, type LanguageCode } from '../lib/regional-data';
 import type { GradeBand, TaxRate } from '../lib/models';
 import { translateCurrent } from '../lib/translations';
+import ProfileImageField from '../components/ProfileImageField';
+import { removeDetachedProfileImage } from '../lib/files';
 
 const defaultGradingBands: GradeBand[] = [
   { label: 'A', min_percent: 80 },
@@ -34,6 +36,7 @@ export default function Settings() {
     address: '',
     phone: '',
     email: '',
+    logo_url: '',
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -58,6 +61,7 @@ export default function Settings() {
       address: school.address ?? '',
       phone: school.phone ?? '',
       email: school.email ?? '',
+      logo_url: school.logo_url ?? '',
     });
     api.list.taxRates()
       .then(setTaxRates)
@@ -127,10 +131,12 @@ export default function Settings() {
       address: form.address || null,
       phone: form.phone || null,
       email: form.email || null,
+      logo_url: form.logo_url || null,
     };
 
     try {
       await api.update.school(payload);
+      await removeDetachedProfileImage(school.logo_url, payload.logo_url);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
       window.location.reload();
@@ -166,6 +172,7 @@ export default function Settings() {
             <h2 className="font-semibold text-slate-900 dark:text-white">{translateCurrent("School profile")}</h2>
           </div>
           <form onSubmit={save} className="space-y-4">
+            {canManage && <ProfileImageField label="School logo" value={form.logo_url} onChange={(logo_url) => setForm({ ...form, logo_url })} />}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={translateCurrent("School name")}>
                 <input

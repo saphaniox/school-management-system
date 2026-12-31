@@ -6,6 +6,9 @@ import { useAuth } from '../lib/auth';
 import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
+import ProfileImageField from '../components/ProfileImageField';
+import PersonAvatar from '../components/PersonAvatar';
+import { removeDetachedProfileImage } from '../lib/files';
 
 type AccessMethod = 'temporary_password' | 'email_invitation';
 
@@ -16,6 +19,7 @@ const emptyForm = {
   role_title: '',
   phone: '',
   email: '',
+  photo_url: '',
   is_teaching: true,
 };
 
@@ -88,6 +92,7 @@ export default function StaffPage() {
       role_title: s.role_title ?? '',
       phone: s.phone ?? '',
       email: s.email ?? '',
+      photo_url: s.photo_url ?? '',
       is_teaching: s.is_teaching,
     });
     setModalOpen(true);
@@ -104,11 +109,14 @@ export default function StaffPage() {
       role_title: form.role_title || null,
       phone: form.phone || null,
       email: form.email || null,
+      photo_url: form.photo_url || null,
       is_teaching: form.is_teaching,
     };
     try {
-      if (editing) await api.update.staff(editing.id, payload);
-      else await api.create.staff(payload);
+      if (editing) {
+        await api.update.staff(editing.id, payload);
+        await removeDetachedProfileImage(editing.photo_url, payload.photo_url);
+      } else await api.create.staff(payload);
       setModalOpen(false);
       void load();
     } catch (err) {
@@ -126,6 +134,7 @@ export default function StaffPage() {
     }))) return;
     try {
       await api.remove('staff', s.id);
+      await removeDetachedProfileImage(s.photo_url, null);
       void load();
     } catch (err) {
       setError(errorMessage(err, 'Could not remove staff member.'));
@@ -165,7 +174,7 @@ export default function StaffPage() {
       {dialog}
       <PageHeader
         title="Staff"
-        subtitle={`${filtered.length} staff member(s)`}
+        subtitle={`${filtered.length} ${filtered.length === 1 ? 'staff member' : 'staff members'}`}
         action={
           canEdit ? (
             <button className="btn-primary" onClick={openAdd}>
@@ -221,14 +230,7 @@ export default function StaffPage() {
                   <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700 dark:bg-accent-900/40 dark:text-accent-300">
-                          {s.full_name
-                            .split(' ')
-                            .map((p) => p[0])
-                            .slice(0, 2)
-                            .join('')
-                            .toUpperCase()}
-                        </div>
+                        <PersonAvatar name={s.full_name} photoUrl={s.photo_url} />
                         <div>
                           <p className="font-medium text-slate-900 dark:text-white">{s.full_name}</p>
                           <p className="text-xs text-slate-400">{s.is_teaching ? 'Teaching' : 'Non-teaching'}</p>
@@ -297,6 +299,7 @@ export default function StaffPage() {
 
       <Modal open={modalOpen} title={editing ? 'Edit staff member' : 'Add staff member'} onClose={() => setModalOpen(false)}>
         <form onSubmit={save} className="space-y-4">
+          <ProfileImageField label="Staff photo" value={form.photo_url} onChange={(photo_url) => setForm({ ...form, photo_url })} />
           <Field label={translateCurrent("Full name")}>
             <input
               className="input"
@@ -305,7 +308,7 @@ export default function StaffPage() {
               required
             />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Staff number")}>
               <input
                 className="input"
@@ -323,7 +326,7 @@ export default function StaffPage() {
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Role title")}>
               <input
                 className="input"
@@ -343,7 +346,7 @@ export default function StaffPage() {
               </select>
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Phone")}>
               <input
                 className="input"
@@ -402,7 +405,7 @@ export default function StaffPage() {
                 onChange={(event) => setAccessMethod(event.target.value as AccessMethod)}
               >
                 <option value="temporary_password">Temporary password (share securely)</option>
-                <option value="email_invitation">Email invitation (requires SMTP)</option>
+                <option value="email_invitation">Email invitation (requires an email provider)</option>
               </select>
             </Field>
             {accessMethod === 'temporary_password' ? (
