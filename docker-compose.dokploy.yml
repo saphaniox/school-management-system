@@ -2,7 +2,7 @@ services:
   migrate:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: backend/Dockerfile
       target: api
     command: ["node", "backend/dist/database/migrate.js"]
     restart: "no"
@@ -37,7 +37,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: backend/Dockerfile
       target: api
     restart: unless-stopped
     expose:
