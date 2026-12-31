@@ -9,8 +9,8 @@ if (backendOrigin.protocol !== 'https:' || backendOrigin.pathname !== '/' || bac
 }
 
 export const config = {
-  buildCommand: 'npm run build --workspace @saptech/frontend',
-  outputDirectory: 'frontend/dist',
+  buildCommand: 'npm run build',
+  outputDirectory: 'dist',
   rewrites: [
     { source: '/api', destination: `${backendOrigin.origin}/api` },
     { source: '/api/:path*', destination: `${backendOrigin.origin}/api/:path*` },

@@ -134,7 +134,7 @@ This setup runs the API and migrations on your VPS and serves the React frontend
    ```
 
    Enter the admin email, name and password at the prompt. Then sign in at `https://sapsms.com/#/platform/login` (or the Vercel URL until the domain is connected). Create additional platform admins from the platform dashboard.
-5. Import the repository into Vercel with the repository root as the project root. The checked-in `vercel.ts` sets the frontend build command and output directory. Add `BACKEND_ORIGIN` to Vercel's Production environment, using only the API origin, for example `https://api.sapsms.com`. Do not set `VITE_API_URL`; browser requests should stay on the Vercel origin and use the `/api` rewrites.
+5. Import the repository into Vercel with `frontend` as the Root Directory. The checked-in `frontend/vercel.ts` uses `npm run build` and publishes `dist`. Add `BACKEND_ORIGIN` to Vercel's Production environment, using only the API origin, for example `https://api.sapsms.com`. Do not set `VITE_API_URL`; browser requests should stay on the Vercel origin and use the `/api` rewrites.
 6. Deploy the Vercel project. Set Dokploy `APP_ORIGIN` to the exact production browser origin (for example `https://sapsms.com`, without a trailing slash) and redeploy the API. API requests from other Vercel preview hostnames will fail the backend's exact-origin check unless you configure a matching staging API and origin.
 
 Configure Resend, Brevo, or SMTP in Dokploy if you need staff invitation email or school-account password recovery. Use a persistent volume backup for uploads and a separate PostgreSQL backup for the database records.
