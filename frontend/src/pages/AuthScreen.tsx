@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Moon, Sun, Loader2 } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
+import { SearchableSelect } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { configureDocumentLocale, countryOptions, currencyOptions, defaultCurrencyForCountry } from '../lib/regional-data';
@@ -157,65 +158,65 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                     <label htmlFor="auth-country" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {translateCurrent("Country")}
                     </label>
-                    <select
+                    <SearchableSelect
                       id="auth-country"
                       className={inputClass}
                       value={country}
-                      onChange={(e) => {
-                        setCountry(e.target.value);
-                        setCurrency(defaultCurrencyForCountry(e.target.value));
-                        configureDocumentLocale(preferredLanguage, e.target.value);
+                      options={countryOptions.map((option) => ({ value: option.name, label: option.name, searchText: option.code }))}
+                      searchPlaceholder="Search countries"
+                      onChange={(value) => {
+                        setCountry(value);
+                        setCurrency(defaultCurrencyForCountry(value));
+                        configureDocumentLocale(preferredLanguage, value);
                       }}
                       required
-                    >
-                      {countryOptions.map((option) => (
-                        <option key={option.code} value={option.name}>{option.name}</option>
-                      ))}
-                    </select>
+                    />
                   </div>
                   <div>
                     <label htmlFor="auth-timezone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {translateCurrent("School time zone")}
                     </label>
-                    <select id="auth-timezone" className={inputClass} value={timezone} onChange={(e) => setTimezone(e.target.value)} required>
-                      {timeZoneOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                    </select>
+                    <SearchableSelect
+                      id="auth-timezone"
+                      className={inputClass}
+                      value={timezone}
+                      options={timeZoneOptions.map((option) => ({ value: option, label: option }))}
+                      searchPlaceholder="Search time zones"
+                      onChange={setTimezone}
+                      required
+                    />
                   </div>
                   <div>
                     <label htmlFor="auth-language" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {translateCurrent("Interface language")}
                     </label>
-                    <select
+                    <SearchableSelect
                       id="auth-language"
                       className={inputClass}
                       value={preferredLanguage}
-                      onChange={(e) => {
-                        const language = e.target.value as LanguageCode;
+                      options={languageOptions.map((option) => ({ value: option.code, label: option.name, searchText: option.code }))}
+                      searchPlaceholder="Search languages"
+                      onChange={(value) => {
+                        const language = value as LanguageCode;
                         setPreferredLanguage(language);
                         configureDocumentLocale(language, country);
                       }}
                       required
-                    >
-                      {languageOptions.map((option) => <option key={option.code} value={option.code}>{option.name}</option>)}
-                    </select>
+                    />
                   </div>
                   <div>
                     <label htmlFor="auth-currency" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {translateCurrent("Currency")}
                     </label>
-                    <select
+                    <SearchableSelect
                       id="auth-currency"
                       className={inputClass}
                       value={currency}
-                      onChange={(e) => setCurrency(e.target.value)}
+                      options={currencyOptions.map((option) => ({ value: option.code, label: `${option.name} (${option.code})`, searchText: option.code }))}
+                      searchPlaceholder="Search currencies"
+                      onChange={setCurrency}
                       required
-                    >
-                      {currencyOptions.map((option) => (
-                        <option key={option.code} value={option.code}>
-                          {option.name} ({option.code})
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
                 </div>
               </>
@@ -244,7 +245,7 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                 className={inputClass}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                placeholder={mode === 'signin' ? 'Enter your password' : 'Create a password (12 characters minimum)'}
                 minLength={12}
                 required
               />

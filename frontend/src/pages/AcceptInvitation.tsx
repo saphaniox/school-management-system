@@ -61,6 +61,7 @@ export default function AcceptInvitation() {
             className="input mt-1"
             type="password"
             autoComplete="new-password"
+            placeholder="Create a password (12 characters minimum)"
             minLength={12}
             maxLength={128}
             required
@@ -75,6 +76,7 @@ export default function AcceptInvitation() {
             className="input mt-1"
             type="password"
             autoComplete="new-password"
+            placeholder="Enter the new password again"
             minLength={12}
             maxLength={128}
             required

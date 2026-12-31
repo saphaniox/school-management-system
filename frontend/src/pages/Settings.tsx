@@ -4,7 +4,7 @@ import { api, errorMessage } from '../lib/api';
 import type { School } from '../lib/models';
 import { formatDate } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, ErrorNote, Field, Spinner } from '../components/ui';
+import { PageHeader, ErrorNote, Field, SearchableSelect, Spinner } from '../components/ui';
 import { countryOptions, currencyOptions } from '../lib/regional-data';
 import { languageOptions, timeZoneOptions, type LanguageCode } from '../lib/regional-data';
 import type { GradeBand, TaxRate } from '../lib/models';
@@ -191,49 +191,49 @@ export default function Settings() {
                 />
               </Field>
               <Field label={translateCurrent("Country")}>
-                <select
+                <SearchableSelect
                   className="input"
                   value={form.country}
-                  onChange={(e) => setForm({ ...form, country: e.target.value })}
+                  options={[
+                    ...(form.country && !countryOptions.some((option) => option.name === form.country)
+                      ? [{ value: form.country, label: form.country }]
+                      : []),
+                    ...countryOptions.map((option) => ({ value: option.name, label: option.name, searchText: option.code })),
+                  ]}
+                  searchPlaceholder="Search countries"
+                  onChange={(value) => setForm({ ...form, country: value })}
                   required
-                >
-                  {form.country && !countryOptions.some((option) => option.name === form.country) && (
-                    <option value={form.country}>{form.country}</option>
-                  )}
-                  {countryOptions.map((option) => (
-                    <option key={option.code} value={option.name}>{option.name}</option>
-                  ))}
-                </select>
+                />
               </Field>
               <Field label={translateCurrent("Currency")}>
-                <select
+                <SearchableSelect
                   className="input"
                   value={form.currency}
-                  onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                  options={[
+                    ...(form.currency && !currencyOptions.some((option) => option.code === form.currency)
+                      ? [{ value: form.currency, label: `${form.currency} (current or retired code)` }]
+                      : []),
+                    ...currencyOptions.map((option) => ({ value: option.code, label: `${option.name} (${option.code})`, searchText: option.code })),
+                  ]}
+                  searchPlaceholder="Search currencies"
+                  onChange={(value) => setForm({ ...form, currency: value })}
                   required
-                >
-                  {form.currency && !currencyOptions.some((option) => option.code === form.currency) && (
-                    <option value={form.currency}>{form.currency} (current or retired code)</option>
-                  )}
-                  {currencyOptions.map((option) => (
-                    <option key={option.code} value={option.code}>
-                      {option.name} ({option.code})
-                    </option>
-                  ))}
-                </select>
+                />
               </Field>
               <Field label={translateCurrent("School time zone")}>
-                <select
+                <SearchableSelect
                   className="input"
                   value={form.timezone}
-                  onChange={(e) => setForm({ ...form, timezone: e.target.value })}
+                  options={[
+                    ...(form.timezone && !timeZoneOptions.includes(form.timezone)
+                      ? [{ value: form.timezone, label: form.timezone }]
+                      : []),
+                    ...timeZoneOptions.map((timezone) => ({ value: timezone, label: timezone })),
+                  ]}
+                  searchPlaceholder="Search time zones"
+                  onChange={(value) => setForm({ ...form, timezone: value })}
                   required
-                >
-                  {form.timezone && !timeZoneOptions.includes(form.timezone) && (
-                    <option value={form.timezone}>{form.timezone}</option>
-                  )}
-                  {timeZoneOptions.map((timezone) => <option key={timezone} value={timezone}>{timezone}</option>)}
-                </select>
+                />
               </Field>
               <Field label={translateCurrent("Week starts on")}>
                 <select
@@ -430,16 +430,14 @@ export default function Settings() {
             <div>
               <dt className="text-slate-500 dark:text-slate-400">{translateCurrent("Interface language")}</dt>
               <dd className="mt-1">
-                <select
+                <SearchableSelect
                   className="input"
                   value={profile?.preferred_language ?? 'en'}
-                  onChange={(e) => void saveLanguage(e.target.value as LanguageCode)}
+                  options={languageOptions.map((option) => ({ value: option.code, label: option.name, searchText: option.code }))}
+                  searchPlaceholder="Search languages"
+                  onChange={(value) => void saveLanguage(value as LanguageCode)}
                   disabled={savingLanguage}
-                >
-                  {languageOptions.map((option) => (
-                    <option key={option.code} value={option.code}>{option.name}</option>
-                  ))}
-                </select>
+                />
               </dd>
             </div>
             <div>

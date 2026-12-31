@@ -3,6 +3,7 @@ import { Download, Printer, X } from 'lucide-react';
 import { formatDate, formatMoney } from '../lib/models';
 import type { Invoice, School, SchoolClass, Student, Term } from '../lib/models';
 import { translateCurrent } from '../lib/translations';
+import { SearchableSelect } from './ui';
 const FEE_CATEGORIES = [
   { value: 'tuition', label: 'Tuition' },
   { value: 'requirements', label: 'Requirements' },
@@ -155,22 +156,22 @@ export default function FeeReport({ open, onClose, school, invoices, students, c
           </div>
 
           <div className="mb-6 flex flex-wrap gap-3 print:hidden">
-            <select className="input w-auto" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
-              <option value="">{translateCurrent("All classes")}</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <select className="input w-auto" value={termFilter} onChange={(e) => setTermFilter(e.target.value)}>
-              <option value="">All terms</option>
-              {terms.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+            <SearchableSelect
+              className="input w-auto"
+              value={classFilter}
+              options={classes.map((item) => ({ value: item.id, label: item.name }))}
+              searchPlaceholder="Search classes"
+              emptyLabel={translateCurrent("All classes")}
+              onChange={setClassFilter}
+            />
+            <SearchableSelect
+              className="input w-auto"
+              value={termFilter}
+              options={terms.map((item) => ({ value: item.id, label: item.name }))}
+              searchPlaceholder="Search terms"
+              emptyLabel="All terms"
+              onChange={setTermFilter}
+            />
             <select className="input w-auto" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="">All statuses</option>
               <option value="paid">{translateCurrent("Paid")}</option>

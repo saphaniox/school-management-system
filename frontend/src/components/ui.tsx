@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useEffect, useId, useRef } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Loader2, Moon, Sun } from 'lucide-react';
 import { translateCurrent } from '../lib/translations';
 import { useTheme } from '../lib/theme';
@@ -157,6 +157,83 @@ export function Modal({
   );
 }
 
+export interface SearchableSelectOption {
+  value: string;
+  label: string;
+  searchText?: string;
+}
+
+export function SearchableSelect({
+  id,
+  value,
+  options,
+  onChange,
+  className = 'input',
+  searchPlaceholder,
+  emptyLabel,
+  disabled = false,
+  required = false,
+}: {
+  id?: string;
+  value: string;
+  options: SearchableSelectOption[];
+  onChange: (value: string) => void;
+  className?: string;
+  searchPlaceholder?: string;
+  emptyLabel?: string;
+  disabled?: boolean;
+  required?: boolean;
+}) {
+  const [query, setQuery] = useState('');
+  const searchId = useId();
+  const filteredOptions = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    if (!normalizedQuery) return options;
+    return options.filter((option) =>
+      `${option.label} ${option.value} ${option.searchText ?? ''}`.toLocaleLowerCase().includes(normalizedQuery)
+    );
+  }, [options, query]);
+  const selectedOption = options.find((option) => option.value === value);
+  const visibleOptions = selectedOption && !filteredOptions.some((option) => option.value === value)
+    ? [selectedOption, ...filteredOptions]
+    : filteredOptions;
+
+  return (
+    <div className="space-y-1.5">
+      <input
+        id={searchId}
+        type="search"
+        className="input"
+        aria-label={searchPlaceholder ?? translateCurrent('Search options')}
+        placeholder={searchPlaceholder ?? translateCurrent('Search options')}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.preventDefault();
+        }}
+        disabled={disabled}
+      />
+      <select
+        id={id}
+        className={className}
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+          setQuery('');
+        }}
+        disabled={disabled}
+        required={required}
+      >
+        {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
+        {visibleOptions.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
+        {visibleOptions.length === 0 && <option value="" disabled>{translateCurrent('No matching options')}</option>}
+      </select>
+    </div>
+  );
+}
+
 export function Field({
   label,
   children,
@@ -170,7 +247,7 @@ export function Field({
   const controlId = id ?? generatedId;
   const controls = Children.map(children, (child) =>
     isValidElement<{ id?: string }>(child) &&
-    (child.type === 'input' || child.type === 'select' || child.type === 'textarea')
+    (child.type === 'input' || child.type === 'select' || child.type === 'textarea' || child.type === SearchableSelect)
       ? cloneElement(child, { id: controlId })
       : child
   );

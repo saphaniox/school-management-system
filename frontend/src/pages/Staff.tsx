@@ -415,6 +415,7 @@ export default function StaffPage() {
                     className="input"
                     type="password"
                     autoComplete="new-password"
+                    placeholder="Enter a temporary password (12 characters minimum)"
                     minLength={12}
                     maxLength={128}
                     required

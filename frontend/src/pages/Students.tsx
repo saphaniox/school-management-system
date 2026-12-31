@@ -3,7 +3,7 @@ import { Plus, Search, Users, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { SchoolClass, Student } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field, StatusBadge } from '../components/ui';
+import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field, StatusBadge } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
 import ProfileImageField from '../components/ProfileImageField';
@@ -250,21 +250,17 @@ export default function Students() {
             }}
           />
         </div>
-        <select
+        <SearchableSelect
           className="input sm:w-56"
           value={classFilter}
-          onChange={(e) => {
-            setClassFilter(e.target.value);
+          options={classes.map((item) => ({ value: item.id, label: item.name }))}
+          searchPlaceholder="Search classes"
+          emptyLabel={translateCurrent("All classes")}
+          onChange={(value) => {
+            setClassFilter(value);
             setPage(1);
           }}
-        >
-          <option value="">{translateCurrent("All classes")}</option>
-          {classes.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       {loading ? (
@@ -420,18 +416,14 @@ export default function Students() {
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Class")}>
-              <select
+              <SearchableSelect
                 className="input"
                 value={form.class_id}
-                onChange={(e) => setForm({ ...form, class_id: e.target.value })}
-              >
-                <option value="">Unassigned</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                options={classes.map((item) => ({ value: item.id, label: item.name }))}
+                searchPlaceholder="Search classes"
+                emptyLabel="Unassigned"
+                onChange={(value) => setForm({ ...form, class_id: value })}
+              />
             </Field>
             <Field label={translateCurrent("Admission number")}>
               <input

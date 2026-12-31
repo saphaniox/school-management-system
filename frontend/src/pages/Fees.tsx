@@ -5,7 +5,7 @@ import { formatDate, formatMoney } from '../lib/models';
 import { currencyOptions, currencyStep } from '../lib/regional-data';
 import type { FeeStructure, Invoice, Payment, SchoolClass, Student, TaxRate, Term } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field, StatusBadge } from '../components/ui';
+import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field, StatusBadge } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import FeeReport from '../components/FeeReport';
 import { translateCurrent } from '../lib/translations';
@@ -432,55 +432,41 @@ export default function Fees() {
       <Modal open={invoiceModal} title={translateCurrent("New invoice")} onClose={() => setInvoiceModal(false)}>
         <form onSubmit={createInvoice} className="space-y-4">
           <Field label={translateCurrent("Student")}>
-            <select
+            <SearchableSelect
               className="input"
               value={invoiceForm.student_id}
-              onChange={(e) => setInvoiceForm({ ...invoiceForm, student_id: e.target.value })}
+              options={students.map((student) => ({ value: student.id, label: `${student.first_name} ${student.last_name}`, searchText: student.admission_no ?? '' }))}
+              searchPlaceholder="Search students by name or admission number"
+              emptyLabel="Select student..."
+              onChange={(value) => setInvoiceForm({ ...invoiceForm, student_id: value })}
               required
-            >
-              <option value="">Select student...</option>
-              {students.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.first_name} {s.last_name}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
           <Field label={translateCurrent("Fee item (optional)")}>
-            <select
+            <SearchableSelect
               className="input"
               value={invoiceForm.fee_item}
-              onChange={(e) => {
-                const feeItem = feeItems.find((item) => item.id === e.target.value);
-                setInvoiceForm({
-                  ...invoiceForm,
-                  fee_item: e.target.value,
-                  tax_rate_id: feeItem?.tax_rate_id ?? '',
-                });
+              options={feeItems.map((item) => ({ value: item.id, label: `${item.title} - ${formatMoney(Number(item.amount), currency)}` }))}
+              searchPlaceholder="Search fee items"
+              emptyLabel="Custom amount"
+              onChange={(value) => {
+                const feeItem = feeItems.find((item) => item.id === value);
+                setInvoiceForm({ ...invoiceForm, fee_item: value, tax_rate_id: feeItem?.tax_rate_id ?? '' });
               }}
-            >
-              <option value="">Custom amount</option>
-              {feeItems.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.title} — {formatMoney(Number(f.amount), currency)}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
           <Field label={translateCurrent("Tax rate")}>
-            <select
+            <SearchableSelect
               className="input"
               value={invoiceForm.fee_item
                 ? (feeItems.find((item) => item.id === invoiceForm.fee_item)?.tax_rate_id ?? '')
                 : invoiceForm.tax_rate_id}
-              onChange={(e) => setInvoiceForm({ ...invoiceForm, tax_rate_id: e.target.value })}
+              options={taxRates.filter((rate) => rate.is_active).map((rate) => ({ value: rate.id, label: `${rate.name} (${Number(rate.rate)}%)` }))}
+              searchPlaceholder="Search tax rates"
+              emptyLabel="No tax"
+              onChange={(value) => setInvoiceForm({ ...invoiceForm, tax_rate_id: value })}
               disabled={invoiceForm.fee_item !== ''}
-            >
-              <option value="">No tax</option>
-              {taxRates.filter((rate) => rate.is_active).map((rate) => (
-                <option key={rate.id} value={rate.id}>{rate.name} ({Number(rate.rate)}%)</option>
-              ))}
-            </select>
+            />
           </Field>
           <Field label={translateCurrent("Fee type")}>
             <select
@@ -509,18 +495,14 @@ export default function Fees() {
             />
           </Field>
           <Field label={translateCurrent("Term (optional)")}>
-            <select
+            <SearchableSelect
               className="input"
               value={invoiceForm.term_id}
-              onChange={(e) => setInvoiceForm({ ...invoiceForm, term_id: e.target.value })}
-            >
-              <option value="">{translateCurrent("None")}</option>
-              {terms.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+              options={terms.map((item) => ({ value: item.id, label: item.name }))}
+              searchPlaceholder="Search terms"
+              emptyLabel={translateCurrent("None")}
+              onChange={(value) => setInvoiceForm({ ...invoiceForm, term_id: value })}
+            />
           </Field>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" className="btn-secondary" onClick={() => setInvoiceModal(false)}>
@@ -589,16 +571,14 @@ export default function Fees() {
               </select>
             </Field>
             <Field label={translateCurrent("Tax rate (optional)")}>
-              <select
+              <SearchableSelect
                 className="input"
                 value={feeForm.tax_rate_id}
-                onChange={(e) => setFeeForm({ ...feeForm, tax_rate_id: e.target.value })}
-              >
-                <option value="">No tax</option>
-                {taxRates.filter((rate) => rate.is_active).map((rate) => (
-                  <option key={rate.id} value={rate.id}>{rate.name} ({Number(rate.rate)}%)</option>
-                ))}
-              </select>
+                options={taxRates.filter((rate) => rate.is_active).map((rate) => ({ value: rate.id, label: `${rate.name} (${Number(rate.rate)}%)` }))}
+                searchPlaceholder="Search tax rates"
+                emptyLabel="No tax"
+                onChange={(value) => setFeeForm({ ...feeForm, tax_rate_id: value })}
+              />
             </Field>
             <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
               <Field label={`Amount (${currency})`}>
@@ -613,33 +593,25 @@ export default function Fees() {
                 />
               </Field>
               <Field label={translateCurrent("Class (optional)")}>
-                <select
+                <SearchableSelect
                   className="input"
                   value={feeForm.class_id}
-                  onChange={(e) => setFeeForm({ ...feeForm, class_id: e.target.value })}
-                >
-                  <option value="">{translateCurrent("All classes")}</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  options={classes.map((item) => ({ value: item.id, label: item.name }))}
+                  searchPlaceholder="Search classes"
+                  emptyLabel={translateCurrent("All classes")}
+                  onChange={(value) => setFeeForm({ ...feeForm, class_id: value })}
+                />
               </Field>
             </div>
             <Field label={translateCurrent("Term (optional)")}>
-              <select
+              <SearchableSelect
                 className="input"
                 value={feeForm.term_id}
-                onChange={(e) => setFeeForm({ ...feeForm, term_id: e.target.value })}
-              >
-                <option value="">Any term</option>
-                {terms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+                options={terms.map((item) => ({ value: item.id, label: item.name }))}
+                searchPlaceholder="Search terms"
+                emptyLabel="Any term"
+                onChange={(value) => setFeeForm({ ...feeForm, term_id: value })}
+              />
             </Field>
             <div className="flex justify-end">
               <button type="submit" className="btn-primary" disabled={saving}>
@@ -668,19 +640,17 @@ export default function Fees() {
             />
           </Field>
           <Field label={translateCurrent("Payment currency")}>
-            <select
+            <SearchableSelect
               className="input"
               value={payForm.transaction_currency}
-              onChange={(e) => setPayForm({
+              options={currencyOptions.map((option) => ({ value: option.code, label: `${option.code} - ${option.name}`, searchText: option.name }))}
+              searchPlaceholder="Search currencies"
+              onChange={(value) => setPayForm({
                 ...payForm,
-                transaction_currency: e.target.value,
-                exchange_rate: e.target.value === currency ? '1' : payForm.exchange_rate,
+                transaction_currency: value,
+                exchange_rate: value === currency ? '1' : payForm.exchange_rate,
               })}
-            >
-              {currencyOptions.map((option) => (
-                <option key={option.code} value={option.code}>{option.code} — {option.name}</option>
-              ))}
-            </select>
+            />
           </Field>
           <Field label={`Exchange rate (1 ${payForm.transaction_currency} = ? ${currency})`}>
             <input

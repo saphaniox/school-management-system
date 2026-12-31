@@ -63,6 +63,7 @@ function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => vo
               className="input mt-1.5"
               type="password"
               autoComplete="current-password"
+              placeholder="Enter your password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
@@ -127,15 +128,15 @@ function ChangePlatformAdminPassword({
         <form className="space-y-4" onSubmit={(event) => void submit(event)}>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Current password
-            <input className="input mt-1.5" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
+            <input className="input mt-1.5" type="password" autoComplete="current-password" placeholder="Enter your current password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
           </label>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             New password (at least 12 characters)
-            <input className="input mt-1.5" type="password" autoComplete="new-password" minLength={12} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
+            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Create a new password (12 characters minimum)" minLength={12} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
           </label>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Confirm new password
-            <input className="input mt-1.5" type="password" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Enter the new password again" minLength={12} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
           </label>
           <div className="flex gap-3">
             <button type="submit" className="btn-primary flex-1" disabled={busy}>

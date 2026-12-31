@@ -4,7 +4,7 @@ import { api, errorMessage } from '../lib/api';
 import type { ResourcePage } from '../lib/api';
 import type { Attendance, SchoolClass, Student } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, Spinner, ErrorNote, EmptyState } from '../components/ui';
+import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState } from '../components/ui';
 import { dateInTimeZone } from '../lib/dates';
 import { translateCurrent } from '../lib/translations';
 
@@ -217,13 +217,14 @@ export default function AttendancePage() {
       <div className="card mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
         <div className="flex-1">
           <label htmlFor="attendance-class" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{translateCurrent("Class")}</label>
-          <select id="attendance-class" className="input" value={classId} onChange={(e) => setClassId(e.target.value)}>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <SearchableSelect
+            id="attendance-class"
+            className="input"
+            value={classId}
+            options={classes.map((item) => ({ value: item.id, label: item.name }))}
+            searchPlaceholder="Search classes"
+            onChange={setClassId}
+          />
         </div>
         <div>
           <label htmlFor="attendance-date" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{translateCurrent("Date")}</label>

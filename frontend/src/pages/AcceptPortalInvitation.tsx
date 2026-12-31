@@ -31,8 +31,8 @@ export default function AcceptPortalInvitation() {
         <Link to="/" className="flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-white"><img src="/saptech-logo.png" alt="" className="h-10 w-10" />Saptech</Link>
         <div><h1 className="text-2xl font-bold text-slate-900 dark:text-white">Set up family portal access</h1><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">Create a password to view the school records shared with you. The invitation link expires after 48 hours.</p></div>
         {error && <ErrorNote message={error} />}
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">New password<input className="input mt-1.5" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Confirm password<input className="input mt-1.5" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">New password<input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Create a password (12 characters minimum)" minLength={12} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Confirm password<input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Enter the new password again" minLength={12} maxLength={128} required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label>
         <button className="btn-primary w-full" type="submit" disabled={busy || !schoolCode || !token}>{busy ? 'Creating account…' : 'Create portal account'}</button>
       </form>
     </main>

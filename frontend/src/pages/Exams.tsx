@@ -3,7 +3,7 @@ import { Plus, FileText, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { Exam, SchoolClass, Subject, Student, Term } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import ReportCard from '../components/ReportCard';
 import { gradeFor } from '../lib/grading';
@@ -324,40 +324,36 @@ export default function Exams() {
           </Field>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Class")}>
-              <select className="input" value={form.class_id} onChange={(e) => setForm({ ...form, class_id: e.target.value })}>
-                <option value="">Whole school</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <SearchableSelect
+                className="input"
+                value={form.class_id}
+                options={classes.map((item) => ({ value: item.id, label: item.name }))}
+                searchPlaceholder="Search classes"
+                emptyLabel="Whole school"
+                onChange={(value) => setForm({ ...form, class_id: value })}
+              />
             </Field>
             <Field label={translateCurrent("Subject")}>
-              <select
+              <SearchableSelect
                 className="input"
                 value={form.subject_id}
-                onChange={(e) => setForm({ ...form, subject_id: e.target.value })}
-              >
-                <option value="">General</option>
-                {subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                options={subjects.map((item) => ({ value: item.id, label: item.name }))}
+                searchPlaceholder="Search subjects"
+                emptyLabel="General"
+                onChange={(value) => setForm({ ...form, subject_id: value })}
+              />
             </Field>
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Term (optional)")}>
-              <select className="input" value={form.term_id} onChange={(e) => setForm({ ...form, term_id: e.target.value })}>
-                <option value="">{translateCurrent("None")}</option>
-                {terms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+              <SearchableSelect
+                className="input"
+                value={form.term_id}
+                options={terms.map((item) => ({ value: item.id, label: item.name }))}
+                searchPlaceholder="Search terms"
+                emptyLabel={translateCurrent("None")}
+                onChange={(value) => setForm({ ...form, term_id: value })}
+              />
             </Field>
             <Field label={translateCurrent("Date")}>
               <input

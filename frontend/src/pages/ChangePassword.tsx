@@ -57,6 +57,7 @@ export default function ChangePassword() {
             className="input mt-1"
             type="password"
             autoComplete="current-password"
+            placeholder="Enter your current password"
             required
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
@@ -68,6 +69,7 @@ export default function ChangePassword() {
             className="input mt-1"
             type="password"
             autoComplete="new-password"
+            placeholder="Create a new password (12 characters minimum)"
             minLength={12}
             maxLength={128}
             required
@@ -81,6 +83,7 @@ export default function ChangePassword() {
             className="input mt-1"
             type="password"
             autoComplete="new-password"
+            placeholder="Enter the new password again"
             minLength={12}
             maxLength={128}
             required

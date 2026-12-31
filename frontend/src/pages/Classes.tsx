@@ -3,7 +3,7 @@ import { Plus, School, BookOpen, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { SchoolClass, Subject, Staff } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
 
@@ -269,18 +269,14 @@ export default function Classes() {
               />
             </Field>
             <Field label={translateCurrent("Class teacher")}>
-              <select
+              <SearchableSelect
                 className="input"
                 value={classForm.class_teacher_id}
-                onChange={(e) => setClassForm({ ...classForm, class_teacher_id: e.target.value })}
-              >
-                <option value="">{translateCurrent("None")}</option>
-                {staff.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.full_name}
-                  </option>
-                ))}
-              </select>
+                options={staff.map((person) => ({ value: person.id, label: person.full_name }))}
+                searchPlaceholder="Search teachers"
+                emptyLabel={translateCurrent("None")}
+                onChange={(value) => setClassForm({ ...classForm, class_teacher_id: value })}
+              />
             </Field>
           </div>
           <div className="flex justify-end gap-3 pt-2">
