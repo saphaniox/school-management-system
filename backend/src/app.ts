@@ -34,6 +34,23 @@ app.use('/api', (_req, res, next) => {
 });
 app.use('/api', requireTrustedOrigin);
 
+app.get('/', async (_req, res) => {
+  try {
+    await registryPool.query('SELECT 1 FROM tenants LIMIT 0');
+    res.json({
+      message: 'Welcome to Saptech School Management System.',
+      status: 'ok',
+      health: '/api/health',
+    });
+  } catch {
+    res.status(503).json({
+      message: 'Welcome to Saptech School Management System.',
+      status: 'degraded',
+      health: '/api/health',
+    });
+  }
+});
+
 app.get('/api/health', async (_req, res) => {
   await registryPool.query('SELECT 1 FROM tenants LIMIT 0');
   res.json({ status: 'ok' });
