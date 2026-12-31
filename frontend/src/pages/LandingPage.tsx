@@ -7,7 +7,6 @@ import {
   Check,
   GraduationCap,
   Landmark,
-  Menu,
   ShieldCheck,
   WalletCards,
 } from 'lucide-react';
@@ -39,7 +38,6 @@ export default function LandingPage() {
           <Link to="/login" className="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex">Sign in</Link>
           <Link to="/register" className="inline-flex items-center gap-2 rounded-xl bg-primary-800 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-900/15 transition hover:bg-primary-900">Register school <ArrowRight className="h-4 w-4" /></Link>
           <ThemeToggle />
-          <button onClick={scrollToFeatures} className="ml-1 grid h-10 w-10 place-items-center rounded-xl text-slate-600 dark:text-slate-300 md:hidden" aria-label="Jump to platform features"><Menu className="h-5 w-5" /></button>
         </div>
       </header>
 
@@ -70,7 +68,7 @@ export default function LandingPage() {
                 <div className="rounded-2xl bg-primary-800 p-4 text-white"><p className="text-xs font-medium text-primary-100">Attendance</p><p className="mt-2 text-lg font-semibold tracking-tight">Class register</p><p className="mt-1 text-xs text-primary-100">Present, absent, late, excused</p></div>
               </div>
               <div className="rounded-2xl bg-white p-4 dark:bg-slate-900 sm:p-5">
-                <div className="mb-4"><p className="text-sm font-bold">Other sections</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Available from the menu</p></div>
+                <div className="mb-4"><p className="text-sm font-bold">More school tools</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Classes, exams, and fees</p></div>
                 <div className="space-y-3">
                   {[['Classes and terms', 'Set up classes and school terms'], ['Exams and marks', 'Enter and review results'], ['Fees and payments', 'Record fees and payments']].map(([title, subtitle], index) => <div key={title} className="flex items-center gap-3 rounded-xl bg-[#f7f8f5] px-3 py-3 dark:bg-slate-800"><span className={`grid h-9 w-9 place-items-center rounded-xl ${index === 1 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-primary-100 text-primary-800 dark:bg-primary-950 dark:text-primary-200'}`}>{index === 2 ? <WalletCards className="h-4 w-4" /> : index === 1 ? <BookOpenCheck className="h-4 w-4" /> : <CalendarCheck2 className="h-4 w-4" />}</span><div className="min-w-0"><p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{title}</p><p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{subtitle}</p></div><Check className="ml-auto h-4 w-4 text-primary-700 dark:text-primary-300" /></div>)}
                 </div>
