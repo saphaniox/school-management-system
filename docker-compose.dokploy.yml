@@ -1,36 +1,4 @@
 services:
-  migrate:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-      target: api
-    command: ["node", "dist/database/migrate.js"]
-    restart: "no"
-    environment:
-      NODE_ENV: production
-      PORT: "4000"
-      CLIENT_URL: ${CLIENT_URL:?Set CLIENT_URL to your Vercel production origin}
-      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the private PostgreSQL server URI}
-      TENANT_RUNTIME_SECRET: ${TENANT_RUNTIME_SECRET:?Set TENANT_RUNTIME_SECRET}
-      DATABASE_SSL: ${DATABASE_SSL:-false}
-      TRUST_PROXY: ${TRUST_PROXY:-1}
-      STORAGE_DIR: /app/private-uploads
-      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
-      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
-      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
-      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-disabled}
-      EMAIL_FALLBACK_PROVIDER: ${EMAIL_FALLBACK_PROVIDER:-disabled}
-      EMAIL_FROM: ${EMAIL_FROM:-}
-      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      BREVO_API_KEY: ${BREVO_API_KEY:-}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_SECURE: ${SMTP_SECURE:-false}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_FROM: ${SMTP_FROM:-}
-
   api:
     build:
       context: ./backend
@@ -65,9 +33,6 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
     volumes:
       - private_uploads:/app/private-uploads
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
