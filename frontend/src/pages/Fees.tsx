@@ -437,7 +437,7 @@ export default function Fees() {
               value={invoiceForm.student_id}
               options={students.map((student) => ({ value: student.id, label: `${student.first_name} ${student.last_name}`, searchText: student.admission_no ?? '' }))}
               searchPlaceholder="Search students by name or admission number"
-              emptyLabel="Select student..."
+              placeholder="Select student..."
               onChange={(value) => setInvoiceForm({ ...invoiceForm, student_id: value })}
               required
             />

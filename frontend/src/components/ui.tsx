@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Loader2, Moon, Sun } from 'lucide-react';
+import { Check, ChevronDown, Loader2, Moon, Sun } from 'lucide-react';
 import { translateCurrent } from '../lib/translations';
 import { useTheme } from '../lib/theme';
 
@@ -170,6 +170,7 @@ export function SearchableSelect({
   onChange,
   className = 'input',
   searchPlaceholder,
+  placeholder = 'Select an option',
   emptyLabel,
   disabled = false,
   required = false,
@@ -180,12 +181,18 @@ export function SearchableSelect({
   onChange: (value: string) => void;
   className?: string;
   searchPlaceholder?: string;
+  placeholder?: string;
   emptyLabel?: string;
   disabled?: boolean;
   required?: boolean;
 }) {
   const [query, setQuery] = useState('');
-  const searchId = useId();
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const listId = useId();
   const filteredOptions = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     if (!normalizedQuery) return options;
@@ -194,42 +201,137 @@ export function SearchableSelect({
     );
   }, [options, query]);
   const selectedOption = options.find((option) => option.value === value);
-  const visibleOptions = selectedOption && !filteredOptions.some((option) => option.value === value)
-    ? [selectedOption, ...filteredOptions]
-    : filteredOptions;
+  const menuItems = [
+    ...(emptyLabel !== undefined && (!query || emptyLabel.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+      ? [{ value: '', label: emptyLabel }]
+      : []),
+    ...filteredOptions,
+  ];
+
+  useEffect(() => {
+    const input = inputRef.current;
+    input?.setCustomValidity(required && !value ? 'Choose an option from the list.' : '');
+  }, [required, value]);
+
+  useEffect(() => {
+    if (open) optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, menuItems.length, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: MouseEvent) => {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        setOpen(false);
+        setQuery('');
+      }
+    };
+    document.addEventListener('mousedown', closeOutside);
+    return () => document.removeEventListener('mousedown', closeOutside);
+  }, [open]);
+
+  const choose = (nextValue: string) => {
+    onChange(nextValue);
+    setQuery('');
+    setOpen(false);
+    setActiveIndex(0);
+  };
+
+  const moveActive = (direction: -1 | 1) => {
+    if (menuItems.length === 0) return;
+    setActiveIndex((current) => (current + direction + menuItems.length) % menuItems.length);
+  };
 
   return (
-    <div className="space-y-1.5">
+    <div ref={rootRef} className="relative">
       <input
-        id={searchId}
-        type="search"
-        className="input"
-        aria-label={searchPlaceholder ?? translateCurrent('Search options')}
-        placeholder={searchPlaceholder ?? translateCurrent('Search options')}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        ref={inputRef}
+        id={id}
+        type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-activedescendant={open && menuItems[activeIndex] ? `${listId}-${activeIndex}` : undefined}
+        aria-required={required}
+        autoComplete="off"
+        className={`${className} pr-10`}
+        placeholder={open ? (searchPlaceholder ?? translateCurrent('Search options')) : placeholder}
+        value={open ? query : (selectedOption?.label ?? (value === '' ? emptyLabel ?? '' : ''))}
+        onClick={() => {
+          if (!open) {
+            setQuery('');
+            setActiveIndex(0);
+            setOpen(true);
+          }
+        }}
+        onChange={(event) => {
+          const nextQuery = event.target.value;
+          setOpen(true);
+          setQuery(nextQuery);
+          setActiveIndex(0);
+          if (value) onChange('');
+        }}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') event.preventDefault();
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (!open) {
+              setOpen(true);
+              setQuery('');
+              setActiveIndex(0);
+            } else {
+              moveActive(1);
+            }
+          } else if (event.key === 'ArrowUp' && open) {
+            event.preventDefault();
+            moveActive(-1);
+          } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (!open) {
+              setOpen(true);
+              setQuery('');
+              setActiveIndex(0);
+            } else if (menuItems[activeIndex]) {
+              choose(menuItems[activeIndex].value);
+            }
+          } else if (event.key === 'Escape' && open) {
+            event.preventDefault();
+            setOpen(false);
+            setQuery('');
+          } else if (event.key === 'Tab') {
+            setOpen(false);
+            setQuery('');
+          }
         }}
         disabled={disabled}
       />
-      <select
-        id={id}
-        className={className}
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-          setQuery('');
-        }}
-        disabled={disabled}
-        required={required}
-      >
-        {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
-        {visibleOptions.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
-        ))}
-        {visibleOptions.length === 0 && <option value="" disabled>{translateCurrent('No matching options')}</option>}
-      </select>
+      <ChevronDown className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 transition-transform dark:text-slate-400 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      {open && (
+        <div className="absolute z-40 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div id={listId} role="listbox" aria-label={searchPlaceholder ?? translateCurrent('Search options')}>
+            {menuItems.map((option, index) => (
+              <div
+                id={`${listId}-${index}`}
+                ref={(element) => { optionRefs.current[index] = element; }}
+                key={`${option.value || 'empty'}-${option.label}`}
+                role="option"
+                aria-selected={option.value === value}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm ${
+                  index === activeIndex
+                    ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                    : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/70'
+                }`}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => choose(option.value)}
+              >
+                <span className="truncate">{option.label}</span>
+                {option.value === value && <Check className="h-4 w-4 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden="true" />}
+              </div>
+            ))}
+            {menuItems.length === 0 && <p className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">{translateCurrent('No matching options')}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
