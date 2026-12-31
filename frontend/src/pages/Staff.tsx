@@ -3,7 +3,7 @@ import { Plus, Search, Users, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { Staff, StaffAccessRequest, StaffAccountRole, StaffAccessStatus } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
 import ProfileImageField from '../components/ProfileImageField';
@@ -336,14 +336,10 @@ export default function StaffPage() {
               />
             </Field>
             <Field label={translateCurrent("Type")}>
-              <select
-                className="input"
-                value={form.is_teaching ? 'teaching' : 'non'}
-                onChange={(e) => setForm({ ...form, is_teaching: e.target.value === 'teaching' })}
-              >
-                <option value="teaching">{translateCurrent("Teaching staff")}</option>
-                <option value="non">{translateCurrent("Non-teaching staff")}</option>
-              </select>
+              <SearchableSelect className="input" value={form.is_teaching ? 'teaching' : 'non'} options={[
+                { value: 'teaching', label: translateCurrent('Teaching staff') },
+                { value: 'non', label: translateCurrent('Non-teaching staff') },
+              ]} onChange={(value) => setForm({ ...form, is_teaching: value === 'teaching' })} />
             </Field>
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
@@ -387,26 +383,20 @@ export default function StaffPage() {
               Login details will be created for {accessModalStaff.full_name} ({accessModalStaff.email}).
             </p>
             <Field label={translateCurrent("Account role")}>
-              <select
-                className="input"
-                value={accessRole}
-                onChange={(event) => setAccessRole(event.target.value as StaffAccountRole)}
-              >
-                {profile?.role !== 'headteacher' && <option value="school_admin">{translateCurrent("School admin")}</option>}
-                {profile?.role !== 'headteacher' && <option value="headteacher">{translateCurrent("Headteacher")}</option>}
-                {profile?.role !== 'headteacher' && <option value="bursar">{translateCurrent("Bursar")}</option>}
-                <option value="teacher">{translateCurrent("Teacher")}</option>
-              </select>
+              <SearchableSelect className="input" value={accessRole} options={[
+                ...(profile?.role !== 'headteacher' ? [
+                  { value: 'school_admin', label: translateCurrent('School admin') },
+                  { value: 'headteacher', label: translateCurrent('Headteacher') },
+                  { value: 'bursar', label: translateCurrent('Bursar') },
+                ] : []),
+                { value: 'teacher', label: translateCurrent('Teacher') },
+              ]} onChange={(value) => setAccessRole(value as StaffAccountRole)} />
             </Field>
             <Field label={translateCurrent("Delivery method")}>
-              <select
-                className="input"
-                value={accessMethod}
-                onChange={(event) => setAccessMethod(event.target.value as AccessMethod)}
-              >
-                <option value="temporary_password">Temporary password (share securely)</option>
-                <option value="email_invitation">Email invitation (requires an email provider)</option>
-              </select>
+              <SearchableSelect className="input" value={accessMethod} options={[
+                { value: 'temporary_password', label: 'Temporary password (share securely)' },
+                { value: 'email_invitation', label: 'Email invitation (requires an email provider)' },
+              ]} onChange={(value) => setAccessMethod(value as AccessMethod)} />
             </Field>
             {accessMethod === 'temporary_password' ? (
               <>

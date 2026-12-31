@@ -394,16 +394,11 @@ export default function Students() {
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Gender")}>
-              <select
-                className="input"
-                value={form.gender}
-                onChange={(e) => setForm({ ...form, gender: e.target.value as '' | Exclude<Student['gender'], null> })}
-              >
-                <option value="">{translateCurrent("Select...")}</option>
-                <option value="male">{translateCurrent("Male")}</option>
-                <option value="female">{translateCurrent("Female")}</option>
-                <option value="other">{translateCurrent("Other")}</option>
-              </select>
+              <SearchableSelect className="input" value={form.gender} placeholder={translateCurrent('Select...')} options={[
+                { value: 'male', label: translateCurrent('Male') },
+                { value: 'female', label: translateCurrent('Female') },
+                { value: 'other', label: translateCurrent('Other') },
+              ]} onChange={(value) => setForm({ ...form, gender: value as '' | Exclude<Student['gender'], null> })} />
             </Field>
             <Field label={translateCurrent("Date of birth")}>
               <input
@@ -469,15 +464,11 @@ export default function Students() {
             />
           </Field>
           <Field label={translateCurrent("Status")}>
-            <select
-              className="input"
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value as Student['status'] })}
-            >
-              <option value="active">{translateCurrent("Active")}</option>
-              <option value="transferred">{translateCurrent("Transferred")}</option>
-              <option value="withdrawn">{translateCurrent("Withdrawn")}</option>
-            </select>
+            <SearchableSelect className="input" value={form.status} options={[
+              { value: 'active', label: translateCurrent('Active') },
+              { value: 'transferred', label: translateCurrent('Transferred') },
+              { value: 'withdrawn', label: translateCurrent('Withdrawn') },
+            ]} onChange={(value) => setForm({ ...form, status: value as Student['status'] })} />
           </Field>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" className="btn-secondary" onClick={() => setModalOpen(false)}>
@@ -492,12 +483,14 @@ export default function Students() {
       <Modal open={portalStudent !== null} title="Set up family portal access" onClose={() => setPortalStudent(null)}>
         {portalStudent && <form onSubmit={(event) => void invitePortal(event)} className="space-y-4">
           <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">Give a parent or student a private sign-in to records for {portalStudent.first_name} {portalStudent.last_name}.</p>
-          <Field label="Account type"><select className="input" value={portalRole} onChange={(event) => {
-            const next = event.target.value as 'parent' | 'student';
+          <Field label="Account type"><SearchableSelect className="input" value={portalRole} options={[
+            { value: 'parent', label: 'Parent or guardian' }, { value: 'student', label: 'Student' },
+          ]} onChange={(value) => {
+            const next = value as 'parent' | 'student';
             setPortalRole(next);
             if (next === 'student') { setPortalName(`${portalStudent.first_name} ${portalStudent.last_name}`); setPortalRelationship(''); }
             else { setPortalName(portalStudent.guardian_name ?? ''); setPortalRelationship('Parent'); }
-          }}><option value="parent">Parent or guardian</option><option value="student">Student</option></select></Field>
+          }} /></Field>
           <Field label="Full name"><input className="input" value={portalName} onChange={(event) => setPortalName(event.target.value)} maxLength={120} required /></Field>
           <Field label="Email address"><input className="input" type="email" autoComplete="email" value={portalEmail} onChange={(event) => setPortalEmail(event.target.value)} maxLength={254} required /></Field>
           {portalRole === 'parent' && <Field label="Relationship to student"><input className="input" value={portalRelationship} onChange={(event) => setPortalRelationship(event.target.value)} maxLength={80} required /></Field>}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import type { EmailProvider, PlatformAdmin, PlatformEmailSettings } from '../../lib/models';
-import { ErrorNote, PageHeader, Spinner } from '../../components/ui';
+import { ErrorNote, PageHeader, SearchableSelect, Spinner } from '../../components/ui';
 
 const providerNames: Record<EmailProvider, string> = {
   disabled: 'Disabled',
@@ -68,26 +68,19 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
         <form className="space-y-5" onSubmit={(event) => void save(event)}>
           <div>
             <label htmlFor="email-primary" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Primary provider</label>
-            <select id="email-primary" className={selectClass} value={primary} onChange={(event) => {
-              const next = event.target.value as EmailProvider;
+            <SearchableSelect id="email-primary" className={selectClass} value={primary} options={[
+              { value: 'disabled', label: providerNames.disabled }, { value: 'resend', label: providerNames.resend },
+              { value: 'brevo', label: providerNames.brevo }, { value: 'smtp', label: providerNames.smtp },
+            ]} onChange={(value) => {
+              const next = value as EmailProvider;
               setPrimary(next);
               if (next === 'disabled' || next === fallback) setFallback('');
-            }}>
-              <option value="disabled">Disabled</option>
-              <option value="resend">Resend</option>
-              <option value="brevo">Brevo</option>
-              <option value="smtp">SMTP</option>
-            </select>
+            }} />
           </div>
 
           <div>
             <label htmlFor="email-fallback" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Fallback provider</label>
-            <select id="email-fallback" className={selectClass} value={fallback} onChange={(event) => setFallback(event.target.value as Exclude<EmailProvider, 'disabled'> | '')} disabled={primary === 'disabled'}>
-              <option value="">No fallback</option>
-              <option value="resend" disabled={primary === 'resend'}>Resend</option>
-              <option value="brevo" disabled={primary === 'brevo'}>Brevo</option>
-              <option value="smtp" disabled={primary === 'smtp'}>SMTP</option>
-            </select>
+            <SearchableSelect id="email-fallback" className={selectClass} value={fallback} emptyLabel="No fallback" options={(['resend', 'brevo', 'smtp'] as const).filter((provider) => provider !== primary).map((provider) => ({ value: provider, label: providerNames[provider] }))} onChange={(value) => setFallback(value as Exclude<EmailProvider, 'disabled'> | '')} disabled={primary === 'disabled'} />
             <p className="mt-1.5 text-xs leading-5 text-slate-500 dark:text-slate-400">The fallback is used when the primary provider reports a send failure. Keep both providers configured in Dokploy.</p>
           </div>
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus, Shield, UserRoundCog, UserX } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
 import type { PlatformAdmin, PlatformAdminAccount } from '../../lib/models';
-import { EmptyState, ErrorNote, Field, Modal, PageHeader, Spinner } from '../../components/ui';
+import { EmptyState, ErrorNote, Field, Modal, PageHeader, SearchableSelect, Spinner } from '../../components/ui';
 
 const initialForm = {
   full_name: '',
@@ -190,10 +190,10 @@ export default function PlatformAdmins({ admin }: { admin: PlatformAdmin }) {
               <input className="input" type="email" autoComplete="email" maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
             </Field>
             <Field label="Access level">
-              <select className="input" value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as PlatformAdmin['role'] })}>
-                <option value="support_admin">Support admin (read-only)</option>
-                <option value="super_admin">Super-admin (full access)</option>
-              </select>
+              <SearchableSelect className="input" value={form.role} options={[
+                { value: 'support_admin', label: 'Support admin (read-only)' },
+                { value: 'super_admin', label: 'Super-admin (full access)' },
+              ]} onChange={(value) => setForm({ ...form, role: value as PlatformAdmin['role'] })} />
             </Field>
             <Field label="Temporary password (minimum 12 characters)">
               <input className="input" type="password" autoComplete="new-password" placeholder="Enter a temporary password (12 characters minimum)" minLength={12} maxLength={128} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />

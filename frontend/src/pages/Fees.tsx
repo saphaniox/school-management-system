@@ -469,18 +469,7 @@ export default function Fees() {
             />
           </Field>
           <Field label={translateCurrent("Fee type")}>
-            <select
-              className="input"
-              value={invoiceForm.fee_item ? '' : invoiceForm.category}
-              onChange={(e) => setInvoiceForm({ ...invoiceForm, category: e.target.value as FeeCategory })}
-              disabled={invoiceForm.fee_item !== ''}
-            >
-              {FEE_CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            <SearchableSelect className="input" value={invoiceForm.fee_item ? '' : invoiceForm.category} options={FEE_CATEGORIES.map((category) => ({ value: category.value, label: category.label }))} onChange={(value) => setInvoiceForm({ ...invoiceForm, category: value as FeeCategory })} disabled={invoiceForm.fee_item !== ''} />
           </Field>
           <Field label={`Amount (${currency})`}>
             <input
@@ -558,17 +547,7 @@ export default function Fees() {
               />
             </Field>
             <Field label={translateCurrent("Fee type")}>
-              <select
-                className="input"
-                value={feeForm.category}
-                onChange={(e) => setFeeForm({ ...feeForm, category: e.target.value })}
-              >
-                {FEE_CATEGORIES.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <SearchableSelect className="input" value={feeForm.category} options={FEE_CATEGORIES.map((category) => ({ value: category.value, label: category.label }))} onChange={(value) => setFeeForm({ ...feeForm, category: value })} />
             </Field>
             <Field label={translateCurrent("Tax rate (optional)")}>
               <SearchableSelect
@@ -672,16 +651,12 @@ export default function Fees() {
             </p>
           )}
           <Field label={translateCurrent("Method")}>
-            <select
-              className="input"
-              value={payForm.method}
-              onChange={(e) => setPayForm({ ...payForm, method: e.target.value as Payment['method'] })}
-            >
-              <option value="cash">{translateCurrent("Cash")}</option>
-              <option value="bank">{translateCurrent("Bank transfer")}</option>
-              <option value="mobile_money">{translateCurrent("Mobile money")}</option>
-              <option value="card">{translateCurrent("Card")}</option>
-            </select>
+            <SearchableSelect className="input" value={payForm.method} options={[
+              { value: 'cash', label: translateCurrent('Cash') },
+              { value: 'bank', label: translateCurrent('Bank transfer') },
+              { value: 'mobile_money', label: translateCurrent('Mobile money') },
+              { value: 'card', label: translateCurrent('Card') },
+            ]} onChange={(value) => setPayForm({ ...payForm, method: value as Payment['method'] })} />
           </Field>
           <Field label={translateCurrent("Reference (optional)")}>
             <input

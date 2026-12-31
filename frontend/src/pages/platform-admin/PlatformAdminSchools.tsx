@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, Search, ShieldAlert } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
 import type { PlatformAdmin, PlatformSchool } from '../../lib/models';
-import { EmptyState, ErrorNote, Modal, PageHeader, Spinner, StatusBadge } from '../../components/ui';
+import { EmptyState, ErrorNote, Modal, PageHeader, SearchableSelect, Spinner, StatusBadge } from '../../components/ui';
 
 const pageSize = 25;
 
@@ -114,12 +114,10 @@ export default function PlatformAdminSchools({ admin }: { admin: PlatformAdmin }
           </label>
           <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
             <span>Status</span>
-            <select className="input w-auto min-w-36" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
-              <option value="all">All schools</option>
-              <option value="active">Active</option>
-              <option value="suspended">Suspended</option>
-              <option value="provisioning">Provisioning</option>
-            </select>
+            <SearchableSelect className="input w-auto min-w-36" value={status} options={[
+              { value: 'all', label: 'All schools' }, { value: 'active', label: 'Active' },
+              { value: 'suspended', label: 'Suspended' }, { value: 'provisioning', label: 'Provisioning' },
+            ]} onChange={(value) => { setStatus(value); setPage(1); }} />
           </label>
         </div>
       </section>

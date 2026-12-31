@@ -172,12 +172,11 @@ export default function FeeReport({ open, onClose, school, invoices, students, c
               emptyLabel="All terms"
               onChange={setTermFilter}
             />
-            <select className="input w-auto" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              <option value="">All statuses</option>
-              <option value="paid">{translateCurrent("Paid")}</option>
-              <option value="partial">{translateCurrent("Partial")}</option>
-              <option value="unpaid">{translateCurrent("Unpaid")}</option>
-            </select>
+            <SearchableSelect className="input w-auto" value={statusFilter} emptyLabel="All statuses" options={[
+              { value: 'paid', label: translateCurrent('Paid') },
+              { value: 'partial', label: translateCurrent('Partial') },
+              { value: 'unpaid', label: translateCurrent('Unpaid') },
+            ]} onChange={setStatusFilter} />
           </div>
 
           {byStudent.length === 0 ? (

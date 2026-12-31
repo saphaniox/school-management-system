@@ -236,26 +236,14 @@ export default function Settings() {
                 />
               </Field>
               <Field label={translateCurrent("Week starts on")}>
-                <select
-                  className="input"
-                  value={form.week_start_day}
-                  onChange={(e) => setForm({ ...form, week_start_day: Number(e.target.value) })}
-                >
-                  <option value={0}>Sunday</option>
-                  <option value={1}>Monday</option>
-                  <option value={6}>Saturday</option>
-                </select>
+                <SearchableSelect className="input" value={String(form.week_start_day)} options={[
+                  { value: '0', label: 'Sunday' }, { value: '1', label: 'Monday' }, { value: '6', label: 'Saturday' },
+                ]} onChange={(value) => setForm({ ...form, week_start_day: Number(value) })} />
               </Field>
               <Field label={translateCurrent("Grading system")}>
-                <select
-                  className="input"
-                  value={form.grading_scale}
-                  onChange={(e) => setForm({ ...form, grading_scale: e.target.value })}
-                >
-                  <option value="letter">Letter grades</option>
-                  <option value="percentage">Percentage</option>
-                  <option value="numeric">Numeric scores only</option>
-                </select>
+                <SearchableSelect className="input" value={form.grading_scale} options={[
+                  { value: 'letter', label: 'Letter grades' }, { value: 'percentage', label: 'Percentage' }, { value: 'numeric', label: 'Numeric scores only' },
+                ]} onChange={(value) => setForm({ ...form, grading_scale: value })} />
               </Field>
               {form.grading_scale === 'letter' && (
                 <div className="sm:col-span-2">
