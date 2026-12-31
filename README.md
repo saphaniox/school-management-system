@@ -105,15 +105,16 @@ Before deploying:
 2. Create the dedicated non-superuser provisioner role described in the database accounts section. The API must not use the PostgreSQL superuser; the provisioner needs `CREATEDB` and `CREATEROLE`, and must not have `BYPASSRLS`.
 3. Connect the application containers to PostgreSQL through Coolify's private connection details. Set `DATABASE_URL`, `TENANT_RUNTIME_SECRET`, and `CLIENT_URL` in the Compose resource. Keep `DATABASE_SSL=false` for a private same-server connection; use a trusted certificate if the database is remote. URL-encode special characters in database credentials.
 4. Set `CLIENT_URL` to the exact HTTPS origin users will visit. Keep `TRUST_PROXY=1`; the Compose file defaults it to `1`.
-5. After the API starts successfully (it runs registry and active-school migrations before opening the HTTP port), create the initial super-admin through an interactive terminal attached to the API container:
+5. Run registry and active-school migrations from the API container, then create the initial super-admin through its interactive terminal:
 
    ```sh
+   docker compose exec -it api node dist/database/migrate.js
    docker compose exec -it api node dist/database/bootstrap-platform-admin.js
    ```
 
    In Coolify, use an interactive terminal for the running API container and run the same Node command. The first super-admin is created only once; use **Admin accounts** in the platform console to add other administrators. Open `/#/platform/login` on the deployed HTTPS origin to sign in.
 
-The API container applies registry and active-tenant migrations each time it starts, before opening the HTTP port. A failed migration stops startup; Docker restarts the container according to its restart policy. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. To enable email, set the selected provider variables from `backend/.env.example` in the Compose resource; leave `EMAIL_PROVIDER=disabled` otherwise. Do not publish the PostgreSQL port or put database credentials in the repository.
+Migrations run manually from the API container after its database environment is configured. Run them again when deploying schema changes. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. To enable email, set the selected provider variables from `backend/.env.example` in the Compose resource; leave `EMAIL_PROVIDER=disabled` otherwise. Do not publish the PostgreSQL port or put database credentials in the repository.
 
 ## Dokploy API with a Vercel frontend
 
@@ -121,8 +122,14 @@ This setup runs the API and migrations on your VPS and serves the React frontend
 
 1. Point a public hostname such as `api.example.com` at your VPS. Create a Dokploy Docker Compose application from this repository and select `docker-compose.dokploy.yml` as its Compose file. The API builds from the `backend` directory using its `Dockerfile`. Add a Dokploy domain for the `api` service on container port `4000`, with HTTPS enabled. The PostgreSQL port must stay private.
 2. Add `DATABASE_URL` and `TENANT_RUNTIME_SECRET` from `backend/.env.example` in Dokploy. Set `CLIENT_URL` to the exact production frontend origin, for example `https://school.example.com` or the stable `https://your-project.vercel.app` address. Do not add a trailing slash. Use `DATABASE_SSL=true` with certificate verification when PostgreSQL is remote. Set `TRUST_PROXY=1` behind Dokploy's proxy.
-3. Deploy the Dokploy application. The API container applies registry and active-tenant migrations each time it starts before accepting requests. The Compose file mounts `private_uploads` at `/app/private-uploads`; uploaded photos and documents live there. The `backup` service creates nightly PostgreSQL custom-format dumps and an uploads archive under the `saptech_backups` named volume, retaining 14 days by default. It sets the tenant ID for each dump so forced row-level security includes that school's records. Set `BACKUP_RETENTION_DAYS` to change retention. The backup and database volumes are on the same VPS; configure Dokploy or another encrypted offsite copy and test restores before onboarding schools.
-4. After the `api` service is healthy, open its Dokploy terminal and create the first platform super-admin once:
+3. Deploy the Dokploy application. Open the API service terminal and run:
+
+   ```sh
+   node dist/database/migrate.js
+   ```
+
+   The API process starts independently; its health check passes after the registry database is ready. The Compose file mounts `private_uploads` at `/app/private-uploads`; uploaded photos and documents live there. The `backup` service creates nightly PostgreSQL custom-format dumps and an uploads archive under the `saptech_backups` named volume, retaining 14 days by default. It sets the tenant ID for each dump so forced row-level security includes that school's records. Set `BACKUP_RETENTION_DAYS` to change retention. The backup and database volumes are on the same VPS; configure Dokploy or another encrypted offsite copy and test restores before onboarding schools.
+4. After the migration succeeds and the `api` service is healthy, open its Dokploy terminal and create the first platform super-admin once:
 
    ```sh
    node dist/database/bootstrap-platform-admin.js

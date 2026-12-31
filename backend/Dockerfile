@@ -34,4 +34,4 @@ USER node
 
 EXPOSE 4000
 
-CMD ["sh", "-c", "node dist/database/migrate.js && exec node dist/server.js"]
+CMD ["node", "dist/server.js"]
