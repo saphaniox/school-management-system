@@ -21,7 +21,7 @@ app.set('trust proxy', env.TRUST_PROXY);
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({
-  origin: env.APP_ORIGIN,
+  origin: env.CLIENT_URL,
   credentials: true,
   methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type'],

@@ -1,19 +1,16 @@
 services:
   migrate:
     build:
-      context: .
-      dockerfile: backend/Dockerfile
+      context: ./backend
+      dockerfile: Dockerfile
       target: api
-    command: ["node", "backend/dist/database/migrate.js"]
+    command: ["node", "dist/database/migrate.js"]
     restart: "no"
     environment:
       NODE_ENV: production
       PORT: "4000"
-      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN to your Vercel production origin}
-      REGISTRY_DATABASE_URL: ${REGISTRY_DATABASE_URL:?Set REGISTRY_DATABASE_URL}
-      REGISTRY_MIGRATIONS_DATABASE_URL: ${REGISTRY_MIGRATIONS_DATABASE_URL:?Set REGISTRY_MIGRATIONS_DATABASE_URL}
-      TENANT_DATABASE_URL: ${TENANT_DATABASE_URL:?Set TENANT_DATABASE_URL}
-      TENANT_DATABASE_PROVISIONER_URL: ${TENANT_DATABASE_PROVISIONER_URL:?Set TENANT_DATABASE_PROVISIONER_URL}
+      CLIENT_URL: ${CLIENT_URL:?Set CLIENT_URL to your Vercel production origin}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the private PostgreSQL server URI}
       TENANT_RUNTIME_SECRET: ${TENANT_RUNTIME_SECRET:?Set TENANT_RUNTIME_SECRET}
       DATABASE_SSL: ${DATABASE_SSL:-false}
       TRUST_PROXY: ${TRUST_PROXY:-1}
@@ -36,8 +33,8 @@ services:
 
   api:
     build:
-      context: .
-      dockerfile: backend/Dockerfile
+      context: ./backend
+      dockerfile: Dockerfile
       target: api
     restart: unless-stopped
     expose:
@@ -45,11 +42,8 @@ services:
     environment:
       NODE_ENV: production
       PORT: "4000"
-      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN to your Vercel production origin}
-      REGISTRY_DATABASE_URL: ${REGISTRY_DATABASE_URL:?Set REGISTRY_DATABASE_URL}
-      REGISTRY_MIGRATIONS_DATABASE_URL: ${REGISTRY_MIGRATIONS_DATABASE_URL:?Set REGISTRY_MIGRATIONS_DATABASE_URL}
-      TENANT_DATABASE_URL: ${TENANT_DATABASE_URL:?Set TENANT_DATABASE_URL}
-      TENANT_DATABASE_PROVISIONER_URL: ${TENANT_DATABASE_PROVISIONER_URL:?Set TENANT_DATABASE_PROVISIONER_URL}
+      CLIENT_URL: ${CLIENT_URL:?Set CLIENT_URL to your Vercel production origin}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the private PostgreSQL server URI}
       TENANT_RUNTIME_SECRET: ${TENANT_RUNTIME_SECRET:?Set TENANT_RUNTIME_SECRET}
       DATABASE_SSL: ${DATABASE_SSL:-false}
       TRUST_PROXY: ${TRUST_PROXY:-1}
@@ -94,8 +88,7 @@ services:
         echo '0 2 * * * /bin/sh /opt/saptech/backup.sh >> /proc/1/fd/1 2>&1' > /etc/crontabs/root
         crond -f -l 2
     environment:
-      REGISTRY_DATABASE_URL: ${REGISTRY_DATABASE_URL:?Set REGISTRY_DATABASE_URL}
-      TENANT_DATABASE_PROVISIONER_URL: ${TENANT_DATABASE_PROVISIONER_URL:?Set TENANT_DATABASE_PROVISIONER_URL}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the private PostgreSQL server URI}
       BACKUP_DIR: /backups
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
     volumes:

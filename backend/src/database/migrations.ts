@@ -4,7 +4,7 @@ import path from 'node:path';
 import pg from 'pg';
 import { env } from '../config/env.js';
 import type { TenantContext } from './tenant-context.js';
-import { tenantRuntimePassword, tenantRuntimeRole } from './tenant-credentials.js';
+import { registryRuntimePassword, registryRuntimeRole, tenantRuntimePassword, tenantRuntimeRole } from './tenant-credentials.js';
 import { registryPool } from './registry-pool.js';
 
 const { Pool } = pg;
@@ -57,14 +57,55 @@ async function applyMigrations(pool: pg.Pool, migrationsDir: string, schoolId?: 
 }
 
 export async function migrateRegistryDatabase() {
+  const provisioner = new Pool({
+    connectionString: databaseUrl(env.DATABASE_URL, 'postgres'),
+    ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
+  });
+  const runtimeRole = registryRuntimeRole();
+  try {
+    const access = await provisioner.query<{
+      role_name: string;
+      rolsuper: boolean;
+      rolcreatedb: boolean;
+      rolcreaterole: boolean;
+      rolbypassrls: boolean;
+    }>(
+      `SELECT current_user AS role_name, rolsuper, rolcreatedb, rolcreaterole, rolbypassrls
+         FROM pg_roles WHERE rolname = current_user`
+    );
+    const role = access.rows[0];
+    if (!role || role.rolsuper || role.rolbypassrls || !role.rolcreatedb || !role.rolcreaterole) {
+      throw new Error('DATABASE_URL must use a non-superuser PostgreSQL role with CREATEDB and CREATEROLE, without BYPASSRLS.');
+    }
+
+    const database = await provisioner.query<{ exists: boolean }>(
+      'SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = $1) AS exists',
+      ['school_registry']
+    );
+    if (!database.rows[0]?.exists) {
+      await provisioner.query(`CREATE DATABASE ${quoteIdentifier('school_registry')} OWNER ${quoteIdentifier(role.role_name)}`);
+    }
+
+    const runtime = await provisioner.query<{ exists: boolean }>(
+      'SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = $1) AS exists',
+      [runtimeRole]
+    );
+    if (runtime.rows[0]?.exists) {
+      await provisioner.query(`ALTER ROLE ${quoteIdentifier(runtimeRole)} WITH LOGIN PASSWORD ${quoteLiteral(registryRuntimePassword())} NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`);
+    } else {
+      await provisioner.query(`CREATE ROLE ${quoteIdentifier(runtimeRole)} LOGIN PASSWORD ${quoteLiteral(registryRuntimePassword())} NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`);
+    }
+    await provisioner.query(`GRANT CONNECT ON DATABASE ${quoteIdentifier('school_registry')} TO ${quoteIdentifier(runtimeRole)}`);
+  } finally {
+    await provisioner.end();
+  }
+
   const pool = new Pool({
-    connectionString: env.REGISTRY_MIGRATIONS_DATABASE_URL || env.REGISTRY_DATABASE_URL,
+    connectionString: databaseUrl(env.DATABASE_URL, 'school_registry'),
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
   });
   try {
     await applyMigrations(pool, registryMigrationsDir);
-    const runtimeRole = decodeURIComponent(new URL(env.REGISTRY_DATABASE_URL).username);
-    if (!runtimeRole) throw new Error('REGISTRY_DATABASE_URL must include a runtime database role.');
     const runtimeRoleCheck = await pool.query<{
       rolsuper: boolean;
       rolcreatedb: boolean;
@@ -81,8 +122,9 @@ export async function migrateRegistryDatabase() {
     }
     await pool.query('REVOKE ALL ON SCHEMA public FROM PUBLIC');
     await pool.query(`GRANT USAGE ON SCHEMA public TO ${quoteIdentifier(runtimeRole)}`);
+    await pool.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${quoteIdentifier(runtimeRole)}`);
     await pool.query(`GRANT SELECT ON schema_migrations TO ${quoteIdentifier(runtimeRole)}`);
-    await pool.query(`GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO ${quoteIdentifier(runtimeRole)}`);
+    await pool.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${quoteIdentifier(runtimeRole)}`);
     await pool.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON tenants TO ${quoteIdentifier(runtimeRole)}`);
     await pool.query(
       `GRANT SELECT, INSERT, UPDATE, DELETE ON platform_admins, platform_admin_sessions
@@ -104,7 +146,7 @@ export async function migrateRegistryDatabase() {
 
 export async function migrateTenantDatabase(tenant: TenantContext) {
   const pool = new Pool({
-    connectionString: databaseUrl(env.TENANT_DATABASE_PROVISIONER_URL, tenant.databaseName),
+    connectionString: databaseUrl(env.DATABASE_URL, tenant.databaseName),
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
   });
   try {
@@ -116,7 +158,7 @@ export async function migrateTenantDatabase(tenant: TenantContext) {
 
 export async function syncTenantDirectoryMetadata(tenant: TenantContext) {
   const pool = new Pool({
-    connectionString: databaseUrl(env.TENANT_DATABASE_PROVISIONER_URL, tenant.databaseName),
+    connectionString: databaseUrl(env.DATABASE_URL, tenant.databaseName),
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
   });
   try {
@@ -171,13 +213,13 @@ export async function syncTenantDirectoryMetadata(tenant: TenantContext) {
 
 export async function grantTenantRuntimeAccess(tenant: TenantContext, createRole = false) {
   const runtimeRole = tenantRuntimeRole(tenant.id);
-  const adminUrl = databaseUrl(env.TENANT_DATABASE_PROVISIONER_URL, 'postgres');
+  const adminUrl = databaseUrl(env.DATABASE_URL, 'postgres');
   const adminPool = new Pool({
     connectionString: adminUrl,
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
   });
   const tenantPool = new Pool({
-    connectionString: databaseUrl(env.TENANT_DATABASE_PROVISIONER_URL, tenant.databaseName),
+    connectionString: databaseUrl(env.DATABASE_URL, tenant.databaseName),
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
   });
   const role = quoteIdentifier(runtimeRole);
@@ -229,6 +271,10 @@ export async function grantTenantRuntimeAccess(tenant: TenantContext, createRole
     ) {
       throw new Error('Tenant runtime role must be a login role without superuser, database, role, or RLS-bypass privileges.');
     }
+    await adminPool.query(
+      `ALTER ROLE ${role} WITH LOGIN PASSWORD ${quoteLiteral(tenantRuntimePassword(tenant.id))}
+       NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`
+    );
     await adminPool.query(`REVOKE CONNECT ON DATABASE ${quoteIdentifier(tenant.databaseName)} FROM PUBLIC`);
     await adminPool.query(`GRANT CONNECT ON DATABASE ${quoteIdentifier(tenant.databaseName)} TO ${role}`);
     await tenantPool.query('REVOKE ALL ON SCHEMA public FROM PUBLIC');
@@ -254,9 +300,9 @@ export async function provisionTenantDatabase(tenant: TenantContext) {
   if (!/^school_[a-f0-9]{32}$/.test(databaseName) || databaseName !== `school_${tenant.id.replace(/-/g, '')}`) {
     throw new Error('Invalid tenant database name.');
   }
-  const provisionerUrl = env.TENANT_DATABASE_PROVISIONER_URL;
+  const provisionerUrl = env.DATABASE_URL;
   const provisionerRole = decodeURIComponent(new URL(provisionerUrl).username);
-  if (!provisionerRole) throw new Error('TENANT_DATABASE_PROVISIONER_URL must include a database role.');
+  if (!provisionerRole) throw new Error('DATABASE_URL must include the PostgreSQL provisioner role.');
   const adminPool = new Pool({
     connectionString: databaseUrl(provisionerUrl, 'postgres'),
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
@@ -283,7 +329,7 @@ export async function dropTenantDatabase(databaseName: string) {
     throw new Error('Invalid tenant database name.');
   }
   const pool = new Pool({
-    connectionString: databaseUrl(env.TENANT_DATABASE_PROVISIONER_URL, 'postgres'),
+    connectionString: databaseUrl(env.DATABASE_URL, 'postgres'),
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
   });
   try {

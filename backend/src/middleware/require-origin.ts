@@ -9,7 +9,7 @@ export const requireTrustedOrigin: RequestHandler = (req, res, next) => {
     return;
   }
 
-  if (req.get('origin') !== env.APP_ORIGIN) {
+  if (req.get('origin') !== env.CLIENT_URL) {
     res.status(403).json({ error: 'Request origin is not allowed.' });
     return;
   }

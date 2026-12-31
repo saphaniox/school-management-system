@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import pg from 'pg';
 import { z } from 'zod';
 import { env } from '../config/env.js';
+import { registryConnectionUrl } from './tenant-credentials.js';
 
 const { Pool } = pg;
 
@@ -71,7 +72,7 @@ async function main() {
   }
   if (password !== confirmation) throw new Error('Passwords do not match.');
 
-  const connectionString = env.REGISTRY_MIGRATIONS_DATABASE_URL ?? env.REGISTRY_DATABASE_URL;
+  const connectionString = registryConnectionUrl(env.DATABASE_URL);
   const pool = new Pool({
     connectionString,
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,

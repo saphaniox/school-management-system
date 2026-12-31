@@ -10,9 +10,9 @@ type Person = { email: string; fullName: string; schoolName?: string };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 
 function renderEmail(message: EmailMessage) {
-  const logoUrl = `${env.APP_ORIGIN}/saptech-logo.png`;
+  const logoUrl = `${env.CLIENT_URL}/saptech-logo.png`;
   const safePreview = escapeHtml(message.preview);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${escapeHtml(message.subject)}</title></head><body style="margin:0;background:#f3f4f6;color:#17191d;font-family:Arial,Helvetica,sans-serif"><div style="display:none;max-height:0;overflow:hidden;opacity:0">${safePreview}</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f4f6;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden"><tr><td style="padding:24px 32px;border-bottom:1px solid #e5e7eb"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td width="42"><img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="" style="display:block;object-fit:contain"></td><td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#17191d">Saptech</td></tr></table></td></tr><tr><td style="padding:32px">${message.html}</td></tr><tr><td style="padding:20px 32px;background:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6">Saptech School Management<br><a href="${escapeHtml(env.APP_ORIGIN)}" style="color:#6b7280">${escapeHtml(new URL(env.APP_ORIGIN).host)}</a><br>This is an automated account email. Please do not reply with passwords or sign-in codes.</td></tr></table><p style="margin:16px 0 0;color:#9ca3af;font-size:11px">© ${new Date().getFullYear()} Saptech</p></td></tr></table></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${escapeHtml(message.subject)}</title></head><body style="margin:0;background:#f3f4f6;color:#17191d;font-family:Arial,Helvetica,sans-serif"><div style="display:none;max-height:0;overflow:hidden;opacity:0">${safePreview}</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f4f6;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden"><tr><td style="padding:24px 32px;border-bottom:1px solid #e5e7eb"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td width="42"><img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="" style="display:block;object-fit:contain"></td><td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#17191d">Saptech</td></tr></table></td></tr><tr><td style="padding:32px">${message.html}</td></tr><tr><td style="padding:20px 32px;background:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6">Saptech School Management<br><a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280">${escapeHtml(new URL(env.CLIENT_URL).host)}</a><br>This is an automated account email. Please do not reply with passwords or sign-in codes.</td></tr></table><p style="margin:16px 0 0;color:#9ca3af;font-size:11px">© ${new Date().getFullYear()} Saptech</p></td></tr></table></body></html>`;
 }
 
 function actionEmail(input: {
@@ -194,29 +194,29 @@ async function sendOptionalEmail(email: EmailMessage) {
 }
 
 export async function sendStaffInvitation(input: Person & { schoolCode: string; token: string }) {
-  const url = `${env.APP_ORIGIN}/#/accept-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
+  const url = `${env.CLIENT_URL}/#/accept-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
   await sendEmail(invitationEmail({ ...input, url }));
 }
 
 export async function sendSchoolPasswordReset(input: Person & { schoolCode: string; token: string }) {
-  const url = `${env.APP_ORIGIN}/#/reset-password?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
+  const url = `${env.CLIENT_URL}/#/reset-password?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
   await sendEmail(passwordResetEmail({ ...input, url }));
 }
 
 export async function sendSchoolWelcome(input: Person & { schoolCode: string }) {
-  await sendOptionalEmail(welcomeEmail({ ...input, url: env.APP_ORIGIN }));
+  await sendOptionalEmail(welcomeEmail({ ...input, url: env.CLIENT_URL }));
 }
 
 export async function sendInvitationAccepted(input: Person & { schoolCode: string }) {
-  await sendOptionalEmail(accountReadyEmail({ ...input, url: env.APP_ORIGIN }));
+  await sendOptionalEmail(accountReadyEmail({ ...input, url: env.CLIENT_URL }));
 }
 
 export async function sendPasswordChanged(input: Person) {
-  await sendOptionalEmail(passwordChangedEmail({ ...input, url: env.APP_ORIGIN }));
+  await sendOptionalEmail(passwordChangedEmail({ ...input, url: env.CLIENT_URL }));
 }
 
 export async function sendStudentPortalInvitation(input: Person & { studentName: string; schoolCode: string; token: string; role: 'parent' | 'student'; relationship?: string | null }) {
-  const url = `${env.APP_ORIGIN}/#/accept-portal-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
+  const url = `${env.CLIENT_URL}/#/accept-portal-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
   await sendEmail(studentPortalInvitationEmail({ ...input, url }));
 }
 
@@ -227,8 +227,8 @@ export async function sendAttendanceNotice(input: Person & { studentName: string
   await sendOptionalEmail(message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
     paragraphs: [`${input.studentName} was ${statusLabel} at ${input.schoolName} on ${input.date}.`, 'Contact the school if you believe this record needs to be corrected.'],
-    buttonLabel: 'Open family portal', buttonUrl: env.APP_ORIGIN,
-  }), [`Hello ${input.fullName},`, preview, `Open the family portal: ${env.APP_ORIGIN}`, 'Contact the school if this record needs correction.'], input.email));
+    buttonLabel: 'Open family portal', buttonUrl: env.CLIENT_URL,
+  }), [`Hello ${input.fullName},`, preview, `Open the family portal: ${env.CLIENT_URL}`, 'Contact the school if this record needs correction.'], input.email));
 }
 
 export async function sendInvoiceNotice(input: Person & { studentName: string; schoolName: string; category: string; amount: string; currency: string }) {
@@ -237,9 +237,9 @@ export async function sendInvoiceNotice(input: Person & { studentName: string; s
   await sendOptionalEmail(message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
     paragraphs: [`A new ${input.category.toLowerCase()} invoice was added for ${input.studentName} at ${input.schoolName}.`, 'You can review the balance in the family portal or contact the school bursar with questions.'],
-    buttonLabel: 'Review school fees', buttonUrl: env.APP_ORIGIN,
+    buttonLabel: 'Review school fees', buttonUrl: env.CLIENT_URL,
     detail: `Invoice total: ${input.amount} ${input.currency}`,
-  }), [`Hello ${input.fullName},`, `A new ${input.category} invoice was added for ${input.studentName}.`, `Invoice total: ${input.amount} ${input.currency}`, `Open the family portal: ${env.APP_ORIGIN}`], input.email));
+  }), [`Hello ${input.fullName},`, `A new ${input.category} invoice was added for ${input.studentName}.`, `Invoice total: ${input.amount} ${input.currency}`, `Open the family portal: ${env.CLIENT_URL}`], input.email));
 }
 
 export async function sendPaymentReceipt(input: Person & { studentName: string; schoolName: string; amount: string; currency: string; method: string; reference: string | null }) {
@@ -248,9 +248,9 @@ export async function sendPaymentReceipt(input: Person & { studentName: string; 
   await sendOptionalEmail(message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
     paragraphs: [`The school recorded a payment of ${input.amount} ${input.currency} for ${input.studentName}.`, 'Keep this email with your payment records. Contact the school bursar if any detail looks incorrect.'],
-    buttonLabel: 'Review school fees', buttonUrl: env.APP_ORIGIN,
+    buttonLabel: 'Review school fees', buttonUrl: env.CLIENT_URL,
     detail: `Method: ${input.method}${input.reference ? `\nReference: ${input.reference}` : ''}`,
-  }), [`Hello ${input.fullName},`, `Payment recorded for ${input.studentName}: ${input.amount} ${input.currency}.`, `Method: ${input.method}`, ...(input.reference ? [`Reference: ${input.reference}`] : []), `Open the family portal: ${env.APP_ORIGIN}`], input.email));
+  }), [`Hello ${input.fullName},`, `Payment recorded for ${input.studentName}: ${input.amount} ${input.currency}.`, `Method: ${input.method}`, ...(input.reference ? [`Reference: ${input.reference}`] : []), `Open the family portal: ${env.CLIENT_URL}`], input.email));
 }
 
 export async function sendAnnouncementNotice(input: Person & { title: string; body: string }) {
@@ -259,6 +259,6 @@ export async function sendAnnouncementNotice(input: Person & { title: string; bo
   await sendOptionalEmail(message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
     paragraphs: [input.title, input.body],
-    buttonLabel: 'Open family portal', buttonUrl: env.APP_ORIGIN,
-  }), [`Hello ${input.fullName},`, input.title, input.body, `Open the family portal: ${env.APP_ORIGIN}`], input.email));
+    buttonLabel: 'Open family portal', buttonUrl: env.CLIENT_URL,
+  }), [`Hello ${input.fullName},`, input.title, input.body, `Open the family portal: ${env.CLIENT_URL}`], input.email));
 }

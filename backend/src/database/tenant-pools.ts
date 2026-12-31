@@ -32,7 +32,7 @@ function getTenantPool(tenant: ReturnType<typeof requireTenantContext>) {
   }
 
   const pool = new Pool({
-    connectionString: tenantConnectionUrl(env.TENANT_DATABASE_URL, tenant),
+    connectionString: tenantConnectionUrl(env.DATABASE_URL, tenant),
     ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
     max: 2,
     idleTimeoutMillis: 30_000,

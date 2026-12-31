@@ -4,11 +4,8 @@ import { z } from 'zod';
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  APP_ORIGIN: z.string().url().default('http://localhost:5173'),
-  REGISTRY_DATABASE_URL: z.string().min(1),
-  REGISTRY_MIGRATIONS_DATABASE_URL: z.string().min(1).optional(),
-  TENANT_DATABASE_URL: z.string().min(1),
-  TENANT_DATABASE_PROVISIONER_URL: z.string().min(1),
+  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  DATABASE_URL: z.string().url(),
   TENANT_RUNTIME_SECRET: z.string().min(32),
   DATABASE_SSL: z.enum(['true', 'false']).default('false'),
   SESSION_COOKIE_NAME: z.string().regex(/^[A-Za-z0-9_-]+$/).default('school_session'),
@@ -31,8 +28,8 @@ const envSchema = z.object({
 });
 
 export const env = envSchema.parse(process.env);
-if (new URL(env.APP_ORIGIN).origin !== env.APP_ORIGIN) {
-  throw new Error('APP_ORIGIN must be an origin without a path.');
+if (new URL(env.CLIENT_URL).origin !== env.CLIENT_URL) {
+  throw new Error('CLIENT_URL must be an origin without a path.');
 }
 const emailFrom = env.EMAIL_FROM ?? env.SMTP_FROM;
 if (env.SMTP_HOST && Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) {

@@ -6,6 +6,24 @@ export function tenantRuntimeRole(tenantId: string) {
   return `school_app_${tenantId.replace(/-/g, '')}`;
 }
 
+export function registryRuntimeRole() {
+  return 'saptech_registry_app';
+}
+
+export function registryRuntimePassword() {
+  return createHmac('sha256', env.TENANT_RUNTIME_SECRET)
+    .update('registry-runtime:v1')
+    .digest('base64url');
+}
+
+export function registryConnectionUrl(baseUrl: string) {
+  const url = new URL(baseUrl);
+  url.pathname = '/school_registry';
+  url.username = registryRuntimeRole();
+  url.password = registryRuntimePassword();
+  return url.toString();
+}
+
 export function tenantRuntimePassword(tenantId: string) {
   return createHmac('sha256', env.TENANT_RUNTIME_SECRET)
     .update(`school-runtime:${tenantId}`)

@@ -1,8 +1,7 @@
 #!/bin/sh
 set -eu
 
-: "${REGISTRY_DATABASE_URL:?Set REGISTRY_DATABASE_URL for backups}"
-: "${TENANT_DATABASE_PROVISIONER_URL:?Set TENANT_DATABASE_PROVISIONER_URL for backups}"
+: "${DATABASE_URL:?Set DATABASE_URL for backups}"
 
 BACKUP_DIR=${BACKUP_DIR:-/backups}
 RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-14}
@@ -26,11 +25,12 @@ database_url() {
   esac
 }
 
+registry_url=$(database_url "$DATABASE_URL" school_registry)
 echo "Creating registry backup: $STAMP"
-pg_dump --format=custom --no-owner --no-acl "$REGISTRY_DATABASE_URL" > "$DEST/databases/registry.dump"
+pg_dump --format=custom --no-owner --no-acl "$registry_url" > "$DEST/databases/registry.dump"
 
 echo "Discovering active and suspended school databases"
-DATABASES=$(psql "$REGISTRY_DATABASE_URL" --no-psqlrc --tuples-only --no-align --field-separator='|' --command \
+DATABASES=$(psql "$registry_url" --no-psqlrc --tuples-only --no-align --field-separator='|' --command \
   "SELECT id::text, database_name FROM tenants WHERE status IN ('active', 'suspended') ORDER BY database_name")
 for tenant in $DATABASES; do
   school_id=${tenant%%|*}
@@ -38,7 +38,7 @@ for tenant in $DATABASES; do
   printf '%s\n' "$school_id" | grep -Eq '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$' || { echo "Invalid tenant ID in registry" >&2; exit 1; }
   printf '%s\n' "$database" | grep -Eq '^school_[a-f0-9]{32}$' || { echo "Invalid tenant database name in registry" >&2; exit 1; }
   echo "Creating tenant backup: $database"
-  tenant_url=$(database_url "$TENANT_DATABASE_PROVISIONER_URL" "$database")
+  tenant_url=$(database_url "$DATABASE_URL" "$database")
   PGOPTIONS="-c app.school_id=$school_id" pg_dump --format=custom --no-owner --no-acl "$tenant_url" > "$DEST/databases/$database.dump"
 done
 

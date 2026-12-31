@@ -1,18 +1,18 @@
-const backendOriginValue = process.env.BACKEND_ORIGIN;
-if (!backendOriginValue) {
-  throw new Error('Set BACKEND_ORIGIN in Vercel to your Dokploy API HTTPS origin.');
+const serverOriginValue = process.env.SERVER_URL;
+if (!serverOriginValue) {
+  throw new Error('Set SERVER_URL in Vercel to your Dokploy API HTTPS origin.');
 }
 
-const backendOrigin = new URL(backendOriginValue);
-if (backendOrigin.protocol !== 'https:' || backendOrigin.pathname !== '/' || backendOrigin.search || backendOrigin.hash) {
-  throw new Error('BACKEND_ORIGIN must be an HTTPS origin without a path.');
+const serverOrigin = new URL(serverOriginValue);
+if (serverOrigin.protocol !== 'https:' || serverOrigin.pathname !== '/' || serverOrigin.search || serverOrigin.hash) {
+  throw new Error('SERVER_URL must be an HTTPS origin without a path.');
 }
 
 export const config = {
   buildCommand: 'npm run build',
   outputDirectory: 'dist',
   rewrites: [
-    { source: '/api', destination: `${backendOrigin.origin}/api` },
-    { source: '/api/:path*', destination: `${backendOrigin.origin}/api/:path*` },
+    { source: '/api', destination: `${serverOrigin.origin}/api` },
+    { source: '/api/:path*', destination: `${serverOrigin.origin}/api/:path*` },
   ],
 };

@@ -35,7 +35,7 @@ export interface TenantDatabaseUsage {
   sizeBytes: number | null;
 }
 
-const provisionerUrl = new URL(env.TENANT_DATABASE_PROVISIONER_URL);
+const provisionerUrl = new URL(env.DATABASE_URL);
 provisionerUrl.pathname = '/postgres';
 const tenantCatalogPool = new Pool({
   connectionString: provisionerUrl.toString(),
