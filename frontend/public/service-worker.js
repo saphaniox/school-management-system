@@ -1,5 +1,5 @@
-const CACHE_NAME = 'saptech-shell-v2';
-const APP_SHELL = ['/', '/index.html', '/site.webmanifest', '/pwa-192.png', '/pwa-512.png', '/pwa-maskable-512.png'];
+const CACHE_NAME = 'saptech-shell-v3';
+const APP_SHELL = ['/', '/index.html', '/site.webmanifest', '/favicon.ico', '/favicon.png', '/apple-touch-icon.png', '/pwa-192.png', '/pwa-512.png', '/pwa-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

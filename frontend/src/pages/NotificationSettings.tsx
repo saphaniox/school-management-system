@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Activity, Clock3, History, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import { ErrorNote, PageHeader, Spinner } from '../components/ui';
+import { useConfirm } from '../lib/useConfirm';
 
 type AuditEntry = {
   id: string;
@@ -85,6 +86,8 @@ export default function NotificationSettings() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
+  const { confirm, dialog } = useConfirm();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -100,6 +103,30 @@ export default function NotificationSettings() {
     }
   }, [page]);
 
+  const clearUpdates = async () => {
+    if (!total || clearing) return;
+    const accepted = await confirm({
+      title: 'Clear school updates?',
+      message: 'This permanently removes the current school update history. New updates will continue to appear.',
+      confirmLabel: 'Clear updates',
+    });
+    if (!accepted) return;
+
+    setClearing(true);
+    setError(null);
+    try {
+      await api.schoolData.clearAudit();
+      setItems([]);
+      setTotal(0);
+      setPage(1);
+      window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'success', message: 'School updates cleared.' } }));
+    } catch (cause) {
+      setError(errorMessage(cause, 'School updates could not be cleared.'));
+    } finally {
+      setClearing(false);
+    }
+  };
+
   useEffect(() => {
     void load();
     const interval = window.setInterval(() => void load(), 45_000);
@@ -108,6 +135,7 @@ export default function NotificationSettings() {
 
   const pageCount = Math.max(1, Math.ceil(total / 50));
   return <div className="mx-auto w-full max-w-5xl space-y-5">
+    {dialog}
     <PageHeader title="Updates" subtitle="See what’s been added, changed, or completed across your school." />
     {error && <ErrorNote message={error} />}
     <section className="card overflow-hidden" aria-labelledby="activity-feed-title">
@@ -116,7 +144,10 @@ export default function NotificationSettings() {
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200"><History className="h-5 w-5" aria-hidden="true" /></span>
           <div><h2 id="activity-feed-title" className="font-semibold text-slate-900 dark:text-white">Recent updates</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{total} {total === 1 ? 'update' : 'updates'}</p></div>
         </div>
-        <button type="button" className="btn-secondary" disabled={loading} onClick={() => void load()}><RefreshCw className="h-4 w-4" />Refresh</button>
+        <div className="flex flex-wrap items-center gap-2">
+          {total > 0 && <button type="button" className="btn-danger" disabled={loading || clearing} onClick={() => void clearUpdates()}><Trash2 className="h-4 w-4" />{clearing ? 'Clearing…' : 'Clear updates'}</button>}
+          <button type="button" className="btn-secondary" disabled={loading || clearing} onClick={() => void load()}><RefreshCw className="h-4 w-4" />Refresh</button>
+        </div>
       </div>
       {loading ? <div className="flex justify-center p-10"><Spinner className="h-6 w-6" /></div> : items.length ? <div className="divide-y divide-slate-100 dark:divide-slate-800">
         {items.map((item) => <article key={item.id} className="flex min-w-0 items-start gap-3 px-5 py-4 sm:gap-4 sm:px-6">

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Activity, AlertTriangle, Building2, CheckCircle2, CircleAlert, CircleX, Database, RefreshCw, TrendingUp, Users } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
 import type { PlatformAdmin, PlatformOverview, PlatformSchool, PlatformSystemHealth } from '../../lib/models';
 import { ErrorNote, PageHeader, Spinner, StatusBadge } from '../../components/ui';
+import PlatformAdminPushAlerts from './PlatformAdminPushAlerts';
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -111,23 +113,27 @@ export default function PlatformAdminOverview({ admin }: { admin: PlatformAdmin 
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Platform overview" subtitle="Review schools, their status, and approximate database storage." />
+      <PageHeader title="Platform overview" subtitle="School accounts, service status, and recent activity." />
       {error && <ErrorNote message={error} />}
+      {admin.role === 'super_admin' && <PlatformAdminPushAlerts />}
       {admin.role === 'super_admin' && <section className="card overflow-hidden" aria-labelledby="system-health-title" aria-live="polite">
         <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             {health?.status === 'ok' ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> : health?.status === 'error' ? <CircleX className="mt-0.5 h-5 w-5 shrink-0 text-red-600" /> : <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />}
             <div>
-              <h2 id="system-health-title" className="font-semibold text-slate-900 dark:text-white">System readiness</h2>
+              <h2 id="system-health-title" className="font-semibold text-slate-900 dark:text-white">Service status</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {health ? health.status === 'ok' ? 'All required checks passed.' : health.status === 'error' ? 'Some services need attention.' : 'The core services are available, with optional setup remaining.' : 'Checking database, email, push, and file storage.'}
                 {health && <span className="ml-1">Last checked {new Date(health.checked_at).toLocaleString()}.</span>}
               </p>
             </div>
           </div>
-          <button type="button" className="btn-secondary self-start sm:self-auto" onClick={() => void refreshHealth()} disabled={checkingHealth}>
-            <RefreshCw className={`h-4 w-4 ${checkingHealth ? 'animate-spin' : ''}`} />Check again
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-secondary self-start sm:self-auto" onClick={() => void refreshHealth()} disabled={checkingHealth}>
+              <RefreshCw className={`h-4 w-4 ${checkingHealth ? 'animate-spin' : ''}`} />Check services
+            </button>
+            <Link to="/platform/health" className="btn-secondary self-start sm:self-auto">Open health page</Link>
+          </div>
         </div>
         {healthError ? <div className="p-5"><ErrorNote message={healthError} /></div> : health ? <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {health.checks.map((check) => {

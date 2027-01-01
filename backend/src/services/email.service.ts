@@ -13,6 +13,7 @@ export const EMAIL_TEMPLATE_CATALOG = [
   { id: 'staff_invitation', name: 'Staff account invitation' },
   { id: 'password_reset', name: 'Password reset' },
   { id: 'school_welcome', name: 'School welcome' },
+  { id: 'new_school_registration', name: 'New school registration alert' },
   { id: 'account_ready', name: 'Account activated' },
   { id: 'password_changed', name: 'Password changed' },
   { id: 'portal_invitation', name: 'Parent or student portal invitation' },
@@ -356,6 +357,29 @@ export async function sendSchoolPasswordReset(input: Person & { schoolCode: stri
 
 export async function sendSchoolWelcome(input: Person & { schoolCode: string }) {
   await sendOptionalEmail(welcomeEmail({ ...input, url: env.CLIENT_URL }));
+}
+
+export async function sendNewSchoolRegistrationAlert(input: {
+  email: string; fullName: string; schoolName: string; schoolCode: string; country: string; ownerEmail: string;
+}) {
+  const subject = `New school registered: ${input.schoolName}`;
+  const preview = `${input.schoolName} has registered on Saptech School Management System.`;
+  await sendOptionalEmail(message(subject, preview, actionEmail({
+    subject,
+    preview,
+    greeting: `Hello ${input.fullName},`,
+    paragraphs: [
+      `${input.schoolName} has completed registration on Saptech School Management System.`,
+      `Country: ${input.country}. School code: ${input.schoolCode}. Registration contact: ${input.ownerEmail}.`,
+      'Open the platform console to review the school account and its setup status.',
+    ],
+    buttonLabel: 'Open school accounts',
+    buttonUrl: `${env.CLIENT_URL}/platform/schools`,
+  }), [
+    `Hello ${input.fullName},`, preview,
+    `Country: ${input.country}`, `School code: ${input.schoolCode}`,
+    `Registration contact: ${input.ownerEmail}`, `Review schools: ${env.CLIENT_URL}/platform/schools`,
+  ], input.email));
 }
 
 export async function sendInvitationAccepted(input: Person & { schoolCode: string }) {

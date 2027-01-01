@@ -6,6 +6,9 @@ const email = z.string().trim().email().max(254).transform((value) => value.toLo
 export const languagePreferenceSchema = z.object({
   preferred_language: z.enum(supportedLanguages),
 }).strict();
+export const profilePhotoSchema = z.object({
+  photo_url: z.string().regex(/^\/api\/files\/[0-9a-fA-F-]{36}$/).nullable(),
+}).strict();
 
 export const signInSchema = z.object({
   school_code: z.string().trim().regex(/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()),

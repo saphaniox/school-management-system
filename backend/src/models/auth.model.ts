@@ -9,6 +9,7 @@ export interface AuthUser {
   password_hash: string;
   full_name: string;
   phone: string | null;
+  photo_url: string | null;
   role: string;
   must_change_password: boolean;
   preferred_language: string;
@@ -18,7 +19,7 @@ export interface AuthUser {
 export async function findUserByEmail(email: string): Promise<AuthUser | undefined> {
   const result = await pool.query<AuthUser>(
     `SELECT users.id, users.school_id, users.email, users.password_hash,
-            users.full_name, users.phone, users.role, users.must_change_password,
+            users.full_name, users.phone, users.photo_url, users.role, users.must_change_password,
             users.preferred_language, users.created_at
        FROM users
        JOIN schools sc ON sc.id = users.school_id
@@ -54,7 +55,7 @@ export async function createSchoolAndOwner(
   const user = await client.query(
     `INSERT INTO users (school_id, email, password_hash, full_name, role, preferred_language)
      VALUES ($1, $2, $3, $4, 'school_owner', $5)
-     RETURNING id, school_id, email, full_name, phone, role, must_change_password, preferred_language, created_at`,
+     RETURNING id, school_id, email, full_name, phone, photo_url, role, must_change_password, preferred_language, created_at`,
     [createdSchool.id, input.email, input.passwordHash, input.fullName, input.preferredLanguage]
   );
   return { school: createdSchool, profile: user.rows[0] };
@@ -76,9 +77,23 @@ export async function updatePreferredLanguage(userId: string, language: string) 
   if (result.rowCount !== 1) throw new Error('Language preference could not be saved.');
 }
 
+export async function updateUserProfilePhoto(userId: string, photoUrl: string | null) {
+  const result = await pool.query(
+    `UPDATE users u SET photo_url = $1
+      WHERE u.id = $2 AND u.disabled_at IS NULL
+        AND ($1::text IS NULL OR EXISTS (
+          SELECT 1 FROM stored_files f
+           WHERE f.school_id = u.school_id AND f.uploaded_by = u.id
+             AND f.mime_type LIKE 'image/%' AND '/api/files/' || f.id::text = $1::text
+        ))`,
+    [photoUrl, userId]
+  );
+  if (result.rowCount !== 1) throw new Error('Profile picture could not be saved.');
+}
+
 export async function findUserAndSchoolBySession(tokenHash: string, schoolCode: string) {
   const result = await pool.query(
-    `SELECT u.id, u.school_id, u.email, u.full_name, u.phone, u.role,
+    `SELECT u.id, u.school_id, u.email, u.full_name, u.phone, u.photo_url, u.role,
             u.must_change_password, u.preferred_language, u.created_at,
             sc.id AS school_id, sc.name AS school_name, sc.short_name, sc.country,
             sc.currency, sc.grading_scale, sc.grading_bands, sc.timezone, sc.locale, sc.week_start_day,
@@ -100,6 +115,7 @@ export async function findUserAndSchoolBySession(tokenHash: string, schoolCode: 
       email: row.email,
       full_name: row.full_name,
       phone: row.phone,
+      photo_url: row.photo_url,
       role: row.role,
       must_change_password: row.must_change_password,
       preferred_language: row.preferred_language,

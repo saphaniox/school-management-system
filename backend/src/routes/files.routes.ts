@@ -9,7 +9,7 @@ const fileRoutes = Router();
 fileRoutes.use(authenticate, requirePasswordChanged);
 fileRoutes.post(
   '/',
-  authorize('school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'),
+  authorize('school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher', 'parent', 'student'),
   requireTrustedOrigin,
   receiveUpload,
   upload

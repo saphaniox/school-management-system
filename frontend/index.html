@@ -3,45 +3,80 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Saptech School Management System | School Records, Learning and Finance</title>
-    <meta name="description" content="Manage admissions, student history, attendance, exams, fees, library, staff, family communication, reports, and school operations with Saptech." />
+    <title>Saptech School Management System | School Management Software</title>
+    <meta name="description" content="Saptech helps schools manage admissions, student records, attendance, exams, fees, library loans, staff, and family communication in one school management system." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#104032" />
-    <meta name="application-name" content="Saptech" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="application-name" content="Saptech School Management System" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Saptech" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="canonical" href="https://sapsms.com/" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/favicon.png?v=2" sizes="256x256" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Saptech" />
+    <meta property="og:site_name" content="Saptech School Management System" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://sapsms.com/" />
-    <meta property="og:title" content="Saptech School Management System | School Records, Learning and Finance" />
-    <meta property="og:description" content="Manage admissions, student history, attendance, exams, fees, library, staff, family communication, reports, and school operations with Saptech." />
+    <meta property="og:title" content="Saptech School Management System | School Management Software" />
+    <meta property="og:description" content="Manage admissions, student records, attendance, exams, fees, library loans, staff, and family communication with Saptech." />
     <meta property="og:image" content="https://sapsms.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Saptech School Management System logo and product name" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Saptech School Management System | School Records, Learning and Finance" />
-    <meta name="twitter:description" content="Manage admissions, student history, attendance, exams, fees, library, staff, family communication, reports, and school operations with Saptech." />
+    <meta name="twitter:title" content="Saptech School Management System | School Management Software" />
+    <meta name="twitter:description" content="Manage admissions, student records, attendance, exams, fees, library loans, staff, and family communication with Saptech." />
     <meta name="twitter:image" content="https://sapsms.com/og-image.png" />
+    <meta name="twitter:image:alt" content="Saptech School Management System logo and product name" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Saptech School Management System",
-        "url": "https://sapsms.com/",
-        "description": "School management software for admissions, student records, attendance, exams, fees, library, staff, family communication, and school operations.",
-        "inLanguage": "en",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Saptech",
-          "url": "https://sapsms.com/",
-          "logo": "https://sapsms.com/saptech-logo.png"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://saptechug.com/#organization",
+            "name": "Saptech UG",
+            "url": "https://saptechug.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://sapsms.com/saptech-logo-white.png",
+              "width": 1024,
+              "height": 1024
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sapsms.com/#website",
+            "name": "Saptech School Management System",
+            "url": "https://sapsms.com/",
+            "description": "School management software for admissions, student records, attendance, exams, fees, library, staff, and family communication.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://saptechug.com/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://sapsms.com/#software",
+            "name": "Saptech School Management System",
+            "url": "https://sapsms.com/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "description": "A school management system for student records, admissions, attendance, exams, fees, library loans, staff, and family communication.",
+            "featureList": [
+              "Student records and lifecycle history",
+              "Admissions and class promotion",
+              "Attendance and exam results",
+              "Fees, invoices, and payments",
+              "Library circulation",
+              "School calendar and class timetables",
+              "Family portal and school communication",
+              "Reports, exports, and role-based access"
+            ],
+            "publisher": { "@id": "https://saptechug.com/#organization" }
+          }
+        ]
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -64,6 +99,15 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:760px;margin:40px auto;padding:0 20px;font-family:Arial,Helvetica,sans-serif;line-height:1.6;color:#17202a">
+        <h1>Saptech School Management System</h1>
+        <p>Bring your school’s daily work into one clear view.</p>
+        <p>Saptech is school management software for admissions, student records, attendance, exams, fees, library loans, staff, and family communication.</p>
+        <p>Schools can manage student progress from registration through graduation or withdrawal, review reports, and give staff, parents, and students access to the information they need.</p>
+        <p><a href="/register">Create a school account</a> · <a href="/help">Read the help guides</a> · <a href="/support">Contact support</a></p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

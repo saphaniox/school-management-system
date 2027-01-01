@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, BriefcaseBusiness, Building2, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck, LifeBuoy } from 'lucide-react';
+import { BellRing, Building2, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck, LifeBuoy, ServerCog, UserRound, UsersRound } from 'lucide-react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, api, errorMessage } from '../lib/api';
 import type { PlatformAdmin } from '../lib/models';
@@ -13,6 +13,8 @@ import PlatformEmailSettings from './platform-admin/PlatformEmailSettings';
 import PlatformPushNotifications from './platform-admin/PlatformPushNotifications';
 import PlatformNewsletter from './platform-admin/PlatformNewsletter';
 import PlatformSupportRequests from './platform-admin/PlatformSupportRequests';
+import PlatformSystemHealth from './platform-admin/PlatformSystemHealth';
+import PlatformAdminAccount from './platform-admin/PlatformAdminAccount';
 
 function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => void }) {
   const [email, setEmail] = useState('');
@@ -41,11 +43,11 @@ function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => vo
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white p-0.5"><BrandMark className="h-full w-full" /></div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">Saptech</p>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">Platform administration</h1>
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white">Platform sign in</h1>
           </div>
         </div>
         <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-          Sign in with a platform administrator account. School accounts cannot access this console.
+          Sign in with your Saptech administrator account. School accounts use the school sign-in page.
         </p>
         {error && <div className="mb-4"><ErrorNote message={error} /></div>}
         <form className="space-y-4" onSubmit={(event) => void submit(event)}>
@@ -73,7 +75,7 @@ function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => vo
           </label>
           <button type="submit" className="btn-primary w-full" disabled={busy}>
             {busy && <Spinner />}
-            Sign in securely
+            Sign in
           </button>
         </form>
         <p className="mt-5 text-center text-xs text-slate-400">
@@ -160,20 +162,28 @@ function PlatformLayout({
   admin: PlatformAdmin;
   onLogout: () => void;
 }) {
-  const links = [
-    { to: '/platform', label: 'Overview', icon: LayoutDashboard, end: true },
-    { to: '/help', label: 'Help and guides', icon: CircleHelp, end: false },
-    { to: '/platform/schools', label: 'Schools', icon: Building2, end: false },
-    ...(admin.role === 'super_admin'
-      ? [
-          { to: '/platform/admins', label: 'Admin accounts', icon: BriefcaseBusiness, end: false },
-          { to: '/platform/email', label: 'Email delivery', icon: Mail, end: false },
-          { to: '/platform/newsletter', label: 'Newsletter', icon: Mail, end: false },
-          { to: '/platform/push', label: 'Web push', icon: BellRing, end: false },
-        ]
-      : []),
-    { to: '/platform/support', label: 'Support requests', icon: LifeBuoy, end: false },
-    { to: '/platform/audit', label: 'Audit log', icon: ClipboardList, end: false },
+  const groups = [
+    { label: 'Workspace', links: [{ to: '/platform', label: 'Overview', icon: LayoutDashboard, end: true }] },
+    { label: 'Schools', links: [
+      { to: '/platform/schools', label: 'School accounts', icon: Building2, end: false },
+      { to: '/platform/support', label: 'Support requests', icon: LifeBuoy, end: false },
+    ] },
+    ...(admin.role === 'super_admin' ? [
+      { label: 'Services', links: [
+        { to: '/platform/health', label: 'System health', icon: ServerCog, end: false },
+        { to: '/platform/email', label: 'Email delivery', icon: Mail, end: false },
+        { to: '/platform/push', label: 'Web push', icon: BellRing, end: false },
+        { to: '/platform/newsletter', label: 'Newsletter', icon: Mail, end: false },
+      ] },
+      { label: 'Administration', links: [
+        { to: '/platform/admins', label: 'Admin accounts', icon: UsersRound, end: false },
+        { to: '/platform/audit', label: 'Audit log', icon: ClipboardList, end: false },
+      ] },
+    ] : [{ label: 'Administration', links: [{ to: '/platform/audit', label: 'Audit log', icon: ClipboardList, end: false }] }]),
+    { label: 'Account', links: [
+      { to: '/platform/account', label: 'My account', icon: UserRound, end: false },
+      { to: '/help', label: 'Help and guides', icon: CircleHelp, end: false },
+    ] },
   ];
 
   return (
@@ -186,21 +196,24 @@ function PlatformLayout({
             <p className="text-xs text-slate-500 dark:text-slate-400">Platform console</p>
           </div>
         </div>
-        <nav aria-label="Platform administration" className="flex max-w-full gap-1 overflow-x-auto overscroll-x-contain p-3 lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto">
-          {links.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) => `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                isActive
-                  ? 'bg-primary-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-              }`}
-            >
-              <Icon className="h-4 w-4" /> {label}
-            </NavLink>
-          ))}
+        <nav aria-label="Platform administration" className="grid max-w-full grid-cols-2 gap-x-1 gap-y-3 p-3 sm:grid-cols-3 lg:min-h-0 lg:flex lg:flex-1 lg:flex-col lg:gap-2 lg:overflow-y-auto">
+          {groups.map((group) => <section key={group.label} className="contents lg:block">
+            <h2 className="col-span-full px-3 pt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 lg:mt-2">{group.label}</h2>
+            <div className="contents lg:block lg:space-y-0.5">
+              {group.links.map(({ to, label, icon: Icon, end }) => <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) => `flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2.5 text-left text-sm font-medium sm:gap-3 sm:px-3 ${
+                  isActive
+                    ? 'bg-primary-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" /> <span className="truncate">{label}</span>
+              </NavLink>)}
+            </div>
+          </section>)}
         </nav>
         <div className="flex items-center justify-between gap-3 border-t border-slate-200 p-4 dark:border-slate-800">
           <div className="min-w-0">
@@ -280,6 +293,8 @@ export default function PlatformAdminApp() {
     <Routes>
       <Route path="/platform" element={<PlatformLayout admin={admin} onLogout={() => void signOut()} />}>
         <Route index element={<PlatformAdminOverview admin={admin} />} />
+        <Route path="health" element={admin.role === 'super_admin' ? <PlatformSystemHealth /> : <Navigate to="/platform" replace />} />
+        <Route path="account" element={<PlatformAdminAccount admin={admin} />} />
         <Route path="schools" element={<PlatformAdminSchools admin={admin} />} />
         <Route path="admins" element={admin.role === 'super_admin' ? <PlatformAdmins admin={admin} /> : <Navigate to="/platform" replace />} />
         <Route path="email" element={admin.role === 'super_admin' ? <PlatformEmailSettings admin={admin} /> : <Navigate to="/platform" replace />} />

@@ -25,6 +25,7 @@ interface AuthState {
   acceptPortalInvitation: (schoolCode: string, token: string, password: string) => Promise<string | null>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   updateLanguage: (language: LanguageCode) => Promise<string | null>;
+  updateProfilePhoto: (photoUrl: string | null) => Promise<string | null>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -147,6 +148,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateProfilePhoto = async (photoUrl: string | null): Promise<string | null> => {
+    try {
+      applyContext(await api.auth.updateProfilePhoto(photoUrl));
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not update profile picture.';
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -161,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         acceptPortalInvitation,
         changePassword,
         updateLanguage,
+        updateProfilePhoto,
       }}
     >
       {children}

@@ -15,6 +15,11 @@ export async function listAuditHistory(page: number, limit: number) {
   return { items: result.rows, total: Number(count.rows[0]?.total ?? 0), page, pageSize: limit };
 }
 
+export async function clearAuditHistory() {
+  const result = await queryTenant('DELETE FROM audit_logs');
+  return result.rowCount ?? 0;
+}
+
 const exportTables = [
   'schools', 'users', 'staff', 'classes', 'students', 'academic_terms', 'subjects',
   'attendance', 'exams', 'marks', 'fee_structures', 'tax_rates', 'invoices', 'payments',

@@ -29,7 +29,7 @@ export const authenticate: RequestHandler = async (req, res, next) => {
   await withTenantContext(tenant, async () => {
     const tokenHash = createHash('sha256').update(rawToken).digest('hex');
     const result = await pool.query<NonNullable<Express.Request['user']>>(
-      `SELECT u.id, u.school_id, u.email, u.full_name, u.phone, u.role,
+      `SELECT u.id, u.school_id, u.email, u.full_name, u.phone, u.photo_url, u.role,
               u.must_change_password, u.preferred_language
          FROM sessions s
          JOIN users u ON u.id = s.user_id

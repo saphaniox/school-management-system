@@ -90,6 +90,7 @@ export async function getDownloadableFile(id: string, schoolId: string, userId: 
            uploaded_by = $3 OR $4 = ANY($5::text[])
            OR (mime_type LIKE 'image/%' AND (
              EXISTS (SELECT 1 FROM schools WHERE id = $2 AND logo_url = '/api/files/' || stored_files.id::text)
+             OR EXISTS (SELECT 1 FROM users WHERE school_id = $2 AND id = $3 AND photo_url = '/api/files/' || stored_files.id::text)
              OR ($4 = ANY(ARRAY['headteacher', 'teacher']::text[]) AND EXISTS (
                SELECT 1 FROM students st WHERE st.school_id = $2
                  AND st.photo_url = '/api/files/' || stored_files.id::text
@@ -132,6 +133,7 @@ export async function removeStoredFile(id: string, schoolId: string, actorId: st
     const linked = await client.query(
       `SELECT 1 FROM students WHERE school_id = $1 AND photo_url = $2
        UNION ALL SELECT 1 FROM staff WHERE school_id = $1 AND photo_url = $2
+       UNION ALL SELECT 1 FROM users WHERE school_id = $1 AND photo_url = $2
        UNION ALL SELECT 1 FROM schools WHERE id = $1 AND logo_url = $2
        UNION ALL SELECT 1 FROM admission_application_documents WHERE school_id = $1 AND file_id = $3 LIMIT 1`,
       [schoolId, `/api/files/${id}`, id]

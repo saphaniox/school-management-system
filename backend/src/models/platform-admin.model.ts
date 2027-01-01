@@ -67,6 +67,30 @@ export async function findPlatformAdminByEmail(email: string) {
   return result.rows[0];
 }
 
+export async function listActiveSuperAdmins() {
+  const result = await registryPool.query<Array<Pick<PlatformAdminIdentity, 'id' | 'email' | 'full_name'>>[number]>(
+    "SELECT id, email, full_name FROM platform_admins WHERE role = 'super_admin' AND disabled_at IS NULL"
+  );
+  return result.rows;
+}
+
+export async function savePlatformAdminPushSubscription(
+  adminId: string,
+  subscription: { endpoint: string; p256dh: string; auth: string; expirationTime?: number | null }
+) {
+  await registryPool.query(
+    `INSERT INTO platform_admin_push_subscriptions (admin_id, endpoint, p256dh, auth, expiration_time, updated_at)
+     VALUES ($1, $2, $3, $4, $5, now())
+     ON CONFLICT (endpoint) DO UPDATE SET admin_id = EXCLUDED.admin_id, p256dh = EXCLUDED.p256dh,
+       auth = EXCLUDED.auth, expiration_time = EXCLUDED.expiration_time, updated_at = now()`,
+    [adminId, subscription.endpoint, subscription.p256dh, subscription.auth, subscription.expirationTime ?? null]
+  );
+}
+
+export async function removePlatformAdminPushSubscription(adminId: string, endpoint: string) {
+  await registryPool.query('DELETE FROM platform_admin_push_subscriptions WHERE admin_id = $1 AND endpoint = $2', [adminId, endpoint]);
+}
+
 export async function createPlatformAdminSession(
   admin: { id: string; email: string; password_hash: string },
   tokenHash: string,

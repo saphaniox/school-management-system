@@ -19,6 +19,7 @@ const Staff = lazy(() => import('./pages/Staff'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Announcements = lazy(() => import('./pages/Announcements'));
 const Settings = lazy(() => import('./pages/Settings'));
+const ProfileSettings = lazy(() => import('./pages/ProfileSettings'));
 const ChangePassword = lazy(() => import('./pages/ChangePassword'));
 const AcceptInvitation = lazy(() => import('./pages/AcceptInvitation'));
 const PlatformAdminApp = lazy(() => import('./pages/PlatformAdminApp'));
@@ -40,6 +41,29 @@ const Library = lazy(() => import('./pages/Library'));
 const Admissions = lazy(() => import('./pages/Admissions'));
 const StudentProgression = lazy(() => import('./pages/StudentProgression'));
 const Messages = lazy(() => import('./pages/Messages'));
+
+const publicSeoPages: Record<string, { title: string; description: string }> = {
+  '/': {
+    title: 'Saptech School Management System | School Management Software',
+    description: 'Saptech helps schools manage admissions, student records, attendance, exams, fees, library loans, staff, and family communication in one school management system.',
+  },
+  '/help': {
+    title: 'Help and User Guides | Saptech School Management System',
+    description: 'Find practical guides for school setup, student records, admissions, attendance, exams, fees, library, family access, and reports in Saptech.',
+  },
+  '/support': {
+    title: 'Contact Saptech Support | School Management System',
+    description: 'Contact Saptech for help with the school management system, account access, setup, and technical issues.',
+  },
+  '/privacy': {
+    title: 'Privacy Notice | Saptech School Management System',
+    description: 'Read how Saptech School Management System handles school account, student, family, and website information.',
+  },
+  '/legal/terms': {
+    title: 'Terms of Service | Saptech School Management System',
+    description: 'Review the terms for using Saptech School Management System and its school, staff, student, and family account features.',
+  },
+};
 
 function ProtectedApp() {
   const { profile, loading } = useAuth();
@@ -98,6 +122,7 @@ function ProtectedApp() {
         <Route path="/support-requests" element={<SupportRequests />} />
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/settings" element={['school_owner', 'school_admin'].includes(profile.role) ? <Settings /> : <Navigate to="/" replace />} />
+        <Route path="/profile" element={<ProfileSettings />} />
         <Route path="/school-data" element={['school_owner', 'school_admin'].includes(profile.role) ? <SchoolData /> : <Navigate to="/" replace />} />
         <Route path="/notifications" element={['school_owner', 'school_admin'].includes(profile.role) ? <NotificationSettings /> : <Navigate to="/" replace />} />
         <Route path="/privacy" element={<PrivacyNotice />} />
@@ -113,6 +138,36 @@ function AppRouter() {
   const location = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
+  useEffect(() => {
+    const page = publicSeoPages[location.pathname];
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robots) robots.content = page ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
+    document.title = page?.title ?? 'Saptech School Management System';
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (page) {
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.append(canonical);
+      }
+      canonical.href = new URL(location.pathname, window.location.origin).href;
+    } else canonical?.remove();
+
+    if (!page) return;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = page.description;
+    const socialTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    if (socialTitle) socialTitle.content = page.title;
+    const socialDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    if (socialDescription) socialDescription.content = page.description;
+    const socialUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (socialUrl) socialUrl.content = new URL(location.pathname, window.location.origin).href;
+    const twitterTitle = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
+    if (twitterTitle) twitterTitle.content = page.title;
+    const twitterDescription = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
+    if (twitterDescription) twitterDescription.content = page.description;
   }, [location.pathname]);
   if (location.pathname.startsWith('/platform')) return <PlatformAdminApp />;
   if (location.pathname === '/accept-invitation') return <AcceptInvitation />;

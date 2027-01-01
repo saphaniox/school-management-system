@@ -19,6 +19,8 @@ import {
   updateEmailSettings,
   updateSchoolStatus,
   systemHealth,
+  subscribePlatformAdminPush,
+  unsubscribePlatformAdminPush,
 } from '../controllers/platform-admin.controller.js';
 import { listForPlatform as listPlatformSupportRequests, updatePlatformStatus as updatePlatformSupportStatus, replyForPlatform as replyToPlatformSupportRequest } from '../controllers/support-requests.controller.js';
 import {
@@ -26,6 +28,7 @@ import {
   requirePlatformAdminPasswordChanged,
   requirePlatformSuperAdmin,
 } from '../middleware/authenticate-platform-admin.js';
+import { requireTrustedOrigin } from '../middleware/require-origin.js';
 
 const routes = Router();
 const pushSendLimiter = rateLimit({ windowMs: 60_000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false });
@@ -49,6 +52,8 @@ routes.get('/email-templates', requirePlatformSuperAdmin, emailTemplates);
 routes.patch('/email-settings', requirePlatformSuperAdmin, updateEmailSettings);
 routes.get('/email-deliveries', requirePlatformSuperAdmin, emailDeliveryLog);
 routes.get('/push/campaigns', requirePlatformSuperAdmin, pushCampaigns);
+routes.post('/push/subscription', requirePlatformSuperAdmin, requireTrustedOrigin, subscribePlatformAdminPush);
+routes.delete('/push/subscription', requirePlatformSuperAdmin, requireTrustedOrigin, unsubscribePlatformAdminPush);
 routes.post('/push/send', requirePlatformSuperAdmin, pushSendLimiter, sendPush);
 routes.get('/newsletter', requirePlatformSuperAdmin, newsletterOverview);
 routes.post('/newsletter/send', requirePlatformSuperAdmin, newsletterSendLimiter, sendNewsletter);

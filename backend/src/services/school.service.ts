@@ -2,7 +2,7 @@ import { HttpError } from '../utils/http-error.js';
 import { getDashboard, updateSchool } from '../models/school.model.js';
 import { updateTenantDirectoryMetadata } from '../database/tenant-registry.model.js';
 import { currentTenantContext } from '../database/tenant-context.js';
-import { exportTenantSchoolData, listAuditHistory } from '../models/school-data.model.js';
+import { clearAuditHistory, exportTenantSchoolData, listAuditHistory } from '../models/school-data.model.js';
 import { listSchoolSupportRequests } from './support-requests.service.js';
 
 export async function saveSchool(
@@ -27,6 +27,10 @@ export function getSchoolDashboard(schoolId: string, date: string | null, actorR
 
 export function getSchoolAuditHistory(page: number, limit: number) {
   return listAuditHistory(page, limit);
+}
+
+export function clearSchoolAuditHistory() {
+  return clearAuditHistory();
 }
 
 export async function getSchoolDataExport(schoolId: string, userId: string) {

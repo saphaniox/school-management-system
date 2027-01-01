@@ -161,6 +161,7 @@ export const api = {
         method: 'PATCH',
         body: JSON.stringify({ preferred_language }),
       }),
+    updateProfilePhoto: (photo_url: string | null) => request<AuthContext>('/auth/profile', { method: 'PATCH', body: JSON.stringify({ photo_url }) }),
     logout: () => request<void>('/auth/logout', { method: 'POST' }),
     acceptInvitation: (school_code: string, token: string, password: string) =>
       request<AuthContext>('/auth/accept-invitation', {
@@ -240,6 +241,8 @@ export const api = {
       id: string; title: string; body: string; target_audience: string; school_code: string | null;
       sent_count: number; failed_count: number; expired_count: number; created_at: string;
     }>>('/platform/push/campaigns'),
+    saveAdminPushSubscription: (input: PushSubscriptionInput) => request<void>('/platform/push/subscription', { method: 'POST', body: JSON.stringify(input) }),
+    removeAdminPushSubscription: (endpoint: string) => request<void>('/platform/push/subscription', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),
     sendPush: (input: { title: string; body: string; url: string; target_audience: string; school_code?: string }) =>
       request<{ id: string; attempted: number; sent: number; failed: number; expired: number; target_audience: string; school_code: string | null; created_at: string }>('/platform/push/send', {
         method: 'POST', body: JSON.stringify(input),
@@ -334,6 +337,7 @@ export const api = {
       id: string; action: string; entity: string; entity_id: string | null;
       created_at: string; actor_name: string | null; actor_email: string | null;
     }>>(`/schools/audit${queryString({ page, limit: 50 })}`),
+    clearAudit: () => request<{ deleted: number }>('/schools/audit', { method: 'DELETE' }),
     exportData: async () => {
       const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/schools/export`, { credentials: 'include' });
       if (!response.ok) {

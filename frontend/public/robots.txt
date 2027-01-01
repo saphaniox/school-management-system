@@ -1,4 +1,23 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /accept-invitation
+Disallow: /accept-portal-invitation
+Disallow: /platform
+Disallow: /students
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /profile
+Disallow: /fees
+Disallow: /attendance
+Disallow: /exams
+Disallow: /school-data
+Disallow: /notifications
+Disallow: /messages
+Disallow: /support-requests
 
 Sitemap: https://sapsms.com/sitemap.xml

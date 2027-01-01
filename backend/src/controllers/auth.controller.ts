@@ -11,15 +11,22 @@ import {
   signIn,
   signOut,
   updateLanguagePreference,
+  updateProfilePhoto,
 } from '../services/auth.service.js';
 import { acceptStaffInvitationSchema, changePasswordSchema } from '../validators/staff-access.validators.js';
 import { HttpError } from '../utils/http-error.js';
-import { completePasswordResetSchema, languagePreferenceSchema, requestPasswordResetSchema } from '../validators/auth.validators.js';
+import { completePasswordResetSchema, languagePreferenceSchema, profilePhotoSchema, requestPasswordResetSchema } from '../validators/auth.validators.js';
 
 export const updateLanguage: RequestHandler = async (req, res) => {
   if (!req.user || !req.sessionTokenHash) throw new HttpError(401, 'Authentication required.');
   const body = languagePreferenceSchema.parse(req.body);
   res.json(await updateLanguagePreference(req.user.id, req.sessionTokenHash, body.preferred_language));
+};
+
+export const updatePhoto: RequestHandler = async (req, res) => {
+  if (!req.user || !req.sessionTokenHash) throw new HttpError(401, 'Authentication required.');
+  const body = profilePhotoSchema.parse(req.body);
+  res.json(await updateProfilePhoto(req.user.id, req.sessionTokenHash, body.photo_url));
 };
 
 export const register: RequestHandler = async (req, res) => {

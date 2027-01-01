@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { createSchoolAndOwner, createSession, createSchoolPasswordReset, consumeSchoolPasswordReset, deleteSchoolPasswordReset, deleteSession, findUserByEmail, findUserAndSchoolBySession, updatePreferredLanguage } from '../models/auth.model.js';
+import { createSchoolAndOwner, createSession, createSchoolPasswordReset, consumeSchoolPasswordReset, deleteSchoolPasswordReset, deleteSession, findUserByEmail, findUserAndSchoolBySession, updatePreferredLanguage, updateUserProfilePhoto } from '../models/auth.model.js';
 import { inTransaction } from '../database/pool.js';
 import { writeAudit } from '../models/audit.model.js';
 import { env } from '../config/env.js';
@@ -13,6 +13,7 @@ import { activateTenant, createTenantRecord, findTenantBySchoolCode, removeTenan
 import { dropTenantDatabase, provisionTenantDatabase } from '../database/migrations.js';
 import { isEmailDeliveryConfigured, sendInvitationAccepted, sendPasswordChanged, sendSchoolPasswordReset, sendSchoolWelcome } from './email.service.js';
 import { notifyFailedSignIn, notifySuccessfulSignIn } from './security-alerts.service.js';
+import { notifySuperAdminsOfSchoolRegistration } from './school-registration-alerts.service.js';
 
 const dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
 
@@ -157,6 +158,12 @@ export async function registerSchool(input: {
     });
     await activateTenant(schoolId);
     await sendSchoolWelcome({ email: input.email, fullName: input.full_name, schoolName: input.school_name, schoolCode: tenant.schoolCode });
+    await notifySuperAdminsOfSchoolRegistration({
+      schoolName: input.school_name,
+      schoolCode: tenant.schoolCode,
+      country: input.country,
+      ownerEmail: input.email,
+    });
     return result;
   } catch (error) {
     if (provisioned) await dropTenantDatabase(tenant.databaseName);
@@ -224,6 +231,15 @@ export async function updateLanguagePreference(userId: string, tokenHash: string
   await updatePreferredLanguage(userId, language);
   const tenant = currentTenantContext();
   if (!tenant) throw new Error('Language updates require an authenticated tenant context.');
+  const context = await findUserAndSchoolBySession(tokenHash, tenant.schoolCode);
+  if (!context) throw new HttpError(401, 'Your account is no longer available.');
+  return context;
+}
+
+export async function updateProfilePhoto(userId: string, tokenHash: string, photoUrl: string | null) {
+  await updateUserProfilePhoto(userId, photoUrl);
+  const tenant = currentTenantContext();
+  if (!tenant) throw new Error('Profile picture updates require a school context.');
   const context = await findUserAndSchoolBySession(tokenHash, tenant.schoolCode);
   if (!context) throw new HttpError(401, 'Your account is no longer available.');
   return context;

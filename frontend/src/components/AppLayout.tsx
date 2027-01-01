@@ -18,6 +18,7 @@ import {
   LifeBuoy,
   Megaphone,
   Settings,
+  UserRound,
   Database,
   Bell,
   CircleHelp,
@@ -32,6 +33,7 @@ import { useTheme } from '../lib/theme';
 import { translate } from '../lib/translations';
 import { Spinner } from './ui';
 import BrandMark from './BrandMark';
+import PersonAvatar from './PersonAvatar';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -53,6 +55,7 @@ const navItems = [
   { to: '/settings', label: 'Settings', icon: Settings, roles: ['school_owner', 'school_admin'] },
   { to: '/school-data', label: 'School data & activity', icon: Database, roles: ['school_owner', 'school_admin'] },
   { to: '/notifications', label: 'Updates', icon: Bell, roles: ['school_owner', 'school_admin'] },
+  { to: '/profile', label: 'My profile', icon: UserRound },
   { to: '/help', label: 'Help and guides', icon: CircleHelp },
   { to: '/support-requests', label: 'Support requests', icon: LifeBuoy },
 ];
@@ -152,10 +155,13 @@ export default function AppLayout() {
 
   const footer = (
     <div className="border-t border-slate-200 p-3 dark:border-slate-800">
-      <div className="mb-2 flex items-center justify-between px-1">
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          {profile?.full_name || profile?.role || 'User'}
-        </span>
+      <div className="mb-2 flex items-center justify-between gap-2 px-1">
+        <div className="flex min-w-0 items-center gap-2">
+          {profile && <PersonAvatar name={profile.full_name || profile.role} photoUrl={profile.photo_url} className="h-8 w-8 rounded-lg" />}
+          <span className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
+            {profile?.full_name || profile?.role || 'User'}
+          </span>
+        </div>
         <button
           onClick={toggleTheme}
           className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"

@@ -48,6 +48,13 @@ export async function findTenantBySchoolCode(schoolCode: string): Promise<Tenant
   return result.rows[0] ? toTenant(result.rows[0]) : undefined;
 }
 
+export async function listTenantsForMaintenance(): Promise<TenantContext[]> {
+  const result = await registryPool.query<TenantRow>(
+    "SELECT id, school_code, database_name FROM tenants WHERE status IN ('active', 'suspended') ORDER BY created_at"
+  );
+  return result.rows.map(toTenant);
+}
+
 export async function activateTenant(id: string) {
   const result = await registryPool.query(
     "UPDATE tenants SET status = 'active' WHERE id = $1 AND status = 'provisioning'",

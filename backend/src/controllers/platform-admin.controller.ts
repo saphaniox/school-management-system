@@ -26,6 +26,9 @@ import { updatePlatformEmailSettingsSchema } from '../validators/platform-email-
 import { getPlatformEmailSettings, updatePlatformEmailSettings } from '../services/platform-email-settings.service.js';
 import { listPushCampaigns, sendPushCampaign } from '../services/notifications.service.js';
 import { sendPushCampaignSchema } from '../validators/web-push.validators.js';
+import { webPushSubscriptionSchema, webPushUnsubscribeSchema } from '../validators/web-push.validators.js';
+import { removePlatformAdminPushSubscription, savePlatformAdminPushSubscription } from '../models/platform-admin.model.js';
+import { isValidPushEndpoint, webPushReady } from '../services/web-push.service.js';
 import { EMAIL_TEMPLATE_CATALOG } from '../services/email.service.js';
 import { getNewsletterOverview, sendNewsletterCampaign } from '../services/newsletter.service.js';
 import { newsletterCampaignSchema } from '../validators/newsletter.validators.js';
@@ -130,6 +133,27 @@ export const sendPush: RequestHandler = async (req, res) => {
     target_audience: input.target_audience,
     ...(input.school_code ? { school_code: input.school_code } : {}),
   }));
+};
+
+export const subscribePlatformAdminPush: RequestHandler = async (req, res) => {
+  if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
+  if (!webPushReady()) throw new HttpError(503, 'Web push is not configured on the server.');
+  const input = webPushSubscriptionSchema.parse(req.body);
+  if (!isValidPushEndpoint(input.endpoint)) throw new HttpError(400, 'This browser push endpoint is not supported.');
+  await savePlatformAdminPushSubscription(req.platformAdmin.id, {
+    endpoint: input.endpoint,
+    p256dh: input.keys.p256dh,
+    auth: input.keys.auth,
+    ...(input.expirationTime !== undefined ? { expirationTime: input.expirationTime } : {}),
+  });
+  res.status(204).end();
+};
+
+export const unsubscribePlatformAdminPush: RequestHandler = async (req, res) => {
+  if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
+  const input = webPushUnsubscribeSchema.parse(req.body);
+  await removePlatformAdminPushSubscription(req.platformAdmin.id, input.endpoint);
+  res.status(204).end();
 };
 
 export const newsletterOverview: RequestHandler = async (_req, res) => {

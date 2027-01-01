@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { getSchoolDashboard, getSchoolAuditHistory, getSchoolDataExport, saveSchool } from '../services/school.service.js';
+import { clearSchoolAuditHistory, getSchoolDashboard, getSchoolAuditHistory, getSchoolDataExport, saveSchool } from '../services/school.service.js';
 import { updateSchoolSchema } from '../validators/school.validators.js';
 import { HttpError } from '../utils/http-error.js';
 import { requireTenantContext } from '../database/tenant-context.js';
@@ -40,6 +40,14 @@ export const auditHistory: RequestHandler = async (req, res) => {
     throw new HttpError(400, 'Invalid page or page size.');
   }
   res.json(await getSchoolAuditHistory(page, limit));
+};
+
+export const clearAuditHistory: RequestHandler = async (req, res) => {
+  if (!req.user || !['school_owner', 'school_admin'].includes(req.user.role)) {
+    throw new HttpError(403, 'You do not have permission to clear school updates.');
+  }
+  const deleted = await clearSchoolAuditHistory();
+  res.json({ deleted });
 };
 
 export const exportSchoolData: RequestHandler = async (req, res) => {

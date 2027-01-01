@@ -176,6 +176,10 @@ For public deployment checks in PowerShell, set `$env:API_URL="https://api.sapsm
 
 The API exposes `/api/health/live` and `/api/health/ready`. Schedule `npm run monitor:check` from a host or monitoring service with `API_URL`; set `MONITOR_WEBHOOK_URL` for transition-only Slack/Discord-compatible JSON alerts and persist `MONITOR_STATE_FILE` between runs. The superadmin health page checks actual runtime connections to school databases, email provider connectivity and delivery failures, upload volume capacity, web push setup, and backup freshness. Configure the offsite bucket on both the backup service and API as `BACKUP_S3_URI`; the API only reads that setting and the backup freshness marker.
 
+## Search indexing after domain setup
+
+The frontend uses `https://sapsms.com/` as its canonical public address. After the domain points to Vercel and HTTPS works, add the domain as a Domain property in Google Search Console, verify ownership with its DNS TXT record, and submit `https://sapsms.com/sitemap.xml`. Use URL Inspection to request a crawl of the homepage. The site includes public page titles and descriptions, organization and software structured data, a crawlable sitemap, and a white-backed favicon/PWA icon set. These help search engines understand the site, but do not guarantee indexing or a particular rank; keep the homepage and help guides useful and earn links from real school and education sites.
+
 To test a completed backup without overwriting production databases, run `ops/restore-drill.sh` from a PostgreSQL tools container with `RESTORE_FROM` and `DATABASE_URL` set. The script restores the registry and every tenant dump into uniquely named temporary databases, checks key tables, extracts uploads into a temporary directory, then removes only databases bearing its generated drill prefix. Keep the provisioner role limited to the backup/restore container and run drills against a staging PostgreSQL server where possible.
 
 ## Checks

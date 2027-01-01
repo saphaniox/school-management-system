@@ -15,6 +15,7 @@ export interface Profile {
   email: string;
   full_name: string;
   phone: string | null;
+  photo_url: string | null;
   role: Role;
   must_change_password: boolean;
   preferred_language: LanguageCode;
