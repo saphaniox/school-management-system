@@ -34,6 +34,7 @@ import { translate } from '../lib/translations';
 import { Spinner } from './ui';
 import BrandMark from './BrandMark';
 import PersonAvatar from './PersonAvatar';
+import { displayRole } from '../lib/role-label';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -159,7 +160,7 @@ export default function AppLayout() {
         <div className="flex min-w-0 items-center gap-2">
           {profile && <PersonAvatar name={profile.full_name || profile.role} photoUrl={profile.photo_url} className="h-8 w-8 rounded-lg" />}
           <span className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
-            {profile?.full_name || profile?.role || 'User'}
+            {profile?.full_name || (profile?.role ? displayRole(profile.role) : 'User')}
           </span>
         </div>
         <button
@@ -193,21 +194,6 @@ export default function AppLayout() {
       {/* Mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] dark:border-slate-800 dark:bg-slate-900 lg:hidden">
         <div className="flex items-center gap-2">
-          <div className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700">
-            {school?.logo_url
-              ? <img src={school.logo_url} alt="" className="h-full w-full object-contain" />
-              : <BrandMark className="h-full w-full" />}
-          </div>
-          <span className="max-w-[55vw] truncate font-bold text-slate-900 dark:text-white">{school?.name ?? 'School'}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={toggleTheme}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-            aria-label={translate(language, 'Toggle dark mode')}
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
           <button
             ref={menuButtonRef}
             onClick={() => setMenuOpen(!menuOpen)}
@@ -217,6 +203,21 @@ export default function AppLayout() {
             aria-controls="mobile-navigation"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+          <div className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700">
+            {school?.logo_url
+              ? <img src={school.logo_url} alt="" className="h-full w-full object-contain" />
+              : <BrandMark className="h-full w-full" />}
+          </div>
+          <span className="max-w-[45vw] truncate font-bold text-slate-900 dark:text-white">{school?.name ?? 'School'}</span>
+        </div>
+        <div className="flex items-center">
+          <button
+            onClick={toggleTheme}
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            aria-label={translate(language, 'Toggle dark mode')}
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
       </div>

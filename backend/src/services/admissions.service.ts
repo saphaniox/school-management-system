@@ -4,7 +4,7 @@ import { promoteStudents as promote } from '../models/promotion.model.js';
 export const getApplications = (schoolId: string, status: string, search: string) => model.listApplications(schoolId, status, search);
 export async function submitApplication(schoolId: string, actorId: string, input: Record<string, unknown>) {
   try { return await model.createApplication(schoolId, actorId, input); }
-  catch (error) { if (isUniqueViolation(error)) throw new HttpError(409, 'An application with this number already exists.'); throw error; }
+  catch (error) { if (isUniqueViolation(error)) throw new HttpError(409, 'Could not assign a unique application number. Please try again.'); throw error; }
 }
 export const reviewApplication = (schoolId: string, actorId: string, id: string, status: string, notes: string | null) => model.updateApplication(schoolId, actorId, id, status, notes);
 export const enrollApplication = (schoolId: string, actorId: string, id: string) => model.enrollApplication(schoolId, actorId, id);

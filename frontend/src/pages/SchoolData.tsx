@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
+import { Download, RefreshCw, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import { PageHeader, ErrorNote, Spinner } from '../components/ui';
+import { useConfirm } from '../lib/useConfirm';
 
 type AuditEntry = {
   id: string;
@@ -19,7 +20,9 @@ export default function SchoolData() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<'zip' | 'json' | null>(null);
+  const [clearing, setClearing] = useState(false);
+  const { confirm, dialog } = useConfirm();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -36,40 +39,72 @@ export default function SchoolData() {
   }, [page]);
   useEffect(() => { void load(); }, [load]);
 
-  const downloadExport = async () => {
-    setExporting(true);
+  const downloadExport = async (format: 'zip' | 'json') => {
+    setExporting(format);
     setError(null);
     try {
-      const blob = await api.schoolData.exportData();
+      const blob = await api.schoolData.exportData(format);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `sapsms-school-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `sapsms-school-export-${new Date().toISOString().slice(0, 10)}.${format}`;
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) {
       setError(errorMessage(cause, 'The school data export could not be downloaded.'));
     } finally {
-      setExporting(false);
+      setExporting(null);
+    }
+  };
+
+  const clearHistory = async () => {
+    if (!total || clearing) return;
+    const accepted = await confirm({
+      title: 'Clear activity history?',
+      message: 'This permanently deletes the school activity history, but does not delete school records. New activity will continue to be recorded.',
+      confirmLabel: 'Clear activity',
+    });
+    if (!accepted) return;
+    setClearing(true);
+    setError(null);
+    try {
+      await api.schoolData.clearAudit();
+      setItems([]);
+      setTotal(0);
+      setPage(1);
+    } catch (cause) {
+      setError(errorMessage(cause, 'School activity history could not be cleared.'));
+    } finally {
+      setClearing(false);
     }
   };
 
   return (
     <div className="space-y-6">
+      {dialog}
       <PageHeader title="School data" subtitle="Download a copy of school records and review recent account activity." />
       {error && <ErrorNote message={error} />}
       <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">Data export</h2>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">The export contains student, staff, academic, finance, account, and activity records in JSON format. Store downloaded files securely because they contain personal information.</p>
-        <button type="button" onClick={() => void downloadExport()} disabled={exporting} className="btn-primary mt-4 inline-flex items-center gap-2">
-          {exporting ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-          {exporting ? 'Preparing export…' : 'Download school data'}
-        </button>
+        <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">The table bundle contains a separate CSV file for each student, staff, academic, finance, account, and activity table, ready to open in a spreadsheet app. A complete JSON backup is also available. Store downloaded files securely because they contain personal information.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button type="button" onClick={() => void downloadExport('zip')} disabled={exporting !== null} className="btn-primary inline-flex items-center gap-2">
+            {exporting === 'zip' ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+            {exporting === 'zip' ? 'Preparing table bundle…' : 'Download table bundle (.zip)'}
+          </button>
+          <button type="button" onClick={() => void downloadExport('json')} disabled={exporting !== null} className="btn-secondary inline-flex items-center gap-2">
+            {exporting === 'json' ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+            {exporting === 'json' ? 'Preparing backup…' : 'Download JSON backup'}
+          </button>
+        </div>
       </section>
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 p-5 dark:border-slate-800">
-          <div><h2 className="text-base font-semibold text-slate-900 dark:text-white">Recent activity</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{total} recorded events</p></div>
-          <button type="button" onClick={() => void load()} disabled={loading} className="btn-secondary inline-flex items-center gap-2"><RefreshCw className="h-4 w-4" />Refresh</button>
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="text-base font-semibold text-slate-900 dark:text-white">Recent activity</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{total} recorded events</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Activity older than 90 days is deleted automatically.</p></div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={() => void load()} disabled={loading} className="btn-secondary inline-flex items-center gap-2"><RefreshCw className="h-4 w-4" />Refresh</button>
+            <button type="button" onClick={() => void clearHistory()} disabled={!total || clearing} className="btn-danger inline-flex items-center gap-2"><Trash2 className="h-4 w-4" />{clearing ? 'Clearing…' : 'Clear activity'}</button>
+          </div>
         </div>
         {loading ? <div className="flex justify-center p-10"><Spinner className="h-6 w-6" /></div> : items.length === 0 ? <p className="p-6 text-sm text-slate-500">No activity has been recorded yet.</p> : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">

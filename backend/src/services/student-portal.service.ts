@@ -28,7 +28,7 @@ export async function inviteStudentPortalAccess(input: {
   guardianAuthorized: boolean;
 }) {
   if (!['school_owner', 'school_admin'].includes(input.actorRole)) {
-    throw new HttpError(403, 'Only school owners and administrators can manage family portal access.');
+    throw new HttpError(403, 'Only school directors and administrators can manage family portal access.');
   }
   const token = randomBytes(32).toString('base64url');
   const invitation = await createStudentPortalInvitation({

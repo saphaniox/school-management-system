@@ -435,8 +435,8 @@ export default function Fees() {
             <SearchableSelect
               className="input"
               value={invoiceForm.student_id}
-              options={students.map((student) => ({ value: student.id, label: `${student.first_name} ${student.last_name}`, searchText: student.admission_no ?? '' }))}
-              searchPlaceholder="Search students by name or admission number"
+              options={students.map((student) => ({ value: student.id, label: `${student.first_name} ${student.last_name}`, searchText: student.admission_no }))}
+              searchPlaceholder="Search students by name or student ID"
               placeholder="Select student..."
               onChange={(value) => setInvoiceForm({ ...invoiceForm, student_id: value })}
               required

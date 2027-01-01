@@ -28,7 +28,7 @@ COPY --from=production-dependencies --chown=node:node /app/backend/dist ./backen
 COPY --from=production-dependencies --chown=node:node /app/backend/migrations ./backend/migrations
 COPY --from=production-dependencies --chown=node:node /app/backend/registry-migrations ./backend/registry-migrations
 
-RUN mkdir -p /app/private-uploads && chown node:node /app/private-uploads
+RUN mkdir -p /app/private-uploads /app/restore-jobs && chown node:node /app/private-uploads /app/restore-jobs
 
 USER node
 

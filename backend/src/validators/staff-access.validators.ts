@@ -16,7 +16,7 @@ export const createStaffAccessSchema = z.discriminatedUnion('method', [
 ]);
 
 export const acceptStaffInvitationSchema = z.object({
-  school_code: z.string().trim().regex(/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()),
+  school_code: z.string().trim().regex(/^(?:[0-9]{5}|[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()),
   token: z.string().min(32).max(128),
   password: z.string().min(4, 'Password must be at least 4 characters.').max(128),
 }).strict();

@@ -39,7 +39,8 @@ for tenant in $DATABASES; do
   school_id=${tenant%%|*}
   database=${tenant#*|}
   printf '%s\n' "$school_id" | grep -Eq '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$' || { echo "Invalid tenant ID in registry" >&2; exit 1; }
-  printf '%s\n' "$database" | grep -Eq '^school_[a-f0-9]{32}$' || { echo "Invalid tenant database name in registry" >&2; exit 1; }
+  compact_school_id=$(printf '%s' "$school_id" | tr -d '-')
+  printf '%s\n' "$database" | grep -Eq "^school_([a-z0-9_]{1,20}_)?${compact_school_id}$" || { echo "Invalid tenant database name in registry" >&2; exit 1; }
   echo "Creating tenant backup: $database"
   tenant_url=$(database_url "$DATABASE_URL" "$database")
   PGOPTIONS="-c app.school_id=$school_id" pg_dump --format=custom --no-owner --no-acl "$tenant_url" > "$PARTIAL/databases/$database.dump"
@@ -56,6 +57,7 @@ date -u +%Y-%m-%dT%H:%M:%SZ > "$PARTIAL/completed-at.txt"
 cd "$PARTIAL"
 find . -type f ! -name SHA256SUMS -exec sha256sum {} \; > SHA256SUMS
 cd - >/dev/null
+chown -R 1000:1000 "$PARTIAL"
 mv -- "$PARTIAL" "$DEST"
 if [ -n "${BACKUP_S3_URI:-}" ]; then
   case "$BACKUP_S3_URI" in s3://*) ;; *) echo "BACKUP_S3_URI must start with s3://" >&2; exit 1 ;; esac

@@ -3,6 +3,7 @@ import { clearSchoolAuditHistory, getSchoolDashboard, getSchoolAuditHistory, get
 import { updateSchoolSchema } from '../validators/school.validators.js';
 import { HttpError } from '../utils/http-error.js';
 import { requireTenantContext } from '../database/tenant-context.js';
+import { createSchoolDataCsvBundle } from '../services/school-data-export.service.js';
 
 export const update: RequestHandler = async (req, res) => {
   if (!req.user || !['school_owner', 'school_admin'].includes(req.user.role)) {
@@ -59,4 +60,18 @@ export const exportSchoolData: RequestHandler = async (req, res) => {
   res.setHeader('Content-Disposition', `attachment; filename="sapsms-school-export-${date}.json"`);
   res.setHeader('Cache-Control', 'no-store');
   res.json(await getSchoolDataExport(req.user.school_id, req.user.id));
+};
+
+export const exportSchoolDataTables: RequestHandler = async (req, res) => {
+  if (!req.user || !['school_owner', 'school_admin'].includes(req.user.role)) {
+    throw new HttpError(403, 'You do not have permission to export school records.');
+  }
+  const date = new Date().toISOString().slice(0, 10);
+  const archive = await createSchoolDataCsvBundle(
+    await getSchoolDataExport(req.user.school_id, req.user.id)
+  );
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', `attachment; filename="sapsms-school-export-${date}.zip"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(archive);
 };

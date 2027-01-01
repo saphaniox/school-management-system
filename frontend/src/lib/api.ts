@@ -102,6 +102,7 @@ function mutationSuccessMessage(method: string, path: string, payload: unknown):
     'PATCH /platform/upload-scanning': 'Upload scanning settings saved.',
     'PATCH /platform/email-settings': 'Email delivery settings saved.',
     'POST /platform/admins': 'Platform administrator created.',
+    'POST /platform/backups/restore': 'Full-system restore queued.',
     'PATCH /schools/me': 'School settings saved.',
     'DELETE /schools/audit': 'School activity history cleared.',
     'POST /staff-access': 'Staff access invitation sent.',
@@ -219,6 +220,35 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+async function download(path: string) {
+  let response: Response;
+  try {
+    response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api${path}`, {
+      credentials: 'include',
+    });
+  } catch {
+    const message = 'Connection problem. Check your internet connection and try again.';
+    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message } }));
+    throw new ApiError(message, 0);
+  }
+  if (!response.ok) {
+    let payload: unknown;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = undefined;
+    }
+    const message = responseErrorMessage(response.status, payload);
+    if (response.status !== 401) {
+      window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message } }));
+    }
+    throw new ApiError(message, response.status);
+  }
+  const filename = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/i)?.[1]
+    ?? 'sapsms-full-backup.tar.gz';
+  return { blob: await response.blob(), filename };
+}
+
 export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   return error instanceof Error ? error.message : fallback;
 }
@@ -313,6 +343,33 @@ export const api = {
   platform: {
     overview: () => request<PlatformOverview>('/platform/overview'),
     systemHealth: () => request<PlatformSystemHealth>('/platform/system-health'),
+    backupInfo: () => request<{
+      restore_enabled: boolean;
+      latest_backup_at: string | null;
+      latest_backup_available: boolean;
+    }>('/platform/backups'),
+    downloadLatestBackup: () => download('/platform/backups/latest'),
+    startBackupRestore: (file: File, mode: 'replace' | 'merge') => {
+      const body = new FormData();
+      body.append('file', file);
+      body.append('mode', mode);
+      return request<{ job_id: string; status_token: string; state: 'queued' }>('/platform/backups/restore', {
+        method: 'POST',
+        body,
+      });
+    },
+    backupRestoreStatus: (jobId: string, statusToken: string) =>
+      request<{
+        id: string;
+        mode: 'replace' | 'merge';
+        state: 'queued' | 'processing' | 'completed' | 'failed';
+        submitted_at: string;
+        started_at?: string;
+        completed_at?: string;
+        message?: string;
+      }>(`/platform/backups/jobs/${encodeURIComponent(jobId)}`, {
+        headers: { 'X-Backup-Status-Token': statusToken },
+      }),
     uploadScanningSettings: () => request<PlatformUploadScanningSettings>('/platform/upload-scanning'),
     updateUploadScanningSettings: (enabled: boolean) =>
       request<PlatformUploadScanningSettings>('/platform/upload-scanning', {
@@ -461,10 +518,11 @@ export const api = {
       created_at: string; actor_name: string | null; actor_email: string | null;
     }>>(`/schools/audit${queryString({ page, limit: 50 })}`),
     clearAudit: () => request<{ deleted: number }>('/schools/audit', { method: 'DELETE' }),
-    exportData: async () => {
+    exportData: async (format: 'json' | 'zip' = 'json') => {
       let response: Response;
       try {
-        response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/schools/export`, { credentials: 'include' });
+        const path = format === 'zip' ? '/api/schools/export.zip' : '/api/schools/export';
+        response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}${path}`, { credentials: 'include' });
       } catch {
         throw new ApiError('Connection problem. Check your internet connection and try again.', 0);
       }
@@ -525,7 +583,16 @@ export const api = {
   },
   admissions: {
     list: (filters: Record<string, string | undefined> = {}) => request<AdmissionApplication[]>(`/admissions/applications${queryString(filters)}`),
-    create: (input: Record<string, unknown>) => request<AdmissionApplication>('/admissions/applications', { method: 'POST', body: JSON.stringify(input) }),
+    create: (input: {
+      first_name: string;
+      last_name: string;
+      date_of_birth?: string | null;
+      gender?: Student['gender'] | null;
+      guardian_name?: string | null;
+      guardian_phone?: string | null;
+      guardian_email?: string | null;
+      desired_class_id?: string | null;
+    }) => request<AdmissionApplication>('/admissions/applications', { method: 'POST', body: JSON.stringify(input) }),
     review: (id: string, input: { status: AdmissionApplication['status']; review_notes: string | null }) => request<AdmissionApplication>(`/admissions/applications/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
     enroll: (id: string) => request<Student>(`/admissions/applications/${id}/enroll`, { method: 'POST', body: JSON.stringify({}) }),
     attachDocument: (id: string, input: { file_id: string; document_type: string }) => request(`/admissions/applications/${id}/documents`, { method: 'POST', body: JSON.stringify(input) }),

@@ -5,7 +5,7 @@ import { ErrorNote, Field, Modal, PageHeader, SearchableSelect, Spinner } from '
 
 const audienceNames: Record<string, string> = {
   all: 'All school users',
-  school_owners: 'School owners',
+  school_owners: 'School directors',
   school_admins: 'School administrators',
   teachers: 'Teachers',
   parents: 'Parents and guardians',

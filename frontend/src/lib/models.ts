@@ -112,7 +112,7 @@ export interface StudentPortalSummary {
     id: string;
     first_name: string;
     last_name: string;
-    admission_no: string | null;
+    admission_no: string;
     photo_url: string | null;
     class_id: string | null;
     class_name: string | null;
@@ -220,7 +220,7 @@ export interface SchoolClass {
 export interface Student {
   id: string;
   school_id: string;
-  admission_no: string | null;
+  admission_no: string;
   first_name: string;
   last_name: string;
   gender: 'male' | 'female' | 'other' | null;
@@ -244,7 +244,7 @@ export interface LibraryBook {
 export interface LibraryLoan {
   id: string; school_id: string; book_id: string; student_id: string; due_date: string;
   returned_at: string | null; notes: string | null; created_at: string;
-  book_title: string; book_author: string | null; isbn: string | null; admission_no: string | null;
+  book_title: string; book_author: string | null; isbn: string | null; admission_no: string;
   student_name: string; status: 'checked_out' | 'overdue' | 'returned'; renewal_count?: number; fine_amount?: number | string; fine_paid_amount?: number | string;
 }
 export interface AdmissionApplication {
@@ -255,7 +255,7 @@ export interface AdmissionApplication {
   review_notes: string | null; document_count: number; converted_student_id: string | null; created_at: string;
   documents: Array<{ id: string; file_id: string; document_type: string; created_at: string }>;
 }
-export interface MessageStudent { id: string; first_name: string; last_name: string; admission_no: string | null; class_id: string | null }
+export interface MessageStudent { id: string; first_name: string; last_name: string; admission_no: string; class_id: string | null }
 export interface MessageRecipient { id: string; full_name: string; role: Role }
 export interface StudentMessage { id: string; student_id: string; sender_id: string; recipient_id: string; body: string; read_at: string | null; created_at: string; sender_name?: string; recipient_name?: string }
 export interface UserNotification { id: string; category: 'announcement' | 'attendance' | 'finance' | 'message' | 'system'; title: string; body: string; href: string; read_at: string | null; created_at: string }

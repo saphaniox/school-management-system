@@ -23,6 +23,7 @@ import supportRequestsRoutes from './routes/support-requests.routes.js';
 import libraryRoutes from './routes/library.routes.js';
 import admissionsRoutes from './routes/admissions.routes.js';
 import studentMessagesRoutes from './routes/student-messages.routes.js';
+import { isRestoreMaintenanceActive, restoreMaintenanceGate } from './middleware/restore-maintenance.js';
 
 const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
@@ -32,7 +33,8 @@ app.use(cors({
   origin: env.CLIENT_URL,
   credentials: true,
   methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type'],
+  allowedHeaders: ['Content-Type', 'X-Backup-Status-Token'],
+  exposedHeaders: ['Content-Disposition'],
 }));
 app.use(cookieParser());
 app.post('/api/webhooks/email/:provider', express.raw({ type: 'application/json', limit: '128kb' }), receiveEmailWebhook);
@@ -62,6 +64,10 @@ app.get('/', async (_req, res) => {
 
 app.get('/api/health/live', (_req, res) => res.json({ status: 'ok', uptime_seconds: Math.floor(process.uptime()) }));
 const readiness: express.RequestHandler = async (_req, res) => {
+  if (isRestoreMaintenanceActive()) {
+    res.json({ status: 'maintenance', checked_at: new Date().toISOString(), checks: [] });
+    return;
+  }
   const checks: Array<{ id: string; status: 'ok' | 'error' }> = [];
   try {
     await registryPool.query('SELECT 1 FROM tenants LIMIT 0');
@@ -75,6 +81,7 @@ const readiness: express.RequestHandler = async (_req, res) => {
 };
 app.get('/api/health/ready', readiness);
 app.get('/api/health', readiness);
+app.use('/api', restoreMaintenanceGate);
 app.use('/api/auth', authRoutes);
 app.use('/api/platform-auth', platformAdminAuthRoutes);
 app.use('/api/platform', platformAdminRoutes);

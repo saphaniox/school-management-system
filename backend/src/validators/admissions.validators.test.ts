@@ -9,6 +9,12 @@ test('admission application validates dates, contact fields, and desired class I
   assert.equal(admissionCreateSchema.safeParse({ ...valid, guardian_email: 'bad-address' }).success, false);
 });
 
+test('admission application numbers are system-generated and cannot be supplied by clients', () => {
+  const valid = { first_name: 'Mina', last_name: 'Ayo' };
+  assert.equal(admissionCreateSchema.safeParse(valid).success, true);
+  assert.equal(admissionCreateSchema.safeParse({ ...valid, application_no: 'CUSTOM-001' }).success, false);
+});
+
 test('admission review cannot directly mark an applicant as enrolled', () => {
   assert.equal(admissionReviewSchema.safeParse({ status: 'accepted' }).success, true);
   assert.equal(admissionReviewSchema.safeParse({ status: 'enrolled' }).success, false);

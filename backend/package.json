@@ -20,6 +20,7 @@
     "countries-list": "^3.4.1",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
+    "fflate": "^0.8.4",
     "express-rate-limit": "^8.1.0",
     "file-type": "^21.0.0",
     "helmet": "^8.1.0",

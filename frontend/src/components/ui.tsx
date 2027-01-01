@@ -2,6 +2,7 @@ import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useR
 import { Check, ChevronDown, CircleAlert, Eye, EyeOff, Loader2, Moon, Sun, X } from 'lucide-react';
 import { translateCurrent } from '../lib/translations';
 import { useTheme } from '../lib/theme';
+import { otherOptionValue } from '../lib/other-option';
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
@@ -371,6 +372,63 @@ export function SearchableSelect({
   );
 }
 
+export function SearchableSelectWithOther({
+  id,
+  value,
+  options,
+  onChange,
+  className = 'input',
+  searchPlaceholder,
+  placeholder,
+  emptyLabel,
+  otherPlaceholder = 'Enter a custom value',
+  maxLength = 100,
+  required = false,
+}: {
+  id?: string;
+  value: string;
+  options: SearchableSelectOption[];
+  onChange: (value: string) => void;
+  className?: string;
+  searchPlaceholder?: string;
+  placeholder?: string;
+  emptyLabel?: string;
+  otherPlaceholder?: string;
+  maxLength?: number;
+  required?: boolean;
+}) {
+  const isOther = value === otherOptionValue || (value !== '' && !options.some((option) => option.value === value));
+  const selectedValue = isOther ? otherOptionValue : value;
+  const customValue = value.startsWith(otherOptionValue) ? value.slice(otherOptionValue.length) : isOther ? value : '';
+  return (
+    <div>
+      <SearchableSelect
+        id={id}
+        value={selectedValue}
+        options={[...options, { value: otherOptionValue, label: 'Other' }]}
+        onChange={onChange}
+        className={className}
+        searchPlaceholder={searchPlaceholder}
+        placeholder={placeholder}
+        emptyLabel={emptyLabel}
+        required={required && !isOther}
+      />
+      {isOther && (
+        <input
+          id={id ? `${id}-other` : undefined}
+          aria-label="Custom value"
+          className={`${className} mt-2`}
+          value={customValue}
+          onChange={(event) => onChange(`${otherOptionValue}${event.target.value}`)}
+          placeholder={otherPlaceholder}
+          maxLength={maxLength}
+          required={required}
+        />
+      )}
+    </div>
+  );
+}
+
 export function Field({
   label,
   children,
@@ -390,7 +448,7 @@ export function Field({
   );
   const controls = Children.map(children, (child) =>
     isValidElement<{ id?: string }>(child) &&
-    (child.type === 'input' || child.type === 'select' || child.type === 'textarea' || child.type === SearchableSelect)
+    (child.type === 'input' || child.type === 'select' || child.type === 'textarea' || child.type === SearchableSelect || child.type === SearchableSelectWithOther)
       ? cloneElement(child, { id: controlId })
       : child
   );

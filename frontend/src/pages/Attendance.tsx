@@ -276,7 +276,7 @@ export default function AttendancePage() {
                     <p className="font-medium text-slate-900 dark:text-white">
                       {s.first_name} {s.last_name}
                     </p>
-                    <p className="text-xs text-slate-400">{s.admission_no ?? ''}</p>
+                    <p className="text-xs text-slate-400">ID {s.admission_no}</p>
                   </td>
                   {canMark && (
                     <td className="table-cell">

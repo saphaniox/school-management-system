@@ -51,7 +51,7 @@ export default function Reports() {
   const classNames = useMemo(() => new Map(classes.map((item) => [item.id, item.name])), [classes]);
   const studentNames = useMemo(() => new Map(students.map((item) => [item.id, `${item.first_name} ${item.last_name}`])), [students]);
   const report = useMemo<ReportRow[]>(() => {
-    if (kind === 'enrollment') return students.filter((student) => (!classId || student.class_id === classId) && inRange(student.created_at, from, to)).map((student) => ({ 'Admission number': student.admission_no, Student: `${student.first_name} ${student.last_name}`, Class: student.class_id ? classNames.get(student.class_id) ?? '' : '', Status: student.status, 'Registered on': student.created_at.slice(0, 10) }));
+    if (kind === 'enrollment') return students.filter((student) => (!classId || student.class_id === classId) && inRange(student.created_at, from, to)).map((student) => ({ 'Student ID': student.admission_no, Student: `${student.first_name} ${student.last_name}`, Class: student.class_id ? classNames.get(student.class_id) ?? '' : '', Status: student.status, 'Registered on': student.created_at.slice(0, 10) }));
     if (kind === 'attendance') return attendance.filter((item) => (!classId || item.class_id === classId) && inRange(item.date, from, to)).map((item) => ({ Date: item.date.slice(0, 10), Student: studentNames.get(item.student_id) ?? 'Student record unavailable', Class: item.class_id ? classNames.get(item.class_id) ?? '' : '', Status: item.status }));
     if (kind === 'results') {
       const examById = new Map(exams.map((item) => [item.id, item]));

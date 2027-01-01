@@ -6,6 +6,9 @@ import { teacherResourceScope } from '../services/resource-access.js';
 import { inTransaction } from '../database/pool.js';
 import { calculateTax } from '../utils/money.js';
 import { HttpError } from '../utils/http-error.js';
+import { canEditStaffNumber } from '../utils/staff-number.js';
+import { allocateStudentId } from './student-id.model.js';
+import { resolveStaffNumber } from './staff-number.model.js';
 
 export async function listResource(
   definition: ResourceDefinition,
@@ -144,9 +147,15 @@ export async function createResource(
       });
       return row;
     }
-    const fields = Object.keys(payload);
+    let createPayload = payload;
+    if (definition.table === 'students') {
+      createPayload = { ...payload, admission_no: await allocateStudentId(client, schoolId) };
+    } else if (definition.table === 'staff') {
+      createPayload = { ...payload, staff_no: await resolveStaffNumber(client, schoolId) };
+    }
+    const fields = Object.keys(createPayload);
     const columns = ['school_id', ...fields];
-    const values = [schoolId, ...fields.map((field) => payload[field])];
+    const values = [schoolId, ...fields.map((field) => createPayload[field])];
     const placeholders = values.map((_, index) => `$${index + 1}`);
     const result = await client.query(
       `INSERT INTO ${definition.table} (${columns.join(', ')})
@@ -183,6 +192,16 @@ export async function updateResource(
   payload: Record<string, unknown>
 ) {
   return inTransaction(async (client) => {
+    let updatePayload = payload;
+    if (definition.table === 'staff' && Object.hasOwn(payload, 'staff_no')) {
+      if (!canEditStaffNumber(actorRole)) {
+        throw new HttpError(403, 'Only school directors and admins can edit staff numbers.');
+      }
+      updatePayload = {
+        ...payload,
+        staff_no: await resolveStaffNumber(client, schoolId, payload.staff_no as string | null, id),
+      };
+    }
     let previousStudent: { class_id: string | null; status: string } | undefined;
     if (definition.table === 'students') {
       const existing = await client.query<{ class_id: string | null; status: string }>(
@@ -233,9 +252,9 @@ export async function updateResource(
         [schoolId, id]
       );
     }
-    const fields = Object.keys(payload);
+    const fields = Object.keys(updatePayload);
     const assignments = fields.map((field, index) => `${field} = $${index + 1}`);
-    const values = [...fields.map((field) => payload[field]), id, schoolId];
+    const values = [...fields.map((field) => updatePayload[field]), id, schoolId];
     const result = await client.query(
       `UPDATE ${definition.table}
           SET ${assignments.join(', ')}
@@ -268,7 +287,7 @@ export async function updateResource(
       action: 'update',
       entity: definition.table,
       entityId: id,
-      ...(definition.table === 'students' ? { details: { fields: Object.keys(payload) } } : {}),
+      ...(definition.table === 'students' ? { details: { fields: Object.keys(updatePayload) } } : {}),
     });
     return row;
   });

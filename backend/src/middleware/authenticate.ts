@@ -13,7 +13,7 @@ export const authenticate: RequestHandler = async (req, res, next) => {
   }
 
   const [schoolCode, rawToken, ...extra] = token.split('.');
-  if (!schoolCode || !rawToken || !/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i.test(schoolCode) || extra.length || rawToken.length !== 43) {
+  if (!schoolCode || !rawToken || !/^(?:[0-9]{5}|[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i.test(schoolCode) || extra.length || rawToken.length !== 43) {
     res.clearCookie(env.SESSION_COOKIE_NAME, cookieOptions());
     res.status(401).json({ error: 'Authentication required.' });
     return;

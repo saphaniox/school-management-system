@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { pool, inTransaction } from '../database/pool.js';
 import { writeAudit } from './audit.model.js';
 import { HttpError } from '../utils/http-error.js';
+import { allocateStudentId } from './student-id.model.js';
 
 export async function listApplications(schoolId: string, status: string, search: string) {
   const result = await pool.query(
@@ -23,7 +24,7 @@ export async function listApplications(schoolId: string, status: string, search:
 
 export async function createApplication(schoolId: string, actorId: string, input: Record<string, unknown>) {
   return inTransaction(async (client) => {
-    const applicationNo = String(input.application_no || `APP-${randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()}`);
+    const applicationNo = `APP-${randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()}`;
     const result = await client.query(
       `INSERT INTO admission_applications (school_id, application_no, first_name, last_name, date_of_birth, gender, guardian_name, guardian_phone, guardian_email, desired_class_id, created_by)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
@@ -57,10 +58,11 @@ export async function enrollApplication(schoolId: string, actorId: string, id: s
     if (!application) throw new HttpError(404, 'Application not found.');
     if (application.status === 'enrolled') throw new HttpError(409, 'This application has already been enrolled.');
     if (application.status !== 'accepted') throw new HttpError(409, 'Accept the application before enrolling the student.');
+    const studentId = await allocateStudentId(client, schoolId);
     const inserted = await client.query(
       `INSERT INTO students (school_id, admission_no, first_name, last_name, date_of_birth, gender, class_id, guardian_name, guardian_phone, guardian_email, status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'active') RETURNING *`,
-      [schoolId, application.application_no, application.first_name, application.last_name, application.date_of_birth, application.gender, application.desired_class_id, application.guardian_name, application.guardian_phone, application.guardian_email]
+      [schoolId, studentId, application.first_name, application.last_name, application.date_of_birth, application.gender, application.desired_class_id, application.guardian_name, application.guardian_phone, application.guardian_email]
     );
     const student = inserted.rows[0];
     if (!student) throw new Error('Student enrollment did not return a record.');

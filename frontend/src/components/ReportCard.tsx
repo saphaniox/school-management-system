@@ -85,8 +85,8 @@ export default function ReportCard({
             </span>
           </div>
           <div>
-            <span className="text-slate-500 dark:text-slate-400">Adm. no: </span>
-            <span className="font-medium text-slate-900 dark:text-white">{student.admission_no ?? '—'}</span>
+            <span className="text-slate-500 dark:text-slate-400">Student ID: </span>
+            <span className="font-medium text-slate-900 dark:text-white">{student.admission_no}</span>
           </div>
           <div>
             <span className="text-slate-500 dark:text-slate-400">Class: </span>

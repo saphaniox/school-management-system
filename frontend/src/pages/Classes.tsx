@@ -3,9 +3,23 @@ import { Plus, School, BookOpen, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { SchoolClass, Subject, Staff } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { PageHeader, SearchableSelect, SearchableSelectWithOther, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { normalizeOtherOptionValue } from '../lib/other-option';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
+
+const classLevels = [
+  'Early years', 'Nursery', ...Array.from({ length: 7 }, (_, index) => `Primary ${index + 1}`),
+  ...Array.from({ length: 12 }, (_, index) => `Grade ${index + 1}`),
+  ...Array.from({ length: 6 }, (_, index) => `Secondary ${index + 1}`),
+];
+const classStreams = [...'ABCDEFGH', 'Blue', 'Green', 'Red', 'Yellow', 'East', 'West'];
+const commonSubjects = [
+  'Agriculture', 'Art and design', 'Biology', 'Business studies', 'Chemistry', 'Computer science',
+  'Economics', 'English language', 'English literature', 'French', 'Geography', 'History',
+  'Information and communication technology', 'Kiswahili', 'Mathematics', 'Music', 'Physical education',
+  'Physics', 'Religious education', 'Science', 'Social studies',
+];
 
 export default function Classes() {
   const { school, profile } = useAuth();
@@ -51,6 +65,10 @@ export default function Classes() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [school?.id]);
 
+  const subjectOptions = commonSubjects
+    .filter((name) => !subjects.some((subject) => subject.name.toLocaleLowerCase() === name.toLocaleLowerCase()))
+    .map((name) => ({ value: name, label: name }));
+
   const saveClass = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!school) return;
@@ -58,8 +76,8 @@ export default function Classes() {
     try {
       await api.create.class({
         name: classForm.name,
-        level: classForm.level || null,
-        stream: classForm.stream || null,
+        level: normalizeOtherOptionValue(classForm.level).trim() || null,
+        stream: normalizeOtherOptionValue(classForm.stream).trim() || null,
         capacity: Number(classForm.capacity) || 40,
         class_teacher_id: classForm.class_teacher_id || null,
       });
@@ -78,7 +96,7 @@ export default function Classes() {
     if (!school) return;
     setSaving(true);
     try {
-      await api.create.subject({ name: subjectForm.name, code: subjectForm.code || null });
+      await api.create.subject({ name: normalizeOtherOptionValue(subjectForm.name).trim(), code: subjectForm.code || null });
       setSubjectModal(false);
       setSubjectForm({ name: '', code: '' });
       void load();
@@ -242,20 +260,10 @@ export default function Classes() {
           </Field>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Level (optional)")}>
-              <input
-                className="input"
-                value={classForm.level}
-                onChange={(e) => setClassForm({ ...classForm, level: e.target.value })}
-                placeholder="e.g. P5 / S2"
-              />
+              <SearchableSelectWithOther className="input" value={classForm.level} options={classLevels.map((level) => ({ value: level, label: level }))} onChange={(value) => setClassForm({ ...classForm, level: value })} otherPlaceholder="Enter a level" />
             </Field>
             <Field label={translateCurrent("Stream (optional)")}>
-              <input
-                className="input"
-                value={classForm.stream}
-                onChange={(e) => setClassForm({ ...classForm, stream: e.target.value })}
-                placeholder="e.g. Blue"
-              />
+              <SearchableSelectWithOther className="input" value={classForm.stream} options={classStreams.map((stream) => ({ value: stream, label: stream }))} onChange={(value) => setClassForm({ ...classForm, stream: value })} otherPlaceholder="Enter a stream" />
             </Field>
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
@@ -293,13 +301,7 @@ export default function Classes() {
       <Modal open={subjectModal} title={translateCurrent("Add subject")} onClose={() => setSubjectModal(false)}>
         <form onSubmit={saveSubject} className="space-y-4">
           <Field label={translateCurrent("Subject name")}>
-            <input
-              className="input"
-              value={subjectForm.name}
-              onChange={(e) => setSubjectForm({ ...subjectForm, name: e.target.value })}
-              placeholder="e.g. Mathematics"
-              required
-            />
+            <SearchableSelectWithOther className="input" value={subjectForm.name} options={subjectOptions} onChange={(value) => setSubjectForm({ ...subjectForm, name: value })} otherPlaceholder="Enter a subject name" required maxLength={120} />
           </Field>
           <Field label={translateCurrent("Code (optional)")}>
             <input

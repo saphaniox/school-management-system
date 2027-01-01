@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api';
 import type { SchoolClass, Student } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field, StatusBadge } from '../components/ui';
+import { PageHeader, SearchableSelect, SearchableSelectWithOther, Spinner, ErrorNote, EmptyState, Modal, Field, StatusBadge } from '../components/ui';
+import { normalizeOtherOptionValue } from '../lib/other-option';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
 import ProfileImageField from '../components/ProfileImageField';
@@ -17,7 +18,6 @@ const emptyForm = {
   gender: '' as '' | Exclude<Student['gender'], null>,
   date_of_birth: '',
   class_id: '',
-  admission_no: '',
   guardian_name: '',
   guardian_phone: '',
   guardian_email: '',
@@ -123,7 +123,6 @@ export default function Students() {
       gender: s.gender ?? '',
       date_of_birth: s.date_of_birth ?? '',
       class_id: s.class_id ?? '',
-      admission_no: s.admission_no ?? '',
       guardian_name: s.guardian_name ?? '',
       guardian_phone: s.guardian_phone ?? '',
       guardian_email: s.guardian_email ?? '',
@@ -156,7 +155,7 @@ export default function Students() {
         email: portalEmail,
         full_name: portalName,
         role: portalRole,
-        relationship: portalRole === 'parent' ? portalRelationship.trim() || null : null,
+        relationship: portalRole === 'parent' ? normalizeOtherOptionValue(portalRelationship).trim() || null : null,
         guardian_authorized: guardianAuthorized,
       });
       setPortalStudent(null);
@@ -180,7 +179,6 @@ export default function Students() {
       gender: form.gender || null,
       date_of_birth: form.date_of_birth || null,
       class_id: form.class_id || null,
-      admission_no: form.admission_no || null,
       guardian_name: form.guardian_name || null,
       guardian_phone: form.guardian_phone || null,
       guardian_email: form.guardian_email || null,
@@ -240,8 +238,8 @@ export default function Students() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             className="input pl-9"
-            placeholder={translateCurrent("Search by name or admission number...")}
-            aria-label={translateCurrent("Search students by name or admission number")}
+            placeholder={translateCurrent("Search by name or student ID...")}
+            aria-label={translateCurrent("Search students by name or student ID")}
             maxLength={120}
             value={search}
             onChange={(e) => {
@@ -282,7 +280,7 @@ export default function Students() {
               <thead className="bg-slate-50 dark:bg-slate-800/60">
                 <tr>
                   <th className="table-head">{translateCurrent("Student")}</th>
-                  <th className="table-head">{translateCurrent("Admission no.")}</th>
+                  <th className="table-head">{translateCurrent("Student ID")}</th>
                   <th className="table-head">{translateCurrent("Class")}</th>
                   <th className="table-head">{translateCurrent("Guardian")}</th>
                   <th className="table-head">{translateCurrent("Status")}</th>
@@ -303,7 +301,7 @@ export default function Students() {
                         </div>
                       </div>
                     </td>
-                    <td className="table-cell">{s.admission_no ?? '—'}</td>
+                    <td className="table-cell">{s.admission_no}</td>
                     <td className="table-cell">{className(s.class_id)}</td>
                     <td className="table-cell">
                       <p>{s.guardian_name ?? '—'}</p>
@@ -376,6 +374,7 @@ export default function Students() {
       <Modal open={modalOpen} title={editing ? 'Edit student' : 'Add student'} onClose={() => setModalOpen(false)}>
         <form onSubmit={save} className="space-y-4">
           <ProfileImageField label="Student photo" value={form.photo_url} onChange={(photo_url) => setForm({ ...form, photo_url })} />
+          {editing ? <Field label={translateCurrent("Student ID")}><input className="input" value={editing.admission_no} readOnly /></Field> : <p className="text-sm text-slate-500">A student ID will be assigned automatically when this record is saved.</p>}
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("First name")}>
               <input
@@ -420,14 +419,6 @@ export default function Students() {
                 searchPlaceholder="Search classes"
                 emptyLabel="Unassigned"
                 onChange={(value) => setForm({ ...form, class_id: value })}
-              />
-            </Field>
-            <Field label={translateCurrent("Admission number")}>
-              <input
-                className="input"
-                value={form.admission_no}
-                onChange={(e) => setForm({ ...form, admission_no: e.target.value })}
-                placeholder="e.g. ADM-0001"
               />
             </Field>
           </div>
@@ -496,7 +487,7 @@ export default function Students() {
           }} /></Field>
           <Field label="Full name"><input className="input" value={portalName} onChange={(event) => setPortalName(event.target.value)} maxLength={120} required /></Field>
           <Field label="Email address"><input className="input" type="email" autoComplete="email" value={portalEmail} onChange={(event) => setPortalEmail(event.target.value)} maxLength={254} required /></Field>
-          {portalRole === 'parent' && <Field label="Relationship to student (optional)"><input className="input" value={portalRelationship} onChange={(event) => setPortalRelationship(event.target.value)} maxLength={80} /></Field>}
+          {portalRole === 'parent' && <Field label="Relationship to student (optional)"><SearchableSelectWithOther className="input" value={portalRelationship} options={['Parent', 'Legal guardian', 'Grandparent', 'Foster parent', 'Caregiver'].map((relationship) => ({ value: relationship, label: relationship }))} onChange={setPortalRelationship} otherPlaceholder="Enter the relationship" maxLength={80} /></Field>}
           {portalRole === 'parent' && <label className="flex items-start gap-2 text-sm leading-6 text-slate-600 dark:text-slate-300"><input type="checkbox" className="mt-1 accent-primary-600" checked={guardianAuthorized} onChange={(event) => setGuardianAuthorized(event.target.checked)} required /><span>I confirm I am authorized to share this student’s information with this parent or guardian.</span></label>}
           <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">New accounts receive a one-time invitation by email. An existing parent or student account is linked directly and keeps its current password.</p>
           <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={() => setPortalStudent(null)}>Cancel</button><button type="submit" className="btn-primary" disabled={portalSaving}>{portalSaving && <Spinner />}{portalSaving ? 'Saving' : 'Continue'}</button></div>

@@ -45,7 +45,7 @@ for dump in "$RESTORE_FROM"/databases/school_*.dump; do
   [ -f "$dump" ] || continue
   database=${dump##*/}
   database=${database%.dump}
-  printf '%s\n' "$database" | grep -Eq '^school_[a-f0-9]{32}$' || { echo "Invalid tenant database filename: $database" >&2; exit 1; }
+  printf '%s\n' "$database" | grep -Eq '^school_([a-z0-9_]{1,20}_)?[a-f0-9]{32}$' || { echo "Invalid tenant database filename: $database" >&2; exit 1; }
   school_id=$(psql "$registry_url" --no-psqlrc --tuples-only --no-align --set=database_name="$database" --command \
     "SELECT id::text FROM tenants WHERE database_name = :'database_name' LIMIT 1" | tr -d '[:space:]')
   printf '%s\n' "$school_id" | grep -Eq '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$' || { echo "No registry tenant matches $database" >&2; exit 1; }
@@ -62,8 +62,23 @@ done
 if [ -f "$RESTORE_FROM/private-uploads.tar.gz" ]; then
   uploads_dir=${UPLOADS_DIR:-/uploads}
   mkdir -p "$uploads_dir"
-  echo "Restoring private uploads into $uploads_dir"
-  tar -xzf "$RESTORE_FROM/private-uploads.tar.gz" -C "$uploads_dir"
+  uploads_stage=$(mktemp -d)
+  trap 'rm -rf -- "$uploads_stage"' EXIT HUP INT TERM
+  echo "Extracting private uploads into a temporary directory"
+  tar -xzf "$RESTORE_FROM/private-uploads.tar.gz" -C "$uploads_stage" --no-same-owner --no-same-permissions
+  for file in "$uploads_stage"/*; do
+    [ -e "$file" ] || continue
+    [ -f "$file" ] || { echo "Private upload archive contains an unexpected entry" >&2; exit 1; }
+    name=${file##*/}
+    printf '%s\n' "$name" | grep -Eq '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(webp|pdf)$' || { echo "Private upload archive contains an invalid filename" >&2; exit 1; }
+  done
+  echo "Replacing private uploads in $uploads_dir"
+  for file in "$uploads_dir"/*; do
+    [ -e "$file" ] || continue
+    [ -f "$file" ] || { echo "Private upload directory contains an unexpected entry" >&2; exit 1; }
+    rm -- "$file"
+  done
+  cp -p "$uploads_stage"/* "$uploads_dir/" 2>/dev/null || [ -z "$(ls -A "$uploads_stage")" ]
 fi
 
-echo "Restore finished. Run the backend database migrations and verify the API before reopening traffic."
+echo "Restore finished."

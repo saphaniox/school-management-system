@@ -24,7 +24,7 @@ const guides: Guide[] = [
     title: 'Review an admission and enroll a student', group: 'Student records',
     summary: 'Keep an applicant’s details, decision, supporting documents, and enrolled student record together.',
     steps: ['Open Admissions and add an application with the applicant and guardian details.', 'Attach supporting PDFs or images to the application and add a clear review note.', 'Change the status as the application is reviewed. Use Accepted before choosing Enroll.', 'Enrollment creates a student record and adds the admission event to the student’s history. The application remains linked to that record.'],
-    note: 'Admissions are currently entered by school owners, admins, or the headteacher. Public application forms are not available yet.', keywords: 'admissions application applicant review documents accept enroll',
+    note: 'Admissions are currently entered by school directors, admins, or the headteacher. Public application forms are not available yet.', keywords: 'admissions application applicant review documents accept enroll',
   },
   {
     title: 'Promote students or record graduation', group: 'Student records',
@@ -47,20 +47,20 @@ const guides: Guide[] = [
   {
     title: 'Use the calendar, timetable, and reports', group: 'Academic records',
     summary: 'These pages bring dates and school records into one place for planning and review.',
-    steps: ['Open Academic calendar to see term boundaries, exam dates, school events, holidays, and closures.', 'School owners, admins, and the headteacher can add events. Use a class selection when the event applies to one class.', 'Open Class timetable to add lesson times, subjects, teachers, and rooms. Conflicting class or teacher times are rejected.', 'Open Reports and exports, select a report, then use date and class filters.', 'Export matching rows to CSV for a spreadsheet or use Print to prepare a paper copy.'],
+    steps: ['Open Academic calendar to see term boundaries, exam dates, school events, holidays, and closures.', 'School directors, admins, and the headteacher can add events. Use a class selection when the event applies to one class.', 'Open Class timetable to add lesson times, subjects, teachers, and rooms. Conflicting class or teacher times are rejected.', 'Open Reports and exports, select a report, then use date and class filters.', 'Export matching rows to CSV for a spreadsheet or use Print to prepare a paper copy.'],
     note: 'Report choices follow your account permissions. Finance reports are available to owners, admins, and bursars.', keywords: 'calendar timetable schedule report export csv print exams holidays class room teacher',
   },
   {
     title: 'Send and follow up on a support request', group: 'Account access',
     summary: 'Signed-in school, parent, and student accounts can contact Sapsms support and see replies in the app.',
-    steps: ['Open Support requests from the school app or family portal.', 'Choose a category, write a clear subject, and describe what happened.', 'Check the request later for the support team’s reply. You can continue the conversation until it is resolved.', 'School owners, admins, and the headteacher can see requests submitted by accounts in their school. Other users see their own requests.'],
+    steps: ['Open Support requests from the school app or family portal.', 'Choose a category, write a clear subject, and describe what happened.', 'Check the request later for the support team’s reply. You can continue the conversation until it is resolved.', 'School directors, admins, and the headteacher can see requests submitted by accounts in their school. Other users see their own requests.'],
     note: 'Do not include passwords, reset links, or sensitive student information in support messages. For student record changes, contact your school administrator.', keywords: 'support request issue help reply status ticket sapsms',
   },
   {
     title: 'Create a school account and get started', group: 'Getting started',
-    summary: 'The person who registers the school becomes its first school owner. Keep the school sign-in code from the welcome email; every school account uses it at sign-in.',
+    summary: 'The person who registers the school becomes its first school director. Keep the school sign-in code from the welcome email; every school account uses it at sign-in.',
     steps: ['Choose Register your school on the homepage and enter the school and owner details.', 'After registration, use the school code, owner email, and password to sign in.', 'Open Settings to check the school name, logo, country, currency, time zone, language, and grading scale.', 'Add academic terms, classes, subjects, students, and staff. You can add these in the order that suits your school.'],
-    note: 'A school code identifies the school at sign-in. It is not a password, so do not treat it as secret.', keywords: 'signup register school owner setup code account',
+    note: 'A school code identifies the school at sign-in. It is not a password, so do not treat it as secret.', keywords: 'signup register school director owner setup code account',
   },
   {
     title: 'Sign in, reset a password, or accept an invitation', group: 'Account access',
@@ -71,8 +71,8 @@ const guides: Guide[] = [
   {
     title: 'Understand roles and access', group: 'Accounts and permissions',
     summary: 'Each account gets access based on its role. Your school administrator can explain or change school access.',
-    steps: ['School owner: manages the school workspace and has broad access to school administration.', 'School admin: manages school settings and day-to-day administration.', 'Headteacher: works with academic records, attendance, exams, and school announcements.', 'Teacher: works with teaching records and assigned classes. Access to classes is limited by the school’s setup.', 'Bursar: works with fees, invoices, and payments.', 'Parent or guardian: sees school records for the student or students linked by the school.', 'Student: sees the school information shared with their own student account.'],
-    note: 'Some actions are limited to owners or school admins. If a page or action is missing, ask your school administrator to review your role.', keywords: 'roles permissions owner admin headteacher teacher bursar parent student',
+    steps: ['School director: manages the school workspace and has broad access to school administration.', 'School admin: manages school settings and day-to-day administration.', 'Headteacher: works with academic records, attendance, exams, and school announcements.', 'Teacher: works with teaching records and assigned classes. Access to classes is limited by the school’s setup.', 'Bursar: works with fees, invoices, and payments.', 'Parent or guardian: sees school records for the student or students linked by the school.', 'Student: sees the school information shared with their own student account.'],
+    note: 'Some actions are limited to school directors or school admins. If a page or action is missing, ask your school administrator to review your role.', keywords: 'roles permissions director owner admin headteacher teacher bursar parent student',
   },
   {
     title: 'Add students and set up family portal access', group: 'Students and families',
@@ -84,7 +84,7 @@ const guides: Guide[] = [
     title: 'Set up classes, subjects, and academic terms', group: 'Teaching and academics',
     summary: 'Classes and subjects organise teaching records. Academic terms give exams and fee items a school period to refer to.',
     steps: ['Open Classes & Subjects to add the classes and subjects used by your school.', 'Open Academic Terms to add term names and their start and end dates.', 'Mark the current term so it is clear which period is active.', 'Assign students and teaching staff to the appropriate classes using the relevant screens.'],
-    note: 'A school owner, school admin, or headteacher can manage academic terms. School permissions apply to other setup areas.', keywords: 'classes subjects terms term dates current academic setup',
+    note: 'A school director, school admin, or headteacher can manage academic terms. School permissions apply to other setup areas.', keywords: 'classes subjects terms term dates current academic setup',
   },
   {
     title: 'Record attendance and exam results', group: 'Teaching and academics',
@@ -107,12 +107,12 @@ const guides: Guide[] = [
   {
     title: 'Post an announcement', group: 'Communication',
     summary: 'Announcements let authorised school leaders share updates with people who use the school workspace.',
-    steps: ['Open Announcements and choose the control to create an announcement.', 'Write a clear title and message. Pin it when it should stay prominent.', 'Review the message before saving. School owners, school admins, and headteachers can post announcements.'],
+    steps: ['Open Announcements and choose the control to create an announcement.', 'Write a clear title and message. Pin it when it should stay prominent.', 'Review the message before saving. School directors, school admins, and headteachers can post announcements.'],
     keywords: 'announcements communicate message pin school update',
   },
   {
     title: 'Set your school name, logo, and preferences', group: 'School setup',
-    summary: 'School owners and school admins can keep the workspace details current in Settings.',
+    summary: 'School directors and school admins can keep the workspace details current in Settings.',
     steps: ['Open Settings and update the school name, short name, contact information, and address.', 'Upload a school logo. The school logo appears in school headers; if no logo is set, the Sapsms app mark is used.', 'Check the country, currency, time zone, week start day, and grading scale before entering financial and academic records.', 'Choose your preferred language. The appearance control in the header switches between light and dark mode.'],
     keywords: 'settings logo branding currency language country timezone dark light',
   },
@@ -130,9 +130,9 @@ const guides: Guide[] = [
   },
   {
     title: 'Download school data and review activity', group: 'Reports and overview',
-    summary: 'School owners and school admins can download a JSON copy of school records and review recent account activity.',
-    steps: ['Open School data & activity from the school navigation.', 'Choose Download school data to save the JSON export.', 'Keep the file in a private, approved location. It can contain student, staff, academic, financial, account, and activity information.', 'Review Recent activity to see recorded changes, the account involved, and the time of the event.'],
-    keywords: 'export download json backup audit recent activity records',
+    summary: 'School directors and school admins can download readable table files or a complete JSON copy of school records and review recent account activity.',
+    steps: ['Open School data & activity from the school navigation.', 'Choose Download table bundle to get one CSV file per data table, or Download JSON backup for the complete data export.', 'Keep the file in a private, approved location. It can contain student, staff, academic, financial, account, and activity information.', 'Review Recent activity to see recorded changes, the account involved, and the time of the event. Activity older than 90 days is automatically deleted; Clear activity removes the history immediately.'],
+    keywords: 'export download csv zip table spreadsheet json backup audit recent activity records retention clear',
   },
   {
     title: 'Use Sapsms on a phone or tablet', group: 'Getting started',
@@ -161,7 +161,7 @@ const guides: Guide[] = [
   {
     title: 'Help with Sapsms and platform administration', group: 'Support',
     summary: 'School administrators manage school records and accounts. Platform administration is reserved for Sapsms platform administrators.',
-    steps: ['For student records, school codes, family access, school settings, or staff roles, contact your school owner or school admin.', 'For a reset link, use Forgot password on the sign-in screen. Check spam or junk if the email does not arrive.', 'For an expired invitation, ask the school administrator to send another one.', 'For a technical issue, include the school name, what page you were using, and the time it happened. Do not include a password, reset link, or sensitive student information in an email.'],
+    steps: ['For student records, school codes, family access, school settings, or staff roles, contact your school director or school admin.', 'For a reset link, use Forgot password on the sign-in screen. Check spam or junk if the email does not arrive.', 'For an expired invitation, ask the school administrator to send another one.', 'For a technical issue, include the school name, what page you were using, and the time it happened. Do not include a password, reset link, or sensitive student information in an email.'],
     note: 'For Sapsms service help, visit the Saptech UG website. Sapsms is a product of Saptech UG.', keywords: 'support platform superadmin help problems contact',
   },
 ];

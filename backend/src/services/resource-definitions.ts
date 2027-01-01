@@ -43,7 +43,7 @@ export const resourceDefinitions: Record<string, ResourceDefinition> = {
     table: 'students',
     select: '*',
     writable: true,
-    fields: ['admission_no', 'first_name', 'last_name', 'gender', 'date_of_birth', 'class_id', 'guardian_name', 'guardian_phone', 'guardian_email', 'address', 'photo_url', 'status'],
+    fields: ['first_name', 'last_name', 'gender', 'date_of_birth', 'class_id', 'guardian_name', 'guardian_phone', 'guardian_email', 'address', 'photo_url', 'status'],
     filters: ['id', 'status', 'class_id'],
     searchFields: ['first_name', 'last_name', 'admission_no', 'guardian_name'],
     orderBy: 'created_at DESC',
@@ -52,7 +52,6 @@ export const resourceDefinitions: Record<string, ResourceDefinition> = {
     deleteRoles: adminRoles,
     schema: z.object({
       ...schoolMemberFields,
-      admission_no: nullableText,
       first_name: z.string().trim().min(1).max(100).optional(),
       last_name: z.string().trim().min(1).max(100).optional(),
       gender: z.enum(['male', 'female', 'other']).nullable().optional(),
@@ -361,6 +360,9 @@ export function parseResourceBody(resource: string, value: unknown, create: bool
   const definition = resourceDefinitions[resource];
   if (!definition || !definition.writable) return null;
   const parsed = definition.schema.parse(value) as Record<string, unknown>;
+  if (resource === 'staff' && create && Object.prototype.hasOwnProperty.call(parsed, 'staff_no')) {
+    throw new HttpError(400, 'Staff numbers are assigned automatically.');
+  }
   for (const required of create ? definition.requiredForCreate : []) {
     if (parsed[required] === undefined || parsed[required] === null || parsed[required] === '') {
       throw new HttpError(400, `Missing required field: ${required}.`);

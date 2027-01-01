@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BellRing, Building2, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck, LifeBuoy, ServerCog, UserRound, UsersRound, Menu, X } from 'lucide-react';
+import { BellRing, Building2, CircleHelp, ClipboardList, Database, LayoutDashboard, LogOut, Mail, ShieldCheck, LifeBuoy, ServerCog, UserRound, UsersRound, Menu, X } from 'lucide-react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, api, errorMessage } from '../lib/api';
 import type { PlatformAdmin } from '../lib/models';
@@ -15,6 +15,7 @@ import PlatformNewsletter from './platform-admin/PlatformNewsletter';
 import PlatformSupportRequests from './platform-admin/PlatformSupportRequests';
 import PlatformSystemHealth from './platform-admin/PlatformSystemHealth';
 import PlatformAdminAccount from './platform-admin/PlatformAdminAccount';
+import PlatformBackups from './platform-admin/PlatformBackups';
 
 function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => void }) {
   const [email, setEmail] = useState('');
@@ -181,6 +182,7 @@ function PlatformLayout({
       ] },
       { label: 'Administration', links: [
         { to: '/platform/admins', label: 'Admin accounts', icon: UsersRound, end: false },
+        { to: '/platform/backups', label: 'System backups', icon: Database, end: false },
         { to: '/platform/audit', label: 'Audit log', icon: ClipboardList, end: false },
       ] },
     ] : [{ label: 'Administration', links: [{ to: '/platform/audit', label: 'Audit log', icon: ClipboardList, end: false }] }]),
@@ -347,6 +349,7 @@ export default function PlatformAdminApp() {
         <Route path="account" element={<PlatformAdminAccount admin={admin} />} />
         <Route path="schools" element={<PlatformAdminSchools admin={admin} />} />
         <Route path="admins" element={admin.role === 'super_admin' ? <PlatformAdmins admin={admin} /> : <Navigate to="/platform" replace />} />
+        <Route path="backups" element={admin.role === 'super_admin' ? <PlatformBackups /> : <Navigate to="/platform" replace />} />
         <Route path="email" element={admin.role === 'super_admin' ? <PlatformEmailSettings admin={admin} /> : <Navigate to="/platform" replace />} />
         <Route path="push" element={admin.role === 'super_admin' ? <PlatformPushNotifications /> : <Navigate to="/platform" replace />} />
         <Route path="newsletter" element={admin.role === 'super_admin' ? <PlatformNewsletter /> : <Navigate to="/platform" replace />} />

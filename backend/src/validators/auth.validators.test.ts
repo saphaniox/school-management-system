@@ -68,6 +68,7 @@ test('sign-in accepts and normalizes new five-character school codes', () => {
   assert.equal(result.success, true);
   if (result.success) assert.equal(result.data.school_code, 'AB2CD');
   assert.equal(signInSchema.safeParse({ school_code: 'ab1cd', email: 'owner@school.com', password: 'valid-password' }).success, false);
+  assert.equal(signInSchema.safeParse({ school_code: '50103', email: 'owner@school.com', password: 'valid-password' }).success, true);
 });
 
 test('sign-in rejects malformed school codes', () => {
@@ -85,7 +86,7 @@ test('school registration accepts international country names and ISO currencies
   const result = registerSchema.safeParse({
     email: 'owner@school.com',
     password: 'valid-password',
-    full_name: 'School Owner',
+    full_name: 'School Director',
     school_name: 'International School',
     country: 'New Zealand',
     currency: 'nzd',
@@ -101,7 +102,7 @@ test('school registration rejects unknown countries and currency codes', () => {
   const result = registerSchema.safeParse({
     email: 'owner@school.com',
     password: 'valid-password',
-    full_name: 'School Owner',
+    full_name: 'School Director',
     school_name: 'International School',
     country: 'Atlantis',
     currency: 'ZZZ',

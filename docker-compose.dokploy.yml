@@ -17,6 +17,9 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-1}
       STORAGE_DIR: /app/private-uploads
       BACKUP_STATUS_DIR: /app/backup-status
+      RESTORE_JOBS_DIR: /app/restore-jobs
+      BACKUP_RESTORE_ENABLED: ${BACKUP_RESTORE_ENABLED:-false}
+      MAX_BACKUP_UPLOAD_GB: ${MAX_BACKUP_UPLOAD_GB:-20}
       BACKUP_S3_URI: ${BACKUP_S3_URI:-}
       S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
@@ -45,6 +48,7 @@ services:
     volumes:
       - private_uploads:/app/private-uploads
       - saptech_backups:/app/backup-status:ro
+      - saptech_restore_jobs:/app/restore-jobs
     depends_on:
       clamav:
         condition: service_started
@@ -75,6 +79,7 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        chown -R 1000:1000 /backups
         echo '0 2 * * * /bin/sh /opt/saptech/backup.sh >> /proc/1/fd/1 2>&1' > /etc/crontabs/root
         crond -f -l 2
     environment:
@@ -97,7 +102,24 @@ services:
       retries: 2
       start_period: 36h
 
+  restore-worker:
+    build:
+      context: .
+      dockerfile: ops/restore-worker.Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the private PostgreSQL server URI}
+      RESTORE_DATABASE_URL: ${RESTORE_DATABASE_URL:-}
+      RESTORE_JOBS_DIR: /app/restore-jobs
+      STORAGE_DIR: /app/private-uploads
+      MAX_BACKUP_EXPANDED_GB: ${MAX_BACKUP_EXPANDED_GB:-100}
+      TENANT_RUNTIME_SECRET: ${TENANT_RUNTIME_SECRET:?Set TENANT_RUNTIME_SECRET}
+    volumes:
+      - private_uploads:/app/private-uploads
+      - saptech_restore_jobs:/app/restore-jobs
+
 volumes:
   private_uploads:
   saptech_backups:
+  saptech_restore_jobs:
   clamav_database:

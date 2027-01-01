@@ -148,7 +148,7 @@ export default function Settings() {
   };
 
   const roleLabel: Record<string, string> = {
-    school_owner: 'School Owner',
+    school_owner: 'School Director',
     school_admin: 'Administrator',
     headteacher: 'Headteacher',
     bursar: 'Bursar',

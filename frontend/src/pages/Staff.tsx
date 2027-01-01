@@ -3,12 +3,14 @@ import { Plus, Search, Users, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { Staff, StaffAccessRequest, StaffAccountRole, StaffAccessStatus } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, PasswordInput, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { PageHeader, PasswordInput, SearchableSelect, SearchableSelectWithOther, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { normalizeOtherOptionValue } from '../lib/other-option';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
 import ProfileImageField from '../components/ProfileImageField';
 import PersonAvatar from '../components/PersonAvatar';
 import { removeDetachedProfileImage } from '../lib/files';
+import { displayRole } from '../lib/role-label';
 
 type AccessMethod = 'temporary_password' | 'email_invitation';
 
@@ -22,6 +24,8 @@ const emptyForm = {
   photo_url: '',
   is_teaching: true,
 };
+const departments = ['Academic', 'Administration', 'Finance', 'Health services', 'Information technology', 'Library', 'Operations', 'Student support'];
+const roleTitles = ['Administrator', 'Bursar', 'Class teacher', 'Counsellor', 'Deputy headteacher', 'Headteacher', 'Librarian', 'Nurse', 'Teaching assistant', 'Teacher'];
 
 export default function StaffPage() {
   const { school, profile } = useAuth();
@@ -43,6 +47,7 @@ export default function StaffPage() {
 
   const canEdit =
     profile?.role === 'school_owner' || profile?.role === 'school_admin' || profile?.role === 'headteacher';
+  const canEditStaffNumbers = profile?.role === 'school_owner' || profile?.role === 'school_admin';
 
   const load = async () => {
     if (!school) return;
@@ -72,6 +77,7 @@ export default function StaffPage() {
     if (!q) return true;
     return (
       s.full_name.toLowerCase().includes(q) ||
+      (s.staff_no ?? '').toLowerCase().includes(q) ||
       (s.department ?? '').toLowerCase().includes(q) ||
       (s.role_title ?? '').toLowerCase().includes(q)
     );
@@ -104,9 +110,9 @@ export default function StaffPage() {
     setSaving(true);
     const payload = {
       full_name: form.full_name,
-      staff_no: form.staff_no || null,
-      department: form.department || null,
-      role_title: form.role_title || null,
+      ...(editing && canEditStaffNumbers ? { staff_no: form.staff_no.trim() || null } : {}),
+      department: normalizeOtherOptionValue(form.department).trim() || null,
+      role_title: normalizeOtherOptionValue(form.role_title).trim() || null,
       phone: form.phone || null,
       email: form.email || null,
       photo_url: form.photo_url || null,
@@ -251,7 +257,7 @@ export default function StaffPage() {
                           if (status?.role) {
                             return (
                               <span className="text-sm">
-                                {status.role.replace('_', ' ')}
+                                {displayRole(status.role)}
                                 {status.must_change_password ? ' (change password required)' : ''}
                               </span>
                             );
@@ -310,30 +316,17 @@ export default function StaffPage() {
           </Field>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Staff number")}>
-              <input
-                className="input"
-                value={form.staff_no}
-                onChange={(e) => setForm({ ...form, staff_no: e.target.value })}
-                placeholder="e.g. STF-001"
-              />
+              {editing && canEditStaffNumbers
+                ? <input className="input" value={form.staff_no} onChange={(e) => setForm({ ...form, staff_no: e.target.value })} placeholder="e.g. STF-0001" />
+                : <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{editing ? editing.staff_no ?? '—' : 'Generated automatically when saved'}{editing && !canEditStaffNumbers ? ' · Only a school director or admin can change this' : ''}</p>}
             </Field>
             <Field label={translateCurrent("Department")}>
-              <input
-                className="input"
-                value={form.department}
-                onChange={(e) => setForm({ ...form, department: e.target.value })}
-                placeholder="e.g. Sciences"
-              />
+              <SearchableSelectWithOther className="input" value={form.department} options={departments.map((department) => ({ value: department, label: department }))} onChange={(value) => setForm({ ...form, department: value })} otherPlaceholder="Enter a department" />
             </Field>
           </div>
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <Field label={translateCurrent("Role title")}>
-              <input
-                className="input"
-                value={form.role_title}
-                onChange={(e) => setForm({ ...form, role_title: e.target.value })}
-                placeholder="e.g. Maths Teacher"
-              />
+              <SearchableSelectWithOther className="input" value={form.role_title} options={roleTitles.map((roleTitle) => ({ value: roleTitle, label: roleTitle }))} onChange={(value) => setForm({ ...form, role_title: value })} otherPlaceholder="Enter a role title" />
             </Field>
             <Field label={translateCurrent("Type")}>
               <SearchableSelect className="input" value={form.is_teaching ? 'teaching' : 'non'} options={[

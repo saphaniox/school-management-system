@@ -31,13 +31,25 @@ import {
   requirePlatformSuperAdmin,
 } from '../middleware/authenticate-platform-admin.js';
 import { requireTrustedOrigin } from '../middleware/require-origin.js';
+import {
+  backupInformation,
+  downloadLatestPlatformBackup,
+  platformRestoreJobStatus,
+  queuePlatformRestore,
+  requirePlatformRestoreEnabled,
+  receivePlatformBackupUpload,
+} from '../controllers/platform-backup.controller.js';
 
 const routes = Router();
 const pushSendLimiter = rateLimit({ windowMs: 60_000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false });
 const newsletterSendLimiter = rateLimit({ windowMs: 5 * 60_000, limit: 1, standardHeaders: 'draft-8', legacyHeaders: false });
+routes.get('/backups/jobs/:id', platformRestoreJobStatus);
 routes.use(authenticatePlatformAdmin, requirePlatformAdminPasswordChanged);
 
 routes.get('/overview', overview);
+routes.get('/backups', requirePlatformSuperAdmin, backupInformation);
+routes.get('/backups/latest', requirePlatformSuperAdmin, downloadLatestPlatformBackup);
+routes.post('/backups/restore', requirePlatformSuperAdmin, requirePlatformRestoreEnabled, receivePlatformBackupUpload, queuePlatformRestore);
 routes.get('/system-health', requirePlatformSuperAdmin, systemHealth);
 routes.get('/upload-scanning', requirePlatformSuperAdmin, uploadScanningSettings);
 routes.patch('/upload-scanning', requirePlatformSuperAdmin, updateUploadScanningSettings);

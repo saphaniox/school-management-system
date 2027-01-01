@@ -35,7 +35,7 @@ psql "$(database_url "$DATABASE_URL" "$registry_name")" --no-psqlrc --tuples-onl
 while IFS='|' read -r school_id source_database; do
   [ -n "$school_id" ] || continue
   printf '%s\n' "$school_id" | grep -Eq '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$' || { echo "Invalid tenant ID from restored registry" >&2; exit 1; }
-  printf '%s\n' "$source_database" | grep -Eq '^school_[a-f0-9]{32}$' || { echo "Invalid tenant database name from restored registry" >&2; exit 1; }
+  printf '%s\n' "$source_database" | grep -Eq '^school_([a-z0-9_]{1,20}_)?[a-f0-9]{32}$' || { echo "Invalid tenant database name from restored registry" >&2; exit 1; }
   dump="$RESTORE_FROM/databases/$source_database.dump"
   [ -f "$dump" ] || { echo "Missing dump for $source_database" >&2; exit 1; }
   temp_database="${prefix}_$(printf '%s' "$school_id" | tr -d '-')"
