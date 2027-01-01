@@ -20,21 +20,44 @@ function decodePushKey(value: string) {
 function VisitorPushOptIn() {
   const [supported, setSupported] = useState(false);
   const [enabled, setEnabled] = useState(false);
-  const [promptOpen, setPromptOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
     setSupported(true);
-    void navigator.serviceWorker.ready.then(async (registration) => {
-      const subscription = await registration.pushManager.getSubscription();
-      setEnabled(Boolean(subscription));
-      if (subscription || Notification.permission === 'denied') return;
-      const dismissedAt = Number(window.localStorage.getItem('saptech-visitor-push-dismissed-at') ?? 0);
-      if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return;
-      window.setTimeout(() => setPromptOpen(true), 1200);
-    }).catch(() => undefined);
+    let active = true;
+    void (async () => {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+        // A granted browser permission should not cause another opt-in prompt.
+        // Restore the app subscription quietly when the browser has permission.
+        if (!subscription && Notification.permission === 'granted') {
+          const key = await api.notifications.pushKey();
+          if (key.configured && key.public_key) {
+            subscription = await registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: decodePushKey(key.public_key),
+            });
+          }
+        }
+        if (subscription) {
+          const value = subscription.toJSON();
+          if (value.keys?.p256dh && value.keys.auth) {
+            await api.notifications.subscribeVisitor({
+              endpoint: subscription.endpoint,
+              expirationTime: subscription.expirationTime,
+              keys: { p256dh: value.keys.p256dh, auth: value.keys.auth },
+            });
+            if (active) setEnabled(true);
+          }
+        }
+      } catch {
+        // Keep the one header control available so the visitor can retry.
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   const enable = async () => {
@@ -46,12 +69,11 @@ function VisitorPushOptIn() {
       if (permission !== 'granted') throw new Error('Notifications were not enabled in your browser.');
       const key = await api.notifications.pushKey();
       if (!key.configured || !key.public_key) throw new Error('Browser notifications are not configured yet.');
-      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodePushKey(key.public_key) });
+      const subscription = await registration.pushManager.getSubscription() ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodePushKey(key.public_key) });
       const value = subscription.toJSON();
       if (!value.keys?.p256dh || !value.keys.auth) throw new Error('The browser did not provide valid push keys.');
       await api.notifications.subscribeVisitor({ endpoint: subscription.endpoint, expirationTime: subscription.expirationTime, keys: { p256dh: value.keys.p256dh, auth: value.keys.auth } });
       setEnabled(true);
-      setPromptOpen(false);
       setMessage('Browser notifications are enabled.');
     } catch (cause) {
       setMessage(errorMessage(cause, 'Could not update notification settings.'));
@@ -60,22 +82,22 @@ function VisitorPushOptIn() {
     }
   };
 
-  const dismiss = () => {
-    window.localStorage.setItem('saptech-visitor-push-dismissed-at', String(Date.now()));
-    setPromptOpen(false);
-  };
-  if (!supported || (!promptOpen && !message)) return null;
-  return <div className="fixed inset-x-3 bottom-4 z-50 mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900 sm:inset-x-auto sm:right-5 sm:bottom-5" role={promptOpen ? 'dialog' : 'status'} aria-labelledby={promptOpen ? 'visitor-push-title' : undefined}>
-    {promptOpen && !enabled ? <>
-      <h2 id="visitor-push-title" className="text-sm font-semibold text-slate-900 dark:text-white">Enable browser notifications?</h2>
-      <p className="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">Choose whether SapSMS can show browser notifications on this device.</p>
-      {message && <p className="mt-2 text-sm text-red-700 dark:text-red-300">{message}</p>}
-      <div className="mt-4 flex justify-end gap-2">
-        <button type="button" className="btn-secondary" disabled={busy} onClick={dismiss}>Not now</button>
-        <button type="button" className="btn-primary" disabled={busy} onClick={() => void enable()}>{busy ? 'Enabling...' : 'Enable notifications'}</button>
-      </div>
-    </> : <div className="flex items-start justify-between gap-3"><p className="text-sm text-slate-700 dark:text-slate-200">{message}</p><button type="button" className="text-sm font-medium text-primary-700 dark:text-primary-300" onClick={() => setMessage('')}>Dismiss</button></div>}
-  </div>;
+  if (!supported || enabled || Notification.permission === 'denied') return null;
+  return <>
+    <button
+      type="button"
+      onClick={() => void enable()}
+      disabled={busy}
+      title={message || 'Enable browser notifications'}
+      aria-label={busy ? 'Enabling browser notifications' : 'Enable browser notifications'}
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-primary-700 hover:text-primary-800 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300 sm:w-auto sm:gap-2 sm:px-3"
+    >
+      <Bell className="h-4 w-4" aria-hidden="true" />
+      <span className="hidden text-xs font-semibold sm:inline">{busy ? 'Saving...' : 'Alerts'}</span>
+      <span className="sr-only">{busy ? 'Enabling browser notifications' : 'Enable browser notifications'}</span>
+    </button>
+    {message && <span role="status" className="sr-only">{message}</span>}
+  </>;
 }
 function NewsletterSignup() {
   const [email, setEmail] = useState('');
@@ -198,6 +220,7 @@ export default function LandingPage() {
             <button onClick={() => scrollTo('security')} className="hover:text-primary-800 dark:hover:text-primary-300">Data and access</button>
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <VisitorPushOptIn />
             <Link to="/login" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 min-[400px]:inline-flex">Sign in</Link>
             <Link to="/register" className="inline-flex items-center gap-1.5 rounded-lg bg-primary-800 px-3 py-2.5 text-xs font-semibold text-white hover:bg-primary-900 sm:gap-2 sm:px-4 sm:text-sm">Create school account <ArrowRight className="h-4 w-4" /></Link>
             <ThemeToggle />
@@ -216,7 +239,6 @@ export default function LandingPage() {
             <button onClick={() => scrollTo('features')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-primary-700 hover:text-primary-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">Explore the features <ArrowDown className="h-4 w-4" /></button>
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">Already have a school account? <Link to="/login" className="font-semibold text-primary-800 underline-offset-4 hover:underline dark:text-primary-300">Sign in here</Link>.</p>
-          <VisitorPushOptIn />
           <div className="mt-8 grid gap-3 border-t border-slate-200 pt-5 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300 min-[460px]:grid-cols-2">
             <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary-700" /> Separate school accounts</span>
             <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary-700" /> Role based staff access</span>
