@@ -245,8 +245,8 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                 className={inputClass}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'signin' ? 'Enter your password' : 'Create a password (12 characters minimum)'}
-                minLength={12}
+                placeholder={mode === 'signin' ? 'Enter your password' : 'Create a password (4 characters minimum)'}
+                minLength={mode === 'signin' ? undefined : 4}
                 required
               />
             </div>

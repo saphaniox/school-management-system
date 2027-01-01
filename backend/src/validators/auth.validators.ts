@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isSupportedCountry, isSupportedCurrency, isSupportedTimeZone, supportedLanguages } from '../utils/regional-data.js';
 
-const password = z.string().min(12).max(128);
+const password = z.string().min(4).max(128);
 const email = z.string().trim().email().max(254).transform((value) => value.toLowerCase());
 export const languagePreferenceSchema = z.object({
   preferred_language: z.enum(supportedLanguages),
@@ -21,7 +21,7 @@ export const requestPasswordResetSchema = z.object({
 export const completePasswordResetSchema = z.object({
   school_code: z.string().trim().regex(/^(?:[A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})$/).transform((value) => value.toUpperCase()),
   token: z.string().regex(/^[A-Za-z0-9_-]{40,64}$/),
-  password: z.string().min(12).max(128),
+  password: z.string().min(4).max(128),
 }).strict();
 
 export const registerSchema = z.object({

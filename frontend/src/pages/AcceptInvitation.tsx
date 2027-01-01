@@ -51,7 +51,7 @@ export default function AcceptInvitation() {
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">{translateCurrent("Accept your staff invitation")}</h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Create a password of at least 12 characters. This link can be used once and expires after 48 hours.
+            Create a password of at least 4 characters. This link can be used once and expires after 48 hours.
           </p>
         </div>
         {error && <ErrorNote message={error} />}
@@ -61,8 +61,8 @@ export default function AcceptInvitation() {
             className="input mt-1"
             type="password"
             autoComplete="new-password"
-            placeholder="Create a password (12 characters minimum)"
-            minLength={12}
+            placeholder="Create a password (4 characters minimum)"
+            minLength={4}
             maxLength={128}
             required
             disabled={!token || !schoolCode}
@@ -77,7 +77,7 @@ export default function AcceptInvitation() {
             type="password"
             autoComplete="new-password"
             placeholder="Enter the new password again"
-            minLength={12}
+            minLength={4}
             maxLength={128}
             required
             disabled={!token || !schoolCode}

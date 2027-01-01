@@ -131,12 +131,12 @@ function ChangePlatformAdminPassword({
             <input className="input mt-1.5" type="password" autoComplete="current-password" placeholder="Enter your current password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
           </label>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-            New password (at least 12 characters)
-            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Create a new password (12 characters minimum)" minLength={12} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
+            New password (at least 4 characters)
+            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Create a new password (4 characters minimum)" minLength={4} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
           </label>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Confirm new password
-            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Enter the new password again" minLength={12} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Enter the new password again" minLength={4} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
           </label>
           <div className="flex gap-3">
             <button type="submit" className="btn-primary flex-1" disabled={busy}>

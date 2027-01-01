@@ -11,13 +11,13 @@ export const platformAdminLoginSchema = z.object({
 
 export const changePlatformAdminPasswordSchema = z.object({
   current_password: z.string().min(1).max(128),
-  new_password: z.string().min(12).max(128),
+  new_password: z.string().min(4).max(128),
 }).strict();
 
 export const createPlatformAdminSchema = z.object({
   email,
   full_name: z.string().trim().min(1).max(160),
-  password: z.string().min(12).max(128),
+  password: z.string().min(4).max(128),
   role: z.enum(['super_admin', 'support_admin']),
 }).strict();
 
@@ -46,5 +46,5 @@ export const updatePlatformAdminStatusSchema = z.object({
 }).strict();
 
 export const resetPlatformAdminPasswordSchema = z.object({
-  password: z.string().min(12).max(128),
+  password: z.string().min(4).max(128),
 }).strict();

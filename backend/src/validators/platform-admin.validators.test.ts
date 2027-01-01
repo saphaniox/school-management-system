@@ -38,9 +38,9 @@ test('platform admin creation requires a strong initial password and valid role'
   assert.equal(createPlatformAdminSchema.safeParse({ ...input, role: 'school_owner' }).success, false);
 });
 
-test('platform admin password reset requires 12 or more characters', () => {
-  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: '123456789012' }).success, true);
-  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: '12345678901' }).success, false);
+test('platform admin password reset requires 4 or more characters', () => {
+  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: '1234' }).success, true);
+  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: '123' }).success, false);
 });
 
 test('platform school filters default safely and reject oversized pages', () => {
