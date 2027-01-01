@@ -30,7 +30,7 @@ export default function ProfileImageField({
 
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label} <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span></label>
       <div className="flex items-center gap-4">
         <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
           {value ? <img src={value} alt={`${label} preview`} className="h-full w-full object-cover" /> : <span className="text-xs text-slate-400">No image</span>}

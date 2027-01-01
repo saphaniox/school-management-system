@@ -57,8 +57,8 @@ export default function Library() {
     </div>
     {canManage && <div className="mb-5 grid gap-5 xl:grid-cols-2">
       <form className="card space-y-4 p-5" onSubmit={(event) => void checkout(event)}><div><h2 className="font-semibold">Check out a book</h2><p className="mt-1 text-sm text-slate-500">Only active students and available copies can be selected.</p></div>
-        <Field label="Book"><SearchableSelect className="input" value={issueBookId} options={[{ value: '', label: 'Select an available book' }, ...activeBooks.map((book) => ({ value: book.id, label: `${book.title} · ${book.available_copies} available` }))]} onChange={setIssueBookId} /></Field>
-        <Field label="Student"><SearchableSelect className="input" value={issueStudentId} options={[{ value: '', label: 'Select a student' }, ...students.map((student) => ({ value: student.id, label: `${student.first_name} ${student.last_name}${student.admission_no ? ` · ${student.admission_no}` : ''}` }))]} onChange={setIssueStudentId} /></Field>
+        <Field label="Book" required><SearchableSelect className="input" value={issueBookId} options={[{ value: '', label: 'Select an available book' }, ...activeBooks.map((book) => ({ value: book.id, label: `${book.title} · ${book.available_copies} available` }))]} onChange={setIssueBookId} /></Field>
+        <Field label="Student" required><SearchableSelect className="input" value={issueStudentId} options={[{ value: '', label: 'Select a student' }, ...students.map((student) => ({ value: student.id, label: `${student.first_name} ${student.last_name}${student.admission_no ? ` · ${student.admission_no}` : ''}` }))]} onChange={setIssueStudentId} /></Field>
         <Field label="Due date (optional; uses the library loan period by default)"><input className="input" type="date" min={today} value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></Field>
         <button className="btn-primary" disabled={busy || !issueBookId || !issueStudentId}>{busy ? <Spinner /> : <Check className="h-4 w-4" />}Record checkout</button>
       </form>

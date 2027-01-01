@@ -347,13 +347,19 @@ export function Field({
   label,
   children,
   id,
+  required: requiredOverride,
 }: {
   label: string;
   children: React.ReactNode;
   id?: string;
+  required?: boolean;
 }) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
+  const childElements = Children.toArray(children).filter((child) => isValidElement(child));
+  const required = requiredOverride ?? childElements.some((child) =>
+    isValidElement<{ required?: boolean }>(child) && child.props.required === true
+  );
   const controls = Children.map(children, (child) =>
     isValidElement<{ id?: string }>(child) &&
     (child.type === 'input' || child.type === 'select' || child.type === 'textarea' || child.type === SearchableSelect)
@@ -362,7 +368,9 @@ export function Field({
   );
   return (
     <div>
-      <label htmlFor={controlId} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{translateCurrent(label)}</label>
+      <label htmlFor={controlId} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+        {translateCurrent(label)}{!required && !label.toLowerCase().includes('(optional)') && <span className="ml-1 font-normal text-slate-500 dark:text-slate-400">(optional)</span>}
+      </label>
       {controls}
     </div>
   );
