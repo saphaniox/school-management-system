@@ -12,6 +12,7 @@ import {
   Megaphone,
   Settings,
   Database,
+  Bell,
   LogOut,
   Sun,
   Moon,
@@ -36,6 +37,7 @@ const navItems = [
   { to: '/announcements', label: 'Announcements', icon: Megaphone },
   { to: '/settings', label: 'Settings', icon: Settings, roles: ['school_owner', 'school_admin'] },
   { to: '/school-data', label: 'School data & activity', icon: Database, roles: ['school_owner', 'school_admin'] },
+  { to: '/notifications', label: 'Notifications', icon: Bell },
 ];
 
 export default function AppLayout() {

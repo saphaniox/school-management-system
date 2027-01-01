@@ -16,6 +16,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { requireTrustedOrigin } from './middleware/require-origin.js';
 import { registryPool } from './database/registry-pool.js';
 import { receiveEmailWebhook } from './controllers/email-webhook.controller.js';
+import notificationsRoutes from './routes/notifications.routes.js';
 
 const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
@@ -61,6 +62,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/platform-auth', platformAdminAuthRoutes);
 app.use('/api/platform', platformAdminRoutes);
 app.use('/api/portal', studentPortalRoutes);
+app.use('/api/notifications', notificationsRoutes);
 app.use('/api/schools', schoolRoutes);
 app.use('/api', academicRoutes);
 app.use('/api/files', fileRoutes);

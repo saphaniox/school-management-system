@@ -9,6 +9,34 @@ import { recordEmailFailure, recordEmailSubmission } from '../models/email-deliv
 type EmailMessage = { to: string; subject: string; html: string; text: string; preview: string };
 type Person = { email: string; fullName: string; schoolName?: string };
 
+export const EMAIL_TEMPLATE_CATALOG = [
+  { id: 'staff_invitation', name: 'Staff account invitation' },
+  { id: 'password_reset', name: 'Password reset' },
+  { id: 'school_welcome', name: 'School welcome' },
+  { id: 'account_ready', name: 'Account activated' },
+  { id: 'password_changed', name: 'Password changed' },
+  { id: 'portal_invitation', name: 'Parent or student portal invitation' },
+  { id: 'attendance_notice', name: 'Attendance update' },
+  { id: 'invoice_notice', name: 'New fee statement' },
+  { id: 'payment_receipt', name: 'Payment receipt' },
+  { id: 'announcement_notice', name: 'School announcement' },
+  { id: 'term_starting', name: 'Academic term starting' },
+  { id: 'term_ending', name: 'Academic term ending' },
+  { id: 'exam_schedule', name: 'Exam schedule' },
+  { id: 'exam_reminder', name: 'Upcoming exam reminder' },
+  { id: 'results_published', name: 'Results published' },
+  { id: 'report_card_ready', name: 'Report card available' },
+  { id: 'fee_reminder', name: 'Upcoming fee due date' },
+  { id: 'overdue_fee', name: 'Overdue fee balance' },
+  { id: 'class_change', name: 'Student class change' },
+  { id: 'parent_meeting_invitation', name: 'Parent meeting invitation' },
+  { id: 'parent_meeting_reminder', name: 'Parent meeting reminder' },
+  { id: 'school_closure', name: 'School closure notice' },
+  { id: 'school_reopening', name: 'School reopening notice' },
+  { id: 'profile_updated', name: 'Account profile updated' },
+  { id: 'data_export_ready', name: 'School data export ready' },
+] as const;
+
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 
 function renderEmail(message: EmailMessage) {
@@ -327,4 +355,87 @@ export async function sendAnnouncementNotice(input: Person & { title: string; bo
     paragraphs: [input.title, input.body],
     buttonLabel: 'Open family portal', buttonUrl: env.CLIENT_URL,
   }), [`Hello ${input.fullName},`, input.title, input.body, `Open the family portal: ${env.CLIENT_URL}`], input.email));
+}
+
+function preparedNotice(input: Person & {
+  subject: string;
+  preview: string;
+  paragraphs: string[];
+  buttonLabel?: string;
+  buttonUrl?: string;
+  detail?: string;
+}) {
+  return message(input.subject, input.preview, actionEmail({
+    subject: input.subject,
+    preview: input.preview,
+    greeting: `Hello ${input.fullName},`,
+    paragraphs: input.paragraphs,
+    ...(input.buttonLabel && input.buttonUrl ? { buttonLabel: input.buttonLabel, buttonUrl: input.buttonUrl } : {}),
+    ...(input.detail ? { detail: input.detail } : {}),
+  }), [
+    `Hello ${input.fullName},`,
+    ...input.paragraphs,
+    ...(input.detail ? [input.detail] : []),
+    ...(input.buttonUrl ? [`Open Saptech: ${input.buttonUrl}`] : []),
+  ], input.email);
+}
+
+export async function sendTermStartingNotice(input: Person & { termName: string; startDate: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `${input.termName} begins soon`, preview: `The new academic term begins ${input.startDate}.`, paragraphs: [`${input.termName} at ${input.schoolName ?? 'your school'} is scheduled to begin on ${input.startDate}.`, 'Please contact the school office if you need the updated calendar or term information.'], buttonLabel: 'Open school portal', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendTermEndingNotice(input: Person & { termName: string; endDate: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `${input.termName} is nearing its end`, preview: `The current academic term ends ${input.endDate}.`, paragraphs: [`${input.termName} at ${input.schoolName ?? 'your school'} is scheduled to end on ${input.endDate}.`, 'Please check with the school for assessment dates, report availability, and next-term arrangements.'], buttonLabel: 'Open school portal', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendExamScheduleNotice(input: Person & { examName: string; examDate: string; studentName?: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Exam schedule: ${input.examName}`, preview: `${input.examName} is scheduled for ${input.examDate}.`, paragraphs: [`${input.examName} at ${input.schoolName ?? 'your school'} is scheduled for ${input.examDate}.`, ...(input.studentName ? [`This schedule applies to ${input.studentName}.`] : []), 'Please contact the school if you need clarification about the exam timetable.'], buttonLabel: 'View school information', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendExamReminder(input: Person & { examName: string; examDate: string; studentName?: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Reminder: ${input.examName}`, preview: `${input.examName} is coming up on ${input.examDate}.`, paragraphs: [`This is a reminder that ${input.examName} is scheduled for ${input.examDate}.`, ...(input.studentName ? [`The exam is for ${input.studentName}.`] : []), 'Please check the school timetable for the latest details.'], buttonLabel: 'View timetable', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendResultsPublishedNotice(input: Person & { assessmentName: string; studentName: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Results are available for ${input.studentName}`, preview: `${input.assessmentName} results are now available in the school portal.`, paragraphs: [`Results for ${input.assessmentName} are now available for ${input.studentName}.`, 'Sign in to the school portal to review the information shared with your account. Contact the school if you have questions.'], buttonLabel: 'View results', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendReportCardReadyNotice(input: Person & { studentName: string; termName: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Report card available for ${input.studentName}`, preview: `The ${input.termName} report card is ready to view.`, paragraphs: [`The ${input.termName} report card for ${input.studentName} is now available.`, 'Sign in to the school portal to review the report shared with your account. Contact the school if you need assistance.'], buttonLabel: 'Open school portal', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendFeeReminder(input: Person & { studentName: string; amount: string; currency: string; dueDate: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Upcoming fee due date for ${input.studentName}`, preview: `A balance of ${input.amount} ${input.currency} is due ${input.dueDate}.`, paragraphs: [`A school fee balance for ${input.studentName} is due on ${input.dueDate}.`, 'Review the statement in the family portal or contact the school bursar if you need help.'], detail: `Balance: ${input.amount} ${input.currency}`, buttonLabel: 'Review fee statement', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendOverdueFeeNotice(input: Person & { studentName: string; amount: string; currency: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Fee balance follow-up for ${input.studentName}`, preview: `The school portal shows an outstanding balance of ${input.amount} ${input.currency}.`, paragraphs: [`The school portal currently shows an outstanding fee balance for ${input.studentName}.`, 'Please review the statement and contact the school bursar if a payment has already been made or you need to discuss the balance.'], detail: `Outstanding balance: ${input.amount} ${input.currency}`, buttonLabel: 'Review fee statement', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendClassChangeNotice(input: Person & { studentName: string; className: string; effectiveDate: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Class information updated for ${input.studentName}`, preview: `${input.studentName} is listed in ${input.className} from ${input.effectiveDate}.`, paragraphs: [`The school updated ${input.studentName}'s class assignment to ${input.className}, effective ${input.effectiveDate}.`, 'Contact the school office if you believe this information needs correction.'], buttonLabel: 'Open school portal', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendParentMeetingInvitation(input: Person & { meetingDate: string; location: string; studentName?: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Meeting invitation from ${input.schoolName ?? 'your school'}`, preview: `A school meeting is planned for ${input.meetingDate}.`, paragraphs: [`${input.schoolName ?? 'Your school'} invites you to a meeting on ${input.meetingDate}.`, `Location or joining details: ${input.location}`, ...(input.studentName ? [`The meeting concerns ${input.studentName}.`] : []), 'Please contact the school to confirm attendance or request another time.'], buttonLabel: 'Contact the school', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendParentMeetingReminder(input: Person & { meetingDate: string; location: string; studentName?: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Reminder: school meeting on ${input.meetingDate}`, preview: `Your school meeting is scheduled for ${input.meetingDate}.`, paragraphs: [`This is a reminder of your meeting with ${input.schoolName ?? 'the school'} on ${input.meetingDate}.`, `Location or joining details: ${input.location}`, ...(input.studentName ? [`The meeting concerns ${input.studentName}.`] : []), 'Contact the school if you need to change the arrangement.'], buttonLabel: 'Open school portal', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendSchoolClosureNotice(input: Person & { closureDate: string; reason: string; reopeningDate?: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `School closure notice: ${input.schoolName ?? 'school'}`, preview: `${input.schoolName ?? 'The school'} will be closed from ${input.closureDate}.`, paragraphs: [`${input.schoolName ?? 'The school'} will be closed from ${input.closureDate}.`, `Reason: ${input.reason}`, ...(input.reopeningDate ? [`The current planned reopening date is ${input.reopeningDate}.`] : []), 'Please follow any further updates sent by the school.'], buttonLabel: 'View school updates', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendSchoolReopeningNotice(input: Person & { reopeningDate: string; details?: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `${input.schoolName ?? 'School'} reopening update`, preview: `School is scheduled to reopen on ${input.reopeningDate}.`, paragraphs: [`${input.schoolName ?? 'The school'} is scheduled to reopen on ${input.reopeningDate}.`, ...(input.details ? [input.details] : []), 'Please contact the school office if you have questions about the return schedule.'], buttonLabel: 'View school updates', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendProfileUpdatedNotice(input: Person & { changedDetails: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: 'Your Saptech profile was updated', preview: 'A school administrator updated profile details on your account.', paragraphs: [`A school administrator updated profile information for your Saptech account${input.schoolName ? ` at ${input.schoolName}` : ''}.`, `Updated details: ${input.changedDetails}`, 'Contact your school administrator if you did not expect this change.'], buttonLabel: 'Open Saptech', buttonUrl: env.CLIENT_URL }));
+}
+
+export async function sendDataExportReadyNotice(input: Person & { downloadUrl: string; expiresAt?: string }) {
+  await sendOptionalEmail(preparedNotice({ ...input, subject: 'Your school data export is ready', preview: 'The requested school data export is ready to download.', paragraphs: ['The school data export you requested is ready.', ...(input.expiresAt ? [`The download link is available until ${input.expiresAt}.`] : []), 'Keep the downloaded file secure because it contains school information.'], buttonLabel: 'Download export', buttonUrl: input.downloadUrl }));
 }

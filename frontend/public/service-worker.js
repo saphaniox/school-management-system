@@ -13,6 +13,34 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+self.addEventListener('push', (event) => {
+  let message = {};
+  try { message = event.data ? event.data.json() : {}; } catch { message = {}; }
+  const title = typeof message.title === 'string' && message.title ? message.title : 'Saptech update';
+  const options = {
+    body: typeof message.body === 'string' ? message.body : '',
+    icon: '/pwa-192.png',
+    badge: '/pwa-192.png',
+    data: { url: typeof message.url === 'string' ? message.url : '/' },
+    tag: 'saptech-update',
+    renotify: false,
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const requested = event.notification.data && typeof event.notification.data.url === 'string'
+    ? new URL(event.notification.data.url, self.location.origin)
+    : new URL('/', self.location.origin);
+  const destination = requested.origin === self.location.origin ? requested.href : self.location.origin;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    const existing = clients.find((client) => client.url.startsWith(self.location.origin));
+    if (existing) return existing.navigate(destination).then(() => existing.focus());
+    return self.clients.openWindow(destination);
+  }));
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);

@@ -24,6 +24,9 @@ import {
 } from '../validators/platform-admin.validators.js';
 import { updatePlatformEmailSettingsSchema } from '../validators/platform-email-settings.validators.js';
 import { getPlatformEmailSettings, updatePlatformEmailSettings } from '../services/platform-email-settings.service.js';
+import { listPushCampaigns, sendPushCampaign } from '../services/notifications.service.js';
+import { sendPushCampaignSchema } from '../validators/web-push.validators.js';
+import { EMAIL_TEMPLATE_CATALOG } from '../services/email.service.js';
 
 export const overview: RequestHandler = async (req, res) => {
   if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
@@ -88,6 +91,10 @@ export const emailSettings: RequestHandler = async (_req, res) => {
   res.json(await getPlatformEmailSettings());
 };
 
+export const emailTemplates: RequestHandler = (_req, res) => {
+  res.json(EMAIL_TEMPLATE_CATALOG);
+};
+
 export const updateEmailSettings: RequestHandler = async (req, res) => {
   const selection = updatePlatformEmailSettingsSchema.parse(req.body);
   res.json(await updatePlatformEmailSettings(req.platformAdmin, selection));
@@ -100,4 +107,20 @@ export const emailDeliveryLog: RequestHandler = async (req, res) => {
     throw new HttpError(400, 'Invalid page or page size.');
   }
   res.json(await listEmailDeliveries(page, limit));
+};
+
+export const pushCampaigns: RequestHandler = async (_req, res) => {
+  res.json(await listPushCampaigns());
+};
+
+export const sendPush: RequestHandler = async (req, res) => {
+  if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
+  const input = sendPushCampaignSchema.parse(req.body);
+  res.status(202).json(await sendPushCampaign(req.platformAdmin.id, {
+    title: input.title,
+    body: input.body,
+    url: input.url,
+    target_audience: input.target_audience,
+    ...(input.school_code ? { school_code: input.school_code } : {}),
+  }));
 };

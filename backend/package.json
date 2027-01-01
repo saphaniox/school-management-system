@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "db:migrate": "tsx src/database/migrate.ts",
     "platform-admin:bootstrap": "node dist/database/bootstrap-platform-admin.js",
+    "push:keys": "tsx src/database/generate-vapid-keys.ts",
     "test": "tsx --test src/**/*.test.ts"
   },
   "dependencies": {

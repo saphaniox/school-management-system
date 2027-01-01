@@ -1,11 +1,15 @@
 import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import {
   auditLog,
   emailSettings,
+  emailTemplates,
   createAdmin,
   getSchool,
   listAdmins,
   emailDeliveryLog,
+  pushCampaigns,
+  sendPush,
   listSchools,
   overview,
   resetAdminPassword,
@@ -20,6 +24,7 @@ import {
 } from '../middleware/authenticate-platform-admin.js';
 
 const routes = Router();
+const pushSendLimiter = rateLimit({ windowMs: 60_000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false });
 routes.use(authenticatePlatformAdmin, requirePlatformAdminPasswordChanged);
 
 routes.get('/overview', overview);
@@ -31,8 +36,11 @@ routes.post('/admins', requirePlatformSuperAdmin, createAdmin);
 routes.patch('/admins/:id/status', requirePlatformSuperAdmin, updateAdminStatus);
 routes.patch('/admins/:id/password', requirePlatformSuperAdmin, resetAdminPassword);
 routes.get('/email-settings', requirePlatformSuperAdmin, emailSettings);
+routes.get('/email-templates', requirePlatformSuperAdmin, emailTemplates);
 routes.patch('/email-settings', requirePlatformSuperAdmin, updateEmailSettings);
 routes.get('/email-deliveries', requirePlatformSuperAdmin, emailDeliveryLog);
+routes.get('/push/campaigns', requirePlatformSuperAdmin, pushCampaigns);
+routes.post('/push/send', requirePlatformSuperAdmin, pushSendLimiter, sendPush);
 routes.get('/audit', auditLog);
 
 export default routes;

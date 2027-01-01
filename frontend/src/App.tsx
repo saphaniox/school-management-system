@@ -27,6 +27,7 @@ const PrivacyNotice = lazy(() => import('./pages/PrivacyNotice'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
 const SchoolData = lazy(() => import('./pages/SchoolData'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
+const NotificationSettings = lazy(() => import('./pages/NotificationSettings'));
 
 function ProtectedApp() {
   const { profile, loading } = useAuth();
@@ -54,7 +55,12 @@ function ProtectedApp() {
     );
   }
   if (profile.must_change_password) return <ChangePassword />;
-  if (profile.role === 'parent' || profile.role === 'student') return <StudentPortal />;
+  if (profile.role === 'parent' || profile.role === 'student') return (
+    <Routes>
+      <Route path="/notifications" element={<NotificationSettings />} />
+      <Route path="*" element={<StudentPortal />} />
+    </Routes>
+  );
 
   return (
     <Routes>
@@ -70,6 +76,7 @@ function ProtectedApp() {
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/settings" element={['school_owner', 'school_admin'].includes(profile.role) ? <Settings /> : <Navigate to="/" replace />} />
         <Route path="/school-data" element={['school_owner', 'school_admin'].includes(profile.role) ? <SchoolData /> : <Navigate to="/" replace />} />
+        <Route path="/notifications" element={<NotificationSettings />} />
         <Route path="/privacy" element={<PrivacyNotice />} />
         <Route path="/legal/terms" element={<TermsOfService />} />
         <Route path="/support" element={<SupportPage />} />

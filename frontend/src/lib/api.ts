@@ -49,6 +49,12 @@ export interface ResourcePage<T> {
   pageSize: number;
 }
 
+export interface PushSubscriptionInput {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys: { p256dh: string; auth: string };
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
@@ -190,6 +196,7 @@ export const api = {
         body: JSON.stringify({ password }),
       }),
     emailSettings: () => request<PlatformEmailSettings>('/platform/email-settings'),
+    emailTemplates: () => request<Array<{ id: string; name: string }>>('/platform/email-templates'),
     updateEmailSettings: (primary_provider: EmailProvider, fallback_provider: Exclude<EmailProvider, 'disabled'> | null) =>
       request<PlatformEmailSettings>('/platform/email-settings', {
         method: 'PATCH',
@@ -198,6 +205,14 @@ export const api = {
     emailDeliveries: (page = 1) => request<ResourcePage<{
       provider: string; status: string; created_at: string; updated_at: string;
     }>>(`/platform/email-deliveries${queryString({ page, limit: 50 })}`),
+    pushCampaigns: () => request<Array<{
+      id: string; title: string; body: string; target_audience: string; school_code: string | null;
+      sent_count: number; failed_count: number; expired_count: number; created_at: string;
+    }>>('/platform/push/campaigns'),
+    sendPush: (input: { title: string; body: string; url: string; target_audience: string; school_code?: string }) =>
+      request<{ id: string; attempted: number; sent: number; failed: number; expired: number; target_audience: string; school_code: string | null; created_at: string }>('/platform/push/send', {
+        method: 'POST', body: JSON.stringify(input),
+      }),
     audit: (filters: Record<string, string | number | undefined> = {}) =>
       request<ResourcePage<PlatformAuditEvent>>(`/platform/audit${queryString(filters)}`),
   },
@@ -307,6 +322,11 @@ export const api = {
       body: JSON.stringify(input),
     }),
   studentPortal: () => request<StudentPortalSummary>('/portal/me'),
+  notifications: {
+    pushKey: () => request<{ configured: boolean; public_key: string | null }>('/notifications/push/key'),
+    subscribe: (input: PushSubscriptionInput) => request<void>('/notifications/push/subscription', { method: 'POST', body: JSON.stringify(input) }),
+    unsubscribe: (endpoint: string) => request<void>('/notifications/push/subscription', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),
+  },
   saveAttendance: (class_id: string, date: string, rows: { student_id: string; status: Attendance['status'] }[]) =>
     request<void>('/attendance/batch', { method: 'POST', body: JSON.stringify({ class_id, date, rows }) }),
   saveMarks: (exam_id: string, rows: { student_id: string; score: number }[]) =>

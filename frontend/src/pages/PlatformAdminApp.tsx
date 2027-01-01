@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BriefcaseBusiness, Building2, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck } from 'lucide-react';
+import { BellRing, BriefcaseBusiness, Building2, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck } from 'lucide-react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, api, errorMessage } from '../lib/api';
 import type { PlatformAdmin } from '../lib/models';
@@ -10,6 +10,7 @@ import PlatformAdminOverview from './platform-admin/PlatformAdminOverview';
 import PlatformAdminSchools from './platform-admin/PlatformAdminSchools';
 import PlatformAdmins from './platform-admin/PlatformAdmins';
 import PlatformEmailSettings from './platform-admin/PlatformEmailSettings';
+import PlatformPushNotifications from './platform-admin/PlatformPushNotifications';
 
 function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => void }) {
   const [email, setEmail] = useState('');
@@ -164,6 +165,7 @@ function PlatformLayout({
       ? [
           { to: '/platform/admins', label: 'Admin accounts', icon: BriefcaseBusiness, end: false },
           { to: '/platform/email', label: 'Email delivery', icon: Mail, end: false },
+          { to: '/platform/push', label: 'Web push', icon: BellRing, end: false },
         ]
       : []),
     { to: '/platform/audit', label: 'Audit log', icon: ClipboardList, end: false },
@@ -276,6 +278,7 @@ export default function PlatformAdminApp() {
         <Route path="schools" element={<PlatformAdminSchools admin={admin} />} />
         <Route path="admins" element={admin.role === 'super_admin' ? <PlatformAdmins admin={admin} /> : <Navigate to="/platform" replace />} />
         <Route path="email" element={admin.role === 'super_admin' ? <PlatformEmailSettings admin={admin} /> : <Navigate to="/platform" replace />} />
+        <Route path="push" element={admin.role === 'super_admin' ? <PlatformPushNotifications /> : <Navigate to="/platform" replace />} />
         <Route path="audit" element={<PlatformAdminAudit />} />
         <Route path="*" element={<Navigate to="/platform" replace />} />
       </Route>

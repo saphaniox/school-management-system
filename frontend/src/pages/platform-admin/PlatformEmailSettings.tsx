@@ -15,6 +15,7 @@ const providerNames: Record<EmailProvider, string> = {
 
 export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAdmin }) {
   const [settings, setSettings] = useState<PlatformEmailSettings | null>(null);
+  const [templates, setTemplates] = useState<Array<{ id: string; name: string }>>([]);
   const [primary, setPrimary] = useState<EmailProvider>('disabled');
   const [fallback, setFallback] = useState<Exclude<EmailProvider, 'disabled'> | ''>('');
   const [loading, setLoading] = useState(true);
@@ -28,8 +29,9 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
     setLoading(true);
     setError(null);
     try {
-      const result = await api.platform.emailSettings();
+      const [result, catalog] = await Promise.all([api.platform.emailSettings(), api.platform.emailTemplates()]);
       setSettings(result);
+      setTemplates(catalog);
       setPrimary(result.primary_provider);
       setFallback(result.fallback_provider ?? '');
     } catch (loadError) {
@@ -132,6 +134,10 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
           <button type="button" className="btn-secondary" onClick={() => void loadDeliveries()} disabled={deliveryLoading}>Refresh</button>
         </div>
         {deliveryLoading ? <div className="flex justify-center p-8"><Spinner className="h-5 w-5" /></div> : deliveries?.items.length ? <div className="divide-y divide-slate-100 dark:divide-slate-800">{deliveries.items.map((item, index) => <div key={`${item.provider}-${item.created_at}-${index}`} className="grid gap-1 px-5 py-3 sm:grid-cols-[1fr_auto_auto] sm:items-center"><span className="text-sm font-medium capitalize text-slate-800 dark:text-slate-200">{item.provider}</span><span className="text-sm capitalize text-slate-600 dark:text-slate-300">{item.status}</span><time className="text-xs text-slate-500 dark:text-slate-400" dateTime={item.updated_at}>{new Date(item.updated_at).toLocaleString()}</time></div>)}</div> : <p className="p-5 text-sm text-slate-500 dark:text-slate-400">No delivery records yet. Send a message after migration 005 is applied.</p>}
+      </section>
+      <section className="card mt-5 p-5 sm:p-6">
+        <div className="flex items-baseline justify-between gap-3"><div><h2 className="text-base font-semibold text-slate-900 dark:text-white">Email template library</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Branded account, academic, finance, and school update messages.</p></div><span className="rounded-md bg-slate-100 px-2 py-1 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">{templates.length} templates</span></div>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{templates.map((template) => <li key={template.id} className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 dark:border-slate-700 dark:text-slate-300">{template.name}</li>)}</ul>
       </section>
     </div>
   );
