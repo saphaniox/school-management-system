@@ -231,7 +231,7 @@ export default function LandingPage() {
       <section id="top" className="border-b border-rose-100 bg-[#fff2eb] dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_.95fr] lg:gap-16 lg:px-12 lg:pb-24 lg:pt-20">
         <div className="max-w-2xl">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:border-primary-900 dark:bg-slate-900 dark:text-primary-300"><span className="h-2 w-2 rounded-full bg-primary-700" /> School management, made clear</p>
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:border-primary-900 dark:bg-slate-900 dark:text-primary-300"><span className="h-2 w-2 rounded-full bg-primary-700" /> School management made simple</p>
           <h1 className="max-w-2xl text-[2.65rem] font-semibold leading-[1.06] tracking-[-.055em] text-slate-950 dark:text-white sm:text-6xl lg:text-[4.2rem]">Bring your school’s daily work into <span className="font-serif italic font-medium text-primary-800 dark:text-primary-300">one clear view.</span></h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Saptech is a school management system for student records, admissions, attendance, exams, fees, and staff access. Keep everyday information together in one account for your school.</p>
           <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
