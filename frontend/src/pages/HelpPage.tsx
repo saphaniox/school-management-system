@@ -17,7 +17,7 @@ const guides: Guide[] = [
   {
     title: 'Manage the school library', group: 'Academic records',
     summary: 'Keep a catalog of books and record which active students have borrowed them.',
-    steps: ['Open Library from the school navigation.', 'Choose Add book and enter its title, author, and number of copies. ISBN, category, and shelf location help staff find items.', 'Owners and admins can set the loan period, renewals, daily overdue fine, and maximum loans per student.', 'Staff can check out an available book to an active student. When it comes back, choose Return. Use the status filter to find current, overdue, and returned loans.', 'Families can browse the catalog in the family portal and reserve a title for a linked student. Staff can renew an eligible loan or record a fine payment.'],
+    steps: ['Open Library from the school navigation.', 'Choose Add book and enter its title, author, and number of copies. ISBN, category, and shelf location help staff find items.', 'Owners and admins can set the borrowing period, renewals, daily overdue fine, and borrowing limit per student.', 'Staff can check out an available book to an active student. When it comes back, choose Return. Use the status filter to find current, past-due, and returned books.', 'Families can browse the catalog in the family portal and reserve a title for a linked student. Staff can renew an eligible checkout or record a fine payment.'],
     note: 'Only owners, admins, and the headteacher can add books, check items out, or process returns. Teachers and bursars can view records; bursars can record library fine payments.', keywords: 'library books catalog copies borrow checkout return due overdue student reservation renewal fine',
   },
   {
