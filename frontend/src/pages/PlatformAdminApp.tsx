@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, BriefcaseBusiness, Building2, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck } from 'lucide-react';
+import { BellRing, BriefcaseBusiness, Building2, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Mail, ShieldCheck } from 'lucide-react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, api, errorMessage } from '../lib/api';
 import type { PlatformAdmin } from '../lib/models';
@@ -79,6 +79,7 @@ function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => vo
         <p className="mt-5 text-center text-xs text-slate-400">
           Platform administrator access is separate from school sign-in.
         </p>
+        <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400"><NavLink to="/help" className="font-medium text-primary-700 hover:underline dark:text-primary-300">Help and user guides</NavLink></p>
       </section>
     </main>
   );
@@ -161,6 +162,7 @@ function PlatformLayout({
 }) {
   const links = [
     { to: '/platform', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/help', label: 'Help and guides', icon: CircleHelp, end: false },
     { to: '/platform/schools', label: 'Schools', icon: Building2, end: false },
     ...(admin.role === 'super_admin'
       ? [

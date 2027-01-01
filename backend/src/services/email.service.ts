@@ -73,15 +73,15 @@ function renderEmail(message: EmailMessage) {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
           <tr><td class="email-header" style="padding:22px 28px;border-bottom:1px solid #e5e7eb;">
             <table role="presentation" cellspacing="0" cellpadding="0"><tr>
-              <td width="42"><img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="Saptech" style="display:block;width:38px;height:38px;object-fit:contain;"></td>
-              <td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#17191d;">Saptech</td>
+              <td width="42"><img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="SapSMS" style="display:block;width:38px;height:38px;object-fit:contain;"></td>
+              <td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#17191d;">SapSMS</td>
             </tr></table>
           </td></tr>
           <tr><td class="email-content" style="padding:30px 28px;overflow-wrap:anywhere;word-break:break-word;">${message.html}</td></tr>
           <tr><td class="email-footer" style="padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">
-            Saptech School Management<br>
-            <a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280;">${escapeHtml(new URL(env.CLIENT_URL).host)}</a><br>
-            This is an account notification. Saptech will never ask you to send your password by email.
+            SapSMS is a product of <a href="https://saptechug.com" style="color:#6b7280;">Saptech UG</a>.<br>
+            <a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280;">${escapeHtml(new URL(env.CLIENT_URL).host)}</a> · <a href="https://saptechug.com" style="color:#6b7280;">saptechug.com</a><br>
+            SapSMS will never ask you to send your password by email.
           </td></tr>
         </table>
         <p style="margin:14px 0 0;color:#9ca3af;font-size:11px;">&copy; ${new Date().getFullYear()} Saptech</p>
@@ -113,6 +113,10 @@ function actionEmail(input: {
 
 function message(subject: string, preview: string, html: string, textLines: string[], to: string): EmailMessage {
   return { to, subject, preview, html, text: textLines.join('\n\n') };
+}
+
+function renderTextEmail(email: EmailMessage) {
+  return `${email.text}\n\nSapSMS is a product of Saptech UG.\nhttps://saptechug.com`;
 }
 
 function invitationEmail(input: Person & { schoolCode: string; url: string }): EmailMessage {
@@ -207,7 +211,7 @@ async function sendThroughProvider(provider: ActiveEmailProvider, email: EmailMe
       secure: env.SMTP_SECURE === 'true',
       ...(env.SMTP_USER && env.SMTP_PASSWORD ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } } : {}),
     });
-    const result = await transport.sendMail({ from: emailConfig.from, to: email.to, ...(env.EMAIL_REPLY_TO ? { replyTo: env.EMAIL_REPLY_TO } : {}), subject: email.subject, text: email.text, html: renderEmail(email) });
+    const result = await transport.sendMail({ from: emailConfig.from, to: email.to, ...(env.EMAIL_REPLY_TO ? { replyTo: env.EMAIL_REPLY_TO } : {}), subject: email.subject, text: renderTextEmail(email), html: renderEmail(email) });
     return result.messageId || `smtp-${createHash('sha256').update(`${email.to}:${Date.now()}`).digest('hex')}`;
   }
   const isResend = provider === 'resend';
@@ -218,10 +222,10 @@ async function sendThroughProvider(provider: ActiveEmailProvider, email: EmailMe
       ...(isResend ? { authorization: `Bearer ${env.RESEND_API_KEY}` } : { 'api-key': env.BREVO_API_KEY! }),
     },
     body: JSON.stringify(isResend ? {
-      from: `${sender.name} <${sender.email}>`, to: [email.to], subject: email.subject, html: renderEmail(email), text: email.text,
+      from: `${sender.name} <${sender.email}>`, to: [email.to], subject: email.subject, html: renderEmail(email), text: renderTextEmail(email),
       ...(env.EMAIL_REPLY_TO ? { reply_to: env.EMAIL_REPLY_TO } : {}),
     } : {
-      sender, to: [{ email: email.to }], subject: email.subject, htmlContent: renderEmail(email), textContent: email.text,
+      sender, to: [{ email: email.to }], subject: email.subject, htmlContent: renderEmail(email), textContent: renderTextEmail(email),
       ...(env.EMAIL_REPLY_TO ? { replyTo: { email: env.EMAIL_REPLY_TO } } : {}),
     }),
   });

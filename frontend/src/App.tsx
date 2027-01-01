@@ -29,6 +29,7 @@ const SchoolData = lazy(() => import('./pages/SchoolData'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const NotificationSettings = lazy(() => import('./pages/NotificationSettings'));
 const NewsletterAction = lazy(() => import('./pages/NewsletterAction'));
+const HelpPage = lazy(() => import('./pages/HelpPage'));
 
 function ProtectedApp() {
   const { profile, loading } = useAuth();
@@ -93,6 +94,7 @@ function AppRouter() {
   if (location.pathname === '/accept-invitation') return <AcceptInvitation />;
   if (location.pathname === '/accept-portal-invitation') return <AcceptPortalInvitation />;
   if (location.pathname.startsWith('/newsletter/')) return <NewsletterAction />;
+  if (location.pathname === '/help') return <HelpPage />;
   return <ProtectedApp />;
 }
 

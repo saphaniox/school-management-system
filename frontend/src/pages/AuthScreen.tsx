@@ -281,6 +281,7 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
               {translateCurrent(mode === 'signin' ? 'Register your school' : 'Sign in')}
             </button>
           </p>
+          <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400"><Link to="/help" className="font-medium text-primary-700 hover:underline dark:text-primary-300">Help and user guides</Link></p>
         </div>
       </div>
     </div>

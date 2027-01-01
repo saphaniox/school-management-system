@@ -66,6 +66,7 @@ export default function PasswordRecovery({ mode }: { mode: 'request' | 'reset' }
           <button type="submit" disabled={busy} className="btn-primary mt-2 w-full justify-center py-3">{busy && <LoaderCircle className="h-4 w-4 animate-spin" />}{busy ? 'Please wait…' : mode === 'request' ? 'Send reset link' : 'Change password'}</button>
         </form>}
         <Link to="/login" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-primary-700 dark:text-slate-400 dark:hover:text-primary-300"><ArrowLeft className="h-4 w-4" /> Back to sign in</Link>
+        <Link to="/help" className="mt-3 block text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300">Help and user guides</Link>
       </section>
     </main>
   );

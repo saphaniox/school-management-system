@@ -13,6 +13,7 @@ import {
   Settings,
   Database,
   Bell,
+  CircleHelp,
   LogOut,
   Sun,
   Moon,
@@ -38,6 +39,7 @@ const navItems = [
   { to: '/settings', label: 'Settings', icon: Settings, roles: ['school_owner', 'school_admin'] },
   { to: '/school-data', label: 'School data & activity', icon: Database, roles: ['school_owner', 'school_admin'] },
   { to: '/notifications', label: 'Notifications', icon: Bell },
+  { to: '/help', label: 'Help and guides', icon: CircleHelp },
 ];
 
 export default function AppLayout() {
