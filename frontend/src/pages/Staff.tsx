@@ -400,13 +400,13 @@ export default function StaffPage() {
             </Field>
             {accessMethod === 'temporary_password' ? (
               <>
-                <Field label={translateCurrent("Temporary password (minimum 12 characters)")}>
+                <Field label={translateCurrent("Temporary password (minimum 4 characters)")}>
                   <input
                     className="input"
                     type="password"
                     autoComplete="new-password"
-                    placeholder="Enter a temporary password (12 characters minimum)"
-                    minLength={12}
+                    placeholder="Enter a temporary password (4 characters minimum)"
+                    minLength={4}
                     maxLength={128}
                     required
                     value={temporaryPassword}

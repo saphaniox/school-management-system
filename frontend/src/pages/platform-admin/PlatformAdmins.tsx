@@ -195,8 +195,8 @@ export default function PlatformAdmins({ admin }: { admin: PlatformAdmin }) {
                 { value: 'super_admin', label: 'Super-admin (full access)' },
               ]} onChange={(value) => setForm({ ...form, role: value as PlatformAdmin['role'] })} />
             </Field>
-            <Field label="Temporary password (minimum 12 characters)">
-              <input className="input" type="password" autoComplete="new-password" placeholder="Enter a temporary password (12 characters minimum)" minLength={12} maxLength={128} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
+            <Field label="Temporary password (minimum 4 characters)">
+              <input className="input" type="password" autoComplete="new-password" placeholder="Enter a temporary password (4 characters minimum)" minLength={4} maxLength={128} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
             </Field>
             <p className="text-xs text-slate-500">Share the temporary password securely. The new administrator must replace it at first sign-in.</p>
             <div className="flex justify-end gap-3 pt-2">
@@ -228,8 +228,8 @@ export default function PlatformAdmins({ admin }: { admin: PlatformAdmin }) {
             <p className="text-sm text-slate-600 dark:text-slate-300">
               Reset credentials for {resetTarget.full_name}. Their active sessions will be revoked and, once active, they must choose a new password at their next sign-in.
             </p>
-            <Field label="Temporary password (minimum 12 characters)">
-              <input className="input" type="password" autoComplete="new-password" placeholder="Enter a temporary password (12 characters minimum)" minLength={12} maxLength={128} value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} required />
+            <Field label="Temporary password (minimum 4 characters)">
+              <input className="input" type="password" autoComplete="new-password" placeholder="Enter a temporary password (4 characters minimum)" minLength={4} maxLength={128} value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} required />
             </Field>
             <div className="flex justify-end gap-3">
               <button type="button" className="btn-secondary" disabled={busy} onClick={() => setResetTarget(null)}>Cancel</button>

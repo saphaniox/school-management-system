@@ -26,7 +26,7 @@ test('platform admin login normalizes email and rejects extra fields', () => {
   );
 });
 
-test('platform admin creation requires a strong initial password and valid role', () => {
+test('platform admin creation requires a 4 character initial password and valid role', () => {
   const input = {
     email: 'admin@example.com',
     full_name: 'Platform Admin',
@@ -34,13 +34,13 @@ test('platform admin creation requires a strong initial password and valid role'
     role: 'support_admin',
   };
   assert.equal(createPlatformAdminSchema.safeParse(input).success, true);
-  assert.equal(createPlatformAdminSchema.safeParse({ ...input, password: 'short' }).success, false);
+  assert.equal(createPlatformAdminSchema.safeParse({ ...input, password: 'abc' }).success, false);
   assert.equal(createPlatformAdminSchema.safeParse({ ...input, role: 'school_owner' }).success, false);
 });
 
-test('platform admin password reset requires 12 or more characters', () => {
-  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: 'long-password' }).success, true);
-  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: 'short-pass' }).success, false);
+test('platform admin password reset requires 4 or more characters', () => {
+  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: '1234' }).success, true);
+  assert.equal(resetPlatformAdminPasswordSchema.safeParse({ password: '123' }).success, false);
 });
 
 test('platform school filters default safely and reject oversized pages', () => {

@@ -65,10 +65,10 @@ async function main() {
   if (!email.success) throw new Error('Enter a valid email address.');
   const normalizedName = z.string().trim().min(1).max(160).safeParse(fullName);
   if (!normalizedName.success) throw new Error('Full name must be between 1 and 160 characters.');
-  const password = await readHidden('Password (minimum 12 characters): ');
+  const password = await readHidden('Password (minimum 4 characters): ');
   const confirmation = await readHidden('Confirm password: ');
-  if (password.length < 12 || password.length > 128) {
-    throw new Error('Password must be between 12 and 128 characters.');
+  if (password.length < 4 || password.length > 128) {
+    throw new Error('Password must be between 4 and 128 characters.');
   }
   if (password !== confirmation) throw new Error('Passwords do not match.');
 

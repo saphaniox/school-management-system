@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acceptStaffInvitationSchema, createStaffAccessSchema } from './staff-access.validators.js';
 
-test('temporary passwords require 12 characters and only staff roles can be assigned', () => {
+test('temporary passwords require 4 characters and only staff roles can be assigned', () => {
   assert.equal(
     createStaffAccessSchema.safeParse({
       method: 'temporary_password',
       role: 'teacher',
-      password: 'too-short',
+      password: '123',
     }).success,
     false
   );
   assert.equal(
-    createStaffAccessSchema.safeParse({ method: 'temporary_password', role: 'teacher', password: 'long-password' }).success,
+    createStaffAccessSchema.safeParse({ method: 'temporary_password', role: 'teacher', password: '1234' }).success,
     true
   );
   assert.equal(

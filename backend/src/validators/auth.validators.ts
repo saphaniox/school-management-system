@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isSupportedCountry, isSupportedCurrency, isSupportedTimeZone, supportedLanguages } from '../utils/regional-data.js';
 
-const password = z.string().min(12, 'Password must be at least 12 characters.').max(128);
+const password = z.string().min(4, 'Password must be at least 4 characters.').max(128);
 const email = z.string().trim().email().max(254).transform((value) => value.toLowerCase());
 export const languagePreferenceSchema = z.object({
   preferred_language: z.enum(supportedLanguages),

@@ -14,17 +14,22 @@ test('password recovery accepts current and legacy school codes and normalizes e
   }
 });
 
-test('password recovery rejects malformed codes and weak reset passwords', () => {
+test('password recovery rejects malformed codes and reset passwords shorter than 4 characters', () => {
   assert.equal(requestPasswordResetSchema.safeParse({ school_code: 'school', email: 'owner@school.com' }).success, false);
   assert.equal(completePasswordResetSchema.safeParse({
     school_code: 'A1B2C3D4E5',
     token: 'a'.repeat(43),
-    password: 'too-short',
+    password: '123',
   }).success, false);
   assert.equal(completePasswordResetSchema.safeParse({
     school_code: 'A1B2C3D4E5',
     token: 'a'.repeat(43),
     password: 'strong-password-123',
+  }).success, true);
+  assert.equal(completePasswordResetSchema.safeParse({
+    school_code: 'A1B2C3D4E5',
+    token: 'a'.repeat(43),
+    password: '1234',
   }).success, true);
 });
 
