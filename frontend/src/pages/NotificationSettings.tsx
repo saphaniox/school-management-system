@@ -119,7 +119,6 @@ export default function NotificationSettings() {
       setItems([]);
       setTotal(0);
       setPage(1);
-      window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'success', message: 'School updates cleared.' } }));
     } catch (cause) {
       setError(errorMessage(cause, 'School updates could not be cleared.'));
     } finally {

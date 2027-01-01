@@ -51,6 +51,7 @@ export async function inviteStudentPortalAccess(input: {
     await sendStudentPortalInvitation({
       email: input.email,
       fullName: input.fullName,
+      schoolName: invitation.school_name,
       studentName: invitation.student_name,
       schoolCode: requireTenantContext().schoolCode,
       token,

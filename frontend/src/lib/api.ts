@@ -69,6 +69,118 @@ export interface PushSubscriptionInput {
   keys: { p256dh: string; auth: string };
 }
 
+function mutationSuccessMessage(method: string, path: string, payload: unknown): string | null {
+  const route = path.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
+  if (method === 'GET' || method === 'HEAD') return null;
+
+  const silentPrefixes = [
+    '/notifications/inbox',
+    '/notifications/push/subscription',
+    '/notifications/visitor-push/subscription',
+    '/newsletter/',
+  ];
+  if (
+    silentPrefixes.some((prefix) => route.startsWith(prefix)) ||
+    route === '/auth/forgot-password' ||
+    route === '/auth/reset-password' ||
+    route === '/platform/push/send' ||
+    route === '/platform/newsletter/send'
+  ) return null;
+
+  const fixedMessages: Record<string, string> = {
+    'POST /auth/login': 'Signed in to your school account.',
+    'POST /auth/register': 'Your school account has been created.',
+    'POST /auth/logout': 'You have signed out.',
+    'PATCH /auth/preferences': 'Language preference saved.',
+    'PATCH /auth/profile': 'Profile photo updated.',
+    'POST /auth/accept-invitation': 'Staff account activated.',
+    'POST /portal/accept-invitation': 'Portal account activated.',
+    'POST /auth/change-password': 'Password updated.',
+    'POST /platform-auth/login': 'Signed in to the platform console.',
+    'POST /platform-auth/logout': 'You have signed out of the platform console.',
+    'POST /platform-auth/change-password': 'Platform password updated.',
+    'PATCH /platform/upload-scanning': 'Upload scanning settings saved.',
+    'PATCH /platform/email-settings': 'Email delivery settings saved.',
+    'POST /platform/admins': 'Platform administrator created.',
+    'PATCH /schools/me': 'School settings saved.',
+    'DELETE /schools/audit': 'School activity history cleared.',
+    'POST /staff-access': 'Staff access invitation sent.',
+    'POST /support/requests': 'Support request sent.',
+    'POST /messages': 'Message sent.',
+    'POST /attendance/batch': 'Attendance records saved.',
+    'POST /marks/batch': 'Exam results saved.',
+    'POST /admissions/promote': 'Student progression updated.',
+    'POST /library/loans': 'Book checked out.',
+    'POST /library/reservations': 'Book reservation placed.',
+    'PATCH /library/settings': 'Library settings saved.',
+    'POST /payments': 'Payment recorded.',
+    'POST /invoices': 'Invoice created.',
+  };
+  const fixedMessage = fixedMessages[`${method} ${route}`];
+  if (fixedMessage) return fixedMessage;
+
+  if (method === 'POST' && route === '/portal/access') {
+    if (typeof payload === 'object' && payload !== null && 'linked_existing' in payload && payload.linked_existing === true) {
+      return 'Portal access linked to the existing account.';
+    }
+    if (typeof payload === 'object' && payload !== null && 'invitation_sent' in payload && payload.invitation_sent === true) {
+      return 'Portal invitation sent.';
+    }
+    return 'Portal access updated.';
+  }
+  if (method === 'POST' && /^\/staff-access\/[^/]+$/.test(route)) return 'Staff access invitation sent.';
+  if (method === 'PATCH' && /^\/platform\/support-requests\/[^/]+\/status$/.test(route)) return 'Support request status updated.';
+  if (method === 'POST' && /^\/platform\/support-requests\/[^/]+\/replies$/.test(route)) return 'Reply sent to the school.';
+  if (method === 'PATCH' && /^\/platform\/schools\/[^/]+\/status$/.test(route)) return 'School account status updated.';
+  if (method === 'PATCH' && /^\/platform\/admins\/[^/]+\/status$/.test(route)) return 'Platform administrator access updated.';
+  if (method === 'PATCH' && /^\/platform\/admins\/[^/]+\/password$/.test(route)) return 'Platform administrator password reset.';
+  if (method === 'POST' && /^\/support\/requests\/[^/]+\/replies$/.test(route)) return 'Reply sent.';
+  if (method === 'POST' && /^\/admissions\/applications\/[^/]+\/enroll$/.test(route)) return 'Student enrolled.';
+  if (method === 'POST' && /^\/admissions\/applications\/[^/]+\/documents$/.test(route)) return 'Application document attached.';
+  if (method === 'PATCH' && /^\/admissions\/applications\/[^/]+$/.test(route)) return 'Admission application updated.';
+  if (method === 'POST' && route === '/admissions/applications') return 'Admission application received.';
+  if (method === 'PATCH' && /^\/library\/loans\/[^/]+\/return$/.test(route)) return 'Book return recorded.';
+  if (method === 'PATCH' && /^\/library\/loans\/[^/]+\/renew$/.test(route)) return 'Book loan renewed.';
+  if (method === 'PATCH' && /^\/library\/loans\/[^/]+\/fine-payment$/.test(route)) return 'Fine payment recorded.';
+  if (method === 'PATCH' && /^\/library\/reservations\/[^/]+\/cancel$/.test(route)) return 'Reservation canceled.';
+
+  const resources: Record<string, string> = {
+    '/students': 'Student record',
+    '/staff': 'Staff account',
+    '/classes': 'Class',
+    '/subjects': 'Subject',
+    '/academic-terms': 'Academic term',
+    '/school-events': 'School event',
+    '/class-timetable': 'Timetable entry',
+    '/exams': 'Exam',
+    '/fee-structures': 'Fee structure',
+    '/tax-rates': 'Tax rate',
+    '/announcements': 'Announcement',
+    '/files': 'File',
+    '/library/books': 'Book record',
+  };
+  const resourcePath = Object.keys(resources).find((prefix) => route === prefix || route.startsWith(`${prefix}/`));
+  const resource = resourcePath ? resources[resourcePath] : null;
+  if (!resource) return null;
+  if (method === 'POST') return `${resource} created.`;
+  if (method === 'PATCH' || method === 'PUT') return `${resource} updated.`;
+  if (method === 'DELETE') return `${resource} removed.`;
+  return null;
+}
+
+function responseErrorMessage(status: number, payload: unknown): string {
+  if (
+    typeof payload === 'object' &&
+    payload !== null &&
+    'error' in payload &&
+    typeof payload.error === 'string' &&
+    payload.error.trim()
+  ) return payload.error;
+  return status >= 500
+    ? 'The service is temporarily unavailable. Please try again shortly.'
+    : 'We could not process this request. Please check the details and try again.';
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
@@ -80,36 +192,34 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers,
       credentials: 'include',
     });
-  } catch (cause) {
-    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message: 'Could not reach Sapsms. Check your connection and try again.' } }));
-    throw cause;
+  } catch {
+    const message = 'Connection problem. Check your internet connection and try again.';
+    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message } }));
+    throw new ApiError(message, 0);
   }
-  if (response.status === 204) return undefined as T;
-  const payload: unknown = await response.json();
+  let payload: unknown;
+  if (response.status !== 204) {
+    try {
+      payload = await response.json();
+    } catch {
+      if (response.ok) throw new ApiError('The server returned an invalid response. Please try again.', response.status);
+    }
+  }
   if (!response.ok) {
-    const message =
-      typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
-        ? payload.error
-        : `Request failed with status ${response.status}.`;
+    const message = responseErrorMessage(response.status, payload);
     if (response.status !== 401) {
       window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message } }));
     }
     throw new ApiError(message, response.status);
   }
-  if (
-    method !== 'GET' &&
-    method !== 'HEAD' &&
-    !path.startsWith('/notifications/inbox') &&
-    !path.startsWith('/notifications/push/subscription') &&
-    !path.startsWith('/notifications/visitor-push/subscription')
-  ) {
-    const message = method === 'DELETE' ? 'Item removed successfully.' : method === 'PATCH' || method === 'PUT' ? 'Changes saved successfully.' : 'Action completed successfully.';
+  const message = mutationSuccessMessage(method, path, payload);
+  if (message) {
     window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'success', message } }));
   }
   return payload as T;
 }
 
-export function errorMessage(error: unknown, fallback = 'Request failed.'): string {
+export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   return error instanceof Error ? error.message : fallback;
 }
 
@@ -352,12 +462,20 @@ export const api = {
     }>>(`/schools/audit${queryString({ page, limit: 50 })}`),
     clearAudit: () => request<{ deleted: number }>('/schools/audit', { method: 'DELETE' }),
     exportData: async () => {
-      const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/schools/export`, { credentials: 'include' });
+      let response: Response;
+      try {
+        response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/schools/export`, { credentials: 'include' });
+      } catch {
+        throw new ApiError('Connection problem. Check your internet connection and try again.', 0);
+      }
       if (!response.ok) {
-        const payload: unknown = await response.json();
-        const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
-          ? payload.error : `Request failed with status ${response.status}.`;
-        throw new ApiError(message, response.status);
+        let payload: unknown;
+        try {
+          payload = await response.json();
+        } catch {
+          payload = undefined;
+        }
+        throw new ApiError(responseErrorMessage(response.status, payload), response.status);
       }
       return response.blob();
     },

@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, Eye, EyeOff, Loader2, Moon, Sun, X } from 'lucide-react';
 import { translateCurrent } from '../lib/translations';
 import { useTheme } from '../lib/theme';
 
@@ -65,17 +65,27 @@ export function ErrorNote({ message }: { message: string }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     setVisible(true);
-    const timeout = window.setTimeout(() => setVisible(false), 7000);
-    return () => window.clearTimeout(timeout);
   }, [message]);
   if (!visible) return null;
   return (
     <div
       role="alert"
       aria-live="assertive"
-      className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+      className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
     >
-      {translateCurrent(message)}
+      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="font-semibold">We couldn't complete this request</p>
+        <p className="mt-0.5 leading-5">{translateCurrent(message)}</p>
+      </div>
+      <button
+        type="button"
+        aria-label="Dismiss error"
+        className="-mr-1 -mt-1 shrink-0 rounded-md p-1 text-red-700 transition hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-900/50"
+        onClick={() => setVisible(false)}
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
     </div>
   );
 }

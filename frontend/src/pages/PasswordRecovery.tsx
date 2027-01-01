@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, KeyRound, LoaderCircle, Mail } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api';
-import { PasswordInput, ThemeToggle } from '../components/ui';
+import { ErrorNote, PasswordInput, ThemeToggle } from '../components/ui';
 import BrandMark from '../components/BrandMark';
 
 export default function PasswordRecovery({ mode }: { mode: 'request' | 'reset' }) {
@@ -51,7 +51,7 @@ export default function PasswordRecovery({ mode }: { mode: 'request' | 'reset' }
 
         {sent && <div role="status" className="mt-5 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />If the account exists, a reset link is on its way. Check your inbox.</div>}
         {finished && <div role="status" className="mt-5 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />Your password has been changed. Sign in with your new password.</div>}
-        {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
+        {error && <div className="mt-5"><ErrorNote message={error} /></div>}
         {unavailableLink && <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">This reset link is incomplete. Request a new one from the sign-in page.</div>}
 
         {!sent && !finished && !unavailableLink && <form onSubmit={(event) => void submit(event)} className="mt-6 space-y-4">

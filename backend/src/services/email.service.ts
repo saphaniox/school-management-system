@@ -9,6 +9,7 @@ import { recordEmailFailure, recordEmailSubmission } from '../models/email-deliv
 type EmailMessage = { to: string; subject: string; html: string; text: string; preview: string };
 type Person = { email: string; fullName: string; schoolName?: string };
 const PRODUCT_NAME = 'Sapsms';
+const EMAIL_HEADER_NAME = 'Saptech School Management System';
 
 export const EMAIL_TEMPLATE_CATALOG = [
   { id: 'staff_invitation', name: 'Staff account invitation' },
@@ -77,9 +78,9 @@ function renderEmail(message: EmailMessage) {
           <tr><td class="email-header" style="padding:22px 28px;border-bottom:1px solid #e5e7eb;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
               <td width="46" height="46" bgcolor="#ffffff" style="width:46px;height:46px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;text-align:center;vertical-align:middle;">
-              <img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="${PRODUCT_NAME}" style="display:block;width:38px;height:38px;margin:0 auto;background-color:#ffffff;object-fit:contain;">
+              <img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="${EMAIL_HEADER_NAME}" style="display:block;width:38px;height:38px;margin:0 auto;background-color:#ffffff;object-fit:contain;">
               </td>
-              <td class="email-brand-title" style="padding-left:12px;font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:#17191d;overflow-wrap:anywhere;">${PRODUCT_NAME}</td>
+              <td class="email-brand-title" style="padding-left:12px;font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:#17191d;overflow-wrap:anywhere;">${EMAIL_HEADER_NAME}</td>
             </tr></table>
           </td></tr>
           <tr><td class="email-content" style="padding:30px 28px;overflow-wrap:anywhere;word-break:break-word;">${message.html}</td></tr>
@@ -90,7 +91,7 @@ function renderEmail(message: EmailMessage) {
             Sapsms will never ask you to send your password by email.
           </td></tr>
         </table>
-        <p style="margin:14px 0 0;color:#9ca3af;font-size:11px;">&copy; ${new Date().getFullYear()} ${PRODUCT_NAME}</p>
+        <p style="margin:14px 0 0;color:#9ca3af;font-size:11px;">&copy; ${new Date().getFullYear()} ${EMAIL_HEADER_NAME}</p>
       </td></tr>
     </table>
   </body>
@@ -185,18 +186,19 @@ function passwordChangedEmail(input: Person & { url: string }): EmailMessage {
 
 function studentPortalInvitationEmail(input: Person & { studentName: string; schoolCode: string; url: string; role: 'parent' | 'student'; relationship?: string | null }): EmailMessage {
   const subject = input.role === 'parent' ? `Family access to ${PRODUCT_NAME}` : `Your student account on ${PRODUCT_NAME}`;
-  const preview = `Set up secure access to ${input.studentName}'s school information.`;
+  const schoolName = input.schoolName || 'your school';
+  const preview = `${schoolName} invited you to access ${input.studentName}'s school information.`;
   const relationship = input.relationship ? ` Your relationship is recorded as ${input.relationship}.` : '';
   return message(subject, preview, actionEmail({
     subject,
     preview,
     greeting: `Hello ${input.fullName},`,
-    paragraphs: [`${input.role === 'parent' ? 'The school has invited you to view' : 'Your school has prepared access to'} ${input.studentName}'s school information in ${PRODUCT_NAME}.${relationship}`, 'Create a password to view the records shared with this account. This invitation expires in 48 hours and can be used once.'],
+    paragraphs: [`${schoolName} ${input.role === 'parent' ? 'has invited you to view' : 'has prepared access to'} ${input.studentName}'s school information in ${PRODUCT_NAME}.${relationship}`, 'Create a password to view the records shared with this account. This invitation expires in 48 hours and can be used once.'],
     buttonLabel: 'Set up portal access',
     buttonUrl: input.url,
     detail: `School sign-in code: ${input.schoolCode}`,
     footer: 'If you were not expecting this message, contact the school before using the link.',
-  }), [`Hello ${input.fullName},`, `You have been invited to access ${input.studentName}'s school information on ${PRODUCT_NAME}.`, `Set up portal access: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time invitation expires in 48 hours.'], input.email);
+  }), [`Hello ${input.fullName},`, `${schoolName} has invited you to access ${input.studentName}'s school information on ${PRODUCT_NAME}.`, `Set up portal access: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time invitation expires in 48 hours.'], input.email);
 }
 
 function senderEmail() {
