@@ -10,19 +10,40 @@ import { pool, inTransaction } from '../database/pool.js';
 import { writeAudit } from '../models/audit.model.js';
 import { HttpError } from '../utils/http-error.js';
 import { adminRoles, type Role } from '../utils/roles.js';
+import { scanUploadForMalware } from './malware-scanner.service.js';
+import { normalizeRasterImage } from './image-safety.service.js';
 
 const storageDirectory = path.resolve(env.STORAGE_DIR);
 const allowedTypes = new Map([
-  ['image/jpeg', 'jpg'],
-  ['image/png', 'png'],
+  ['image/jpeg', 'webp'],
+  ['image/png', 'webp'],
   ['image/webp', 'webp'],
+  ['image/gif', 'webp'],
+  ['image/tiff', 'webp'],
+  ['image/avif', 'webp'],
+  ['image/heic', 'webp'],
+  ['image/heif', 'webp'],
+  ['image/heic-sequence', 'webp'],
+  ['image/heif-sequence', 'webp'],
   ['application/pdf', 'pdf'],
 ]);
 
 export async function saveUploadedFile(schoolId: string, actorId: string, file: Express.Multer.File) {
   const detected = await fileTypeFromBuffer(file.buffer);
   const extension = detected ? allowedTypes.get(detected.mime) : undefined;
-  if (!detected || !extension) throw new HttpError(415, 'Only JPEG, PNG, WebP images and PDF files are allowed.');
+  if (!detected || !extension) throw new HttpError(415, 'Upload a supported raster image or PDF file.');
+
+  await scanUploadForMalware(file.buffer);
+  let content = file.buffer;
+  let mimeType = detected.mime;
+  if (detected.mime.startsWith('image/')) {
+    try {
+      content = await normalizeRasterImage(file.buffer);
+      mimeType = 'image/webp';
+    } catch {
+      throw new HttpError(415, 'This image is damaged or uses an unsupported format. Upload a supported raster image.');
+    }
+  }
 
   const id = randomUUID();
   const storageKey = `${id}.${extension}`;
@@ -35,7 +56,7 @@ export async function saveUploadedFile(schoolId: string, actorId: string, file: 
   await mkdir(storageDirectory, { recursive: true, mode: 0o700 });
   try {
     await pipeline(
-      Readable.from(file.buffer),
+      Readable.from(content),
       createWriteStream(filePath, { flags: 'wx', mode: 0o600 })
     );
     const saved = await inTransaction(async (client) => {
@@ -43,7 +64,7 @@ export async function saveUploadedFile(schoolId: string, actorId: string, file: 
         `INSERT INTO stored_files (id, school_id, uploaded_by, storage_key, original_name, mime_type, size_bytes)
          VALUES ($1, $2, $3, $4, $5, $6, $7)
          RETURNING id, original_name, mime_type, size_bytes, created_at`,
-        [id, schoolId, actorId, storageKey, originalName || `upload.${extension}`, detected.mime, file.size]
+        [id, schoolId, actorId, storageKey, originalName || `upload.${extension}`, mimeType, content.length]
       );
       await writeAudit(client, {
         schoolId,

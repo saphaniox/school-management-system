@@ -38,7 +38,7 @@ export default function ProfileImageField({
         <div className="flex flex-wrap items-center gap-2">
           <label className="btn-secondary cursor-pointer">
             {busy ? <Spinner /> : null}{busy ? 'Uploading' : value ? 'Replace image' : 'Upload image'}
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(event) => {
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/tiff,image/avif,image/heic,image/heif,.heic,.heif" className="sr-only" disabled={busy} onChange={(event) => {
               void upload(event.target.files?.[0]);
               event.currentTarget.value = '';
             }} />
@@ -46,7 +46,7 @@ export default function ProfileImageField({
           {value && <button type="button" className="btn-secondary" disabled={busy} onClick={() => onChange('')}>Remove</button>}
         </div>
       </div>
-      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">JPEG, PNG or WebP. Maximum 8 MB.</p>
+      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">JPEG, PNG, WebP, GIF, TIFF, AVIF, HEIC or HEIF. Maximum 8 MB.</p>
       {error && <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );

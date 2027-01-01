@@ -11,6 +11,7 @@ import { checkEmailProviderConnection } from './email.service.js';
 import { webPushReady } from './web-push.service.js';
 import type { ActiveEmailProvider } from '../models/platform-email-settings.model.js';
 import { tenantConnectionUrl } from '../database/tenant-credentials.js';
+import { checkMalwareScanner, malwareScannerConfigured } from './malware-scanner.service.js';
 
 export type PlatformHealthCheck = {
   id: string;
@@ -183,6 +184,18 @@ export async function getPlatformSystemHealth() {
   });
 
   checks.push(await checkUploadStorage());
+  const scannerConfigured = malwareScannerConfigured();
+  const scannerAvailable = scannerConfigured && await checkMalwareScanner();
+  checks.push({
+    id: 'malware-scanner',
+    label: 'Upload malware scanner',
+    status: scannerAvailable ? 'ok' : 'error',
+    detail: scannerAvailable
+      ? 'ClamAV is reachable. Uploads are scanned before storage.'
+      : scannerConfigured
+        ? 'ClamAV is not responding. Uploads are blocked until the scanner is available.'
+        : 'ClamAV is not configured. Uploads are blocked until CLAMAV_HOST and CLAMAV_PORT are set.',
+  });
   checks.push(await checkBackupFreshness());
 
   return {

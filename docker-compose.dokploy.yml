@@ -22,6 +22,9 @@ services:
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
+      CLAMAV_HOST: ${CLAMAV_HOST:-clamav}
+      CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+      CLAMAV_TIMEOUT_MS: ${CLAMAV_TIMEOUT_MS:-30000}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-auto}
       EMAIL_FROM: ${EMAIL_FROM:-}
       EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
@@ -41,6 +44,9 @@ services:
     volumes:
       - private_uploads:/app/private-uploads
       - saptech_backups:/app/backup-status:ro
+    depends_on:
+      clamav:
+        condition: service_started
     healthcheck:
       test:
         - CMD
@@ -51,6 +57,14 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+
+  clamav:
+    image: clamav/clamav:1.5.5-debian13-slim
+    restart: unless-stopped
+    expose:
+      - "3310"
+    volumes:
+      - clamav_database:/var/lib/clamav
 
   backup:
     build:
@@ -85,3 +99,4 @@ services:
 volumes:
   private_uploads:
   saptech_backups:
+  clamav_database:
