@@ -39,6 +39,8 @@ export const EMAIL_TEMPLATE_CATALOG = [
   { id: 'school_failed_login_alert', name: 'School account failed sign-in alert' },
   { id: 'platform_login_alert', name: 'Platform account sign-in alert' },
   { id: 'platform_failed_login_alert', name: 'Platform account failed sign-in alert' },
+  { id: 'newsletter_confirmation', name: 'Saptech newsletter confirmation' },
+  { id: 'newsletter_issue', name: 'Saptech newsletter issue' },
 ] as const;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
@@ -416,6 +418,27 @@ export async function sendSecurityFailedSignInAlert(input: Person & {
     detail: `IP address: ${input.ipAddress}\nDevice: ${input.device}${input.schoolCode ? `\nSchool code: ${input.schoolCode}` : ''}`,
     buttonLabel: 'Review account security', buttonUrl: `${env.CLIENT_URL}/#/support`,
   }));
+}
+
+export async function sendNewsletterConfirmationEmail(input: { email: string; token: string }) {
+  const subject = 'Confirm your Saptech newsletter subscription';
+  const url = `${env.CLIENT_URL}/#/newsletter/confirm?token=${encodeURIComponent(input.token)}`;
+  await sendEmail(message(subject, 'Confirm that you want to receive occasional Saptech updates.', actionEmail({
+    subject, preview: 'Confirm that you want to receive occasional Saptech updates.',
+    greeting: 'Confirm your subscription',
+    paragraphs: ['Please confirm that you want to receive occasional product news and practical school management updates from Saptech.', 'If you did not request this, you can ignore this email. We will not add your address to the newsletter unless you confirm.'],
+    buttonLabel: 'Confirm subscription', buttonUrl: url,
+  }), ['Please confirm your Saptech newsletter subscription.', `Confirm subscription: ${url}`, 'If you did not request this, ignore this email.'], input.email));
+}
+
+export async function sendNewsletterIssueEmail(input: { email: string; subject: string; body: string; unsubscribeUrl: string }) {
+  const paragraphs = input.body.split(/\r?\n/).map((part) => part.trim()).filter(Boolean);
+  const preview = (paragraphs[0] || input.subject).slice(0, 140);
+  await sendEmail(message(input.subject, preview, actionEmail({
+    subject: input.subject, preview, greeting: 'Hello,', paragraphs,
+    buttonLabel: 'Visit Saptech', buttonUrl: env.CLIENT_URL,
+    footer: `You received this newsletter because you confirmed a subscription. Unsubscribe: ${input.unsubscribeUrl}`,
+  }), ['Saptech newsletter', '', ...paragraphs, '', `Unsubscribe: ${input.unsubscribeUrl}`], input.email));
 }
 
 export async function sendTermStartingNotice(input: Person & { termName: string; startDate: string }) {

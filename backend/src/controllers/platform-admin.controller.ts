@@ -27,6 +27,8 @@ import { getPlatformEmailSettings, updatePlatformEmailSettings } from '../servic
 import { listPushCampaigns, sendPushCampaign } from '../services/notifications.service.js';
 import { sendPushCampaignSchema } from '../validators/web-push.validators.js';
 import { EMAIL_TEMPLATE_CATALOG } from '../services/email.service.js';
+import { getNewsletterOverview, sendNewsletterCampaign } from '../services/newsletter.service.js';
+import { newsletterCampaignSchema } from '../validators/newsletter.validators.js';
 
 export const overview: RequestHandler = async (req, res) => {
   if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
@@ -123,4 +125,14 @@ export const sendPush: RequestHandler = async (req, res) => {
     target_audience: input.target_audience,
     ...(input.school_code ? { school_code: input.school_code } : {}),
   }));
+};
+
+export const newsletterOverview: RequestHandler = async (_req, res) => {
+  res.json(await getNewsletterOverview());
+};
+
+export const sendNewsletter: RequestHandler = async (req, res) => {
+  if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
+  const input = newsletterCampaignSchema.parse(req.body);
+  res.status(202).json(await sendNewsletterCampaign(req.platformAdmin.id, input));
 };

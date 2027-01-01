@@ -70,6 +70,44 @@ function VisitorPushOptIn() {
   </div>;
 }
 
+function NewsletterSignup() {
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setStatus('');
+    setError('');
+    try {
+      await api.newsletter.subscribe(email.trim());
+      setStatus('Check your inbox for a confirmation link. You will only be subscribed after confirming.');
+      setEmail('');
+      setConsent(false);
+    } catch (cause) {
+      setError(errorMessage(cause, 'Newsletter signup could not be completed. Please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <section aria-labelledby="newsletter-heading" className="max-w-xl">
+    <h2 id="newsletter-heading" className="text-base font-semibold text-slate-900 dark:text-white">Saptech newsletter</h2>
+    <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Occasional product news and practical school management updates. Confirm by email to subscribe.</p>
+    <form onSubmit={(event) => void submit(event)} className="mt-4 space-y-3">
+      <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+      <div className="flex flex-col gap-2 min-[420px]:flex-row">
+        <input id="newsletter-email" className="input min-w-0 flex-1" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+        <button type="submit" disabled={busy || !consent} className="btn-primary shrink-0 justify-center">{busy ? 'Submitting…' : 'Subscribe'}</button>
+      </div>
+      <label className="flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-400"><input type="checkbox" className="mt-1 accent-primary-700" checked={consent} onChange={(event) => setConsent(event.target.checked)} required /><span>I agree to receive occasional Saptech product and school management updates. I can unsubscribe at any time.</span></label>
+      {status && <p role="status" className="text-xs leading-5 text-emerald-700 dark:text-emerald-300">{status}</p>}
+      {error && <p role="alert" className="text-xs leading-5 text-red-700 dark:text-red-300">{error}</p>}
+    </form>
+  </section>;
+}
+
 const modules = [
   { icon: GraduationCap, title: 'Student records', copy: 'Keep student details, guardian contacts, class placement, and admission information together.' },
   { icon: CalendarCheck2, title: 'Attendance', copy: 'Record daily attendance by class and review attendance history when you need it.' },
@@ -191,7 +229,17 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-5 py-14 text-center sm:px-8 sm:py-16 lg:px-12"><FileText className="mx-auto h-6 w-6 text-primary-800 dark:text-primary-300" /><h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Give your school a better way to stay organised.</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Create a school account and set up your classes, terms, staff, and school preferences.</p><Link to="/register" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-800 px-6 py-3 text-sm font-semibold text-white hover:bg-primary-900">Get started with Saptech <ArrowRight className="h-4 w-4" /></Link></div>
       </section>
 
-      <footer className="bg-white dark:bg-slate-900"><div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-7 text-sm text-slate-500 dark:text-slate-400 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12"><Link to="/" className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f7f8f5] p-0.5 dark:bg-slate-800"><BrandMark className="h-full w-full" /></span>Saptech</Link><span>School records, attendance, academics, and fees.</span><div className="flex flex-wrap gap-x-5 gap-y-2"><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/login">Sign in</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/register">Register</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/support">Support</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/privacy">Privacy</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/legal/terms">Terms</Link></div></div></footer>
+      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-9 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,.9fr)] lg:gap-12 lg:px-12">
+          <div>
+            <Link to="/" className="inline-flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f7f8f5] p-0.5 dark:bg-slate-800"><BrandMark className="h-full w-full" /></span>Saptech</Link>
+            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">School records, attendance, academics, and fees.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">SapSMS is a product of <a href="https://saptechug.com" className="font-semibold text-primary-800 underline-offset-4 hover:underline dark:text-primary-300">Saptech UG</a>.</p>
+            <nav aria-label="Footer" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400"><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/login">Sign in</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/register">Register</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/support">Support</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/privacy">Privacy</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/legal/terms">Terms</Link></nav>
+          </div>
+          <NewsletterSignup />
+        </div>
+      </footer>
     </main>
   );
 }

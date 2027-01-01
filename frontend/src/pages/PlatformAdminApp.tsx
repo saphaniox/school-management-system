@@ -11,6 +11,7 @@ import PlatformAdminSchools from './platform-admin/PlatformAdminSchools';
 import PlatformAdmins from './platform-admin/PlatformAdmins';
 import PlatformEmailSettings from './platform-admin/PlatformEmailSettings';
 import PlatformPushNotifications from './platform-admin/PlatformPushNotifications';
+import PlatformNewsletter from './platform-admin/PlatformNewsletter';
 
 function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => void }) {
   const [email, setEmail] = useState('');
@@ -165,6 +166,7 @@ function PlatformLayout({
       ? [
           { to: '/platform/admins', label: 'Admin accounts', icon: BriefcaseBusiness, end: false },
           { to: '/platform/email', label: 'Email delivery', icon: Mail, end: false },
+          { to: '/platform/newsletter', label: 'Newsletter', icon: Mail, end: false },
           { to: '/platform/push', label: 'Web push', icon: BellRing, end: false },
         ]
       : []),
@@ -279,6 +281,7 @@ export default function PlatformAdminApp() {
         <Route path="admins" element={admin.role === 'super_admin' ? <PlatformAdmins admin={admin} /> : <Navigate to="/platform" replace />} />
         <Route path="email" element={admin.role === 'super_admin' ? <PlatformEmailSettings admin={admin} /> : <Navigate to="/platform" replace />} />
         <Route path="push" element={admin.role === 'super_admin' ? <PlatformPushNotifications /> : <Navigate to="/platform" replace />} />
+        <Route path="newsletter" element={admin.role === 'super_admin' ? <PlatformNewsletter /> : <Navigate to="/platform" replace />} />
         <Route path="audit" element={<PlatformAdminAudit />} />
         <Route path="*" element={<Navigate to="/platform" replace />} />
       </Route>

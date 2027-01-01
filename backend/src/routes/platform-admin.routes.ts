@@ -10,6 +10,8 @@ import {
   emailDeliveryLog,
   pushCampaigns,
   sendPush,
+  newsletterOverview,
+  sendNewsletter,
   listSchools,
   overview,
   resetAdminPassword,
@@ -25,6 +27,7 @@ import {
 
 const routes = Router();
 const pushSendLimiter = rateLimit({ windowMs: 60_000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false });
+const newsletterSendLimiter = rateLimit({ windowMs: 5 * 60_000, limit: 1, standardHeaders: 'draft-8', legacyHeaders: false });
 routes.use(authenticatePlatformAdmin, requirePlatformAdminPasswordChanged);
 
 routes.get('/overview', overview);
@@ -41,6 +44,8 @@ routes.patch('/email-settings', requirePlatformSuperAdmin, updateEmailSettings);
 routes.get('/email-deliveries', requirePlatformSuperAdmin, emailDeliveryLog);
 routes.get('/push/campaigns', requirePlatformSuperAdmin, pushCampaigns);
 routes.post('/push/send', requirePlatformSuperAdmin, pushSendLimiter, sendPush);
+routes.get('/newsletter', requirePlatformSuperAdmin, newsletterOverview);
+routes.post('/newsletter/send', requirePlatformSuperAdmin, newsletterSendLimiter, sendNewsletter);
 routes.get('/audit', auditLog);
 
 export default routes;

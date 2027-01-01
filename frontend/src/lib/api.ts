@@ -213,6 +213,8 @@ export const api = {
       request<{ id: string; attempted: number; sent: number; failed: number; expired: number; target_audience: string; school_code: string | null; created_at: string }>('/platform/push/send', {
         method: 'POST', body: JSON.stringify(input),
       }),
+    newsletter: () => request<{ active_subscribers: number; campaigns: Array<{ id: string; subject: string; attempted_count: number; sent_count: number; failed_count: number; created_at: string }> }>('/platform/newsletter'),
+    sendNewsletter: (input: { subject: string; body: string }) => request<{ id: string; attempted: number; sent: number; failed: number }>('/platform/newsletter/send', { method: 'POST', body: JSON.stringify(input) }),
     audit: (filters: Record<string, string | number | undefined> = {}) =>
       request<ResourcePage<PlatformAuditEvent>>(`/platform/audit${queryString(filters)}`),
   },
@@ -328,6 +330,11 @@ export const api = {
     unsubscribe: (endpoint: string) => request<void>('/notifications/push/subscription', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),
     subscribeVisitor: (input: PushSubscriptionInput) => request<{ welcomed: boolean }>('/notifications/visitor-push/subscription', { method: 'POST', body: JSON.stringify(input) }),
     unsubscribeVisitor: (endpoint: string) => request<void>('/notifications/visitor-push/subscription', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),
+  },
+  newsletter: {
+    subscribe: (email: string) => request<{ message: string }>('/newsletter/subscribe', { method: 'POST', body: JSON.stringify({ email, consent: true }) }),
+    confirm: (token: string) => request<void>('/newsletter/confirm', { method: 'POST', body: JSON.stringify({ token }) }),
+    unsubscribe: (token: string) => request<void>('/newsletter/unsubscribe', { method: 'POST', body: JSON.stringify({ token }) }),
   },
   saveAttendance: (class_id: string, date: string, rows: { student_id: string; status: Attendance['status'] }[]) =>
     request<void>('/attendance/batch', { method: 'POST', body: JSON.stringify({ class_id, date, rows }) }),
