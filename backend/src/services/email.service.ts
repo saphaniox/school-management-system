@@ -12,7 +12,47 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&'
 function renderEmail(message: EmailMessage) {
   const logoUrl = `${env.CLIENT_URL}/saptech-logo.png`;
   const safePreview = escapeHtml(message.preview);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${escapeHtml(message.subject)}</title></head><body style="margin:0;background:#f3f4f6;color:#17191d;font-family:Arial,Helvetica,sans-serif"><div style="display:none;max-height:0;overflow:hidden;opacity:0">${safePreview}</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f4f6;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden"><tr><td style="padding:24px 32px;border-bottom:1px solid #e5e7eb"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td width="42"><img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="Saptech" style="display:block;object-fit:contain"></td><td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#17191d">Saptech</td></tr></table></td></tr><tr><td style="padding:32px">${message.html}</td></tr><tr><td style="padding:20px 32px;background:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6">Saptech School Management<br><a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280">${escapeHtml(new URL(env.CLIENT_URL).host)}</a><br>This is an account notification. Saptech will never ask you to send your password by email.</td></tr></table><p style="margin:16px 0 0;color:#9ca3af;font-size:11px">© ${new Date().getFullYear()} Saptech</p></td></tr></table></body></html>`;
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>${escapeHtml(message.subject)}</title>
+    <style>
+      @media only screen and (max-width: 600px) {
+        .email-outer { padding: 16px 8px !important; }
+        .email-header, .email-content, .email-footer { padding-left: 20px !important; padding-right: 20px !important; }
+        .email-header { padding-top: 18px !important; padding-bottom: 18px !important; }
+        .email-content { padding-top: 24px !important; padding-bottom: 24px !important; }
+        .email-title { font-size: 21px !important; line-height: 1.35 !important; }
+        .email-cta { box-sizing: border-box !important; max-width: 100% !important; }
+      }
+    </style>
+  </head>
+  <body style="margin:0;padding:0;width:100%;background:#f3f4f6;color:#17191d;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0">${safePreview}</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;background:#f3f4f6;">
+      <tr><td align="center" class="email-outer" style="padding:32px 12px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
+          <tr><td class="email-header" style="padding:22px 28px;border-bottom:1px solid #e5e7eb;">
+            <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+              <td width="42"><img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="Saptech" style="display:block;width:38px;height:38px;object-fit:contain;"></td>
+              <td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#17191d;">Saptech</td>
+            </tr></table>
+          </td></tr>
+          <tr><td class="email-content" style="padding:30px 28px;overflow-wrap:anywhere;word-break:break-word;">${message.html}</td></tr>
+          <tr><td class="email-footer" style="padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">
+            Saptech School Management<br>
+            <a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280;">${escapeHtml(new URL(env.CLIENT_URL).host)}</a><br>
+            This is an account notification. Saptech will never ask you to send your password by email.
+          </td></tr>
+        </table>
+        <p style="margin:14px 0 0;color:#9ca3af;font-size:11px;">&copy; ${new Date().getFullYear()} Saptech</p>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
 }
 
 function actionEmail(input: {
@@ -26,13 +66,13 @@ function actionEmail(input: {
   footer?: string;
 }): EmailMessage['html'] {
   const greeting = escapeHtml(input.greeting);
-  const paragraphs = input.paragraphs.map((p) => `<p style="margin:0 0 16px;color:#4b5563;font-size:15px;line-height:1.7">${escapeHtml(p)}</p>`).join('');
+  const paragraphs = input.paragraphs.map((p) => `<p style="margin:0 0 16px;color:#4b5563;font-size:15px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word;">${escapeHtml(p)}</p>`).join('');
   const button = input.buttonLabel && input.buttonUrl
-    ? `<p style="margin:26px 0"><a href="${escapeHtml(input.buttonUrl)}" style="display:inline-block;border-radius:6px;background:#dc1f2d;padding:13px 20px;color:#fff;text-decoration:none;font-size:14px;font-weight:700">${escapeHtml(input.buttonLabel)}</a></p><p style="margin:0 0 18px;color:#6b7280;font-size:12px;line-height:1.6">If the button does not open, copy this link into your browser:<br><a href="${escapeHtml(input.buttonUrl)}" style="color:#b91c1c;word-break:break-all">${escapeHtml(input.buttonUrl)}</a></p>`
+    ? `<p style="margin:26px 0"><a class="email-cta" href="${escapeHtml(input.buttonUrl)}" style="display:inline-block;max-width:100%;box-sizing:border-box;border-radius:6px;background:#dc1f2d;padding:13px 20px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;overflow-wrap:anywhere;">${escapeHtml(input.buttonLabel)}</a></p><p style="margin:0 0 18px;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">If the button does not open, copy this link into your browser:<br><a href="${escapeHtml(input.buttonUrl)}" style="color:#b91c1c;word-break:break-all;overflow-wrap:anywhere;">${escapeHtml(input.buttonUrl)}</a></p>`
     : '';
   const detail = input.detail ? `<div style="margin:22px 0;padding:14px 16px;border-left:3px solid #dc1f2d;background:#f9fafb;color:#374151;font-size:14px;line-height:1.6;white-space:pre-line">${escapeHtml(input.detail)}</div>` : '';
-  const footer = input.footer ? `<p style="margin:22px 0 0;color:#6b7280;font-size:13px;line-height:1.6">${escapeHtml(input.footer)}</p>` : '';
-  return `<h1 style="margin:0 0 20px;color:#17191d;font-size:24px;line-height:1.3">${greeting}</h1>${paragraphs}${button}${detail}${footer}`;
+  const footer = input.footer ? `<p style="margin:22px 0 0;color:#6b7280;font-size:13px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">${escapeHtml(input.footer)}</p>` : '';
+  return `<h1 class="email-title" style="margin:0 0 20px;color:#17191d;font-size:24px;line-height:1.3;overflow-wrap:anywhere;word-break:break-word;">${greeting}</h1>${paragraphs}${button}${detail}${footer}`;
 }
 
 function message(subject: string, preview: string, html: string, textLines: string[], to: string): EmailMessage {
