@@ -45,7 +45,7 @@ const Messages = lazy(() => import('./pages/Messages'));
 const publicSeoPages: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'Saptech School Management System | School Management Software',
-    description: 'Saptech School Management System helps schools manage admissions, student records, attendance, exams, fees, library management, staff, and family communication.',
+    description: 'Saptech School Management System helps schools manage admissions, student records, attendance, exams, fees, library activity, staff, and family communication.',
   },
   '/help': {
     title: 'Help and User Guides | Saptech School Management System',
