@@ -6,7 +6,7 @@ import './index.css';
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch((error: unknown) => {
-      console.error('Saptech could not register its offline app support.', error);
+      console.error('Sapsms could not register its offline app support.', error);
     });
   });
 }

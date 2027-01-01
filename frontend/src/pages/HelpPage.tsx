@@ -52,9 +52,9 @@ const guides: Guide[] = [
   },
   {
     title: 'Send and follow up on a support request', group: 'Account access',
-    summary: 'Signed-in school, parent, and student accounts can contact Saptech support and see replies in the app.',
+    summary: 'Signed-in school, parent, and student accounts can contact Sapsms support and see replies in the app.',
     steps: ['Open Support requests from the school app or family portal.', 'Choose a category, write a clear subject, and describe what happened.', 'Check the request later for the support team’s reply. You can continue the conversation until it is resolved.', 'School owners, admins, and the headteacher can see requests submitted by accounts in their school. Other users see their own requests.'],
-    note: 'Do not include passwords, reset links, or sensitive student information in support messages. For student record changes, contact your school administrator.', keywords: 'support request issue help reply status ticket saptech',
+    note: 'Do not include passwords, reset links, or sensitive student information in support messages. For student record changes, contact your school administrator.', keywords: 'support request issue help reply status ticket sapsms',
   },
   {
     title: 'Create a school account and get started', group: 'Getting started',
@@ -66,7 +66,7 @@ const guides: Guide[] = [
     title: 'Sign in, reset a password, or accept an invitation', group: 'Account access',
     summary: 'School staff, parents, and students use the school sign-in page. A school code is required for school accounts.',
     steps: ['Enter the school code, email address, and password on the school sign-in page.', 'If you forgot your password, choose Forgot password and request a reset using your school code and account email.', 'Open the reset email and follow its one-time link. Reset links expire after 30 minutes.', 'For a new staff or family portal account, use the one-time invitation link sent by email. Invitation links expire after 48 hours. Ask a school administrator for a new link if it has expired.'],
-    note: 'SapSMS staff will not ask you to send your password or a reset link by email or chat.', keywords: 'login sign in forgot password reset invitation access',
+    note: 'Sapsms staff will not ask you to send your password or a reset link by email or chat.', keywords: 'login sign in forgot password reset invitation access',
   },
   {
     title: 'Understand roles and access', group: 'Accounts and permissions',
@@ -96,7 +96,7 @@ const guides: Guide[] = [
     title: 'Manage fees, invoices, and payments', group: 'Fees and payments',
     summary: 'The Fees area keeps fee items, invoices, payment records, and balances together for authorised school staff.',
     steps: ['If your school applies tax, add the required tax rate in Settings first.', 'Create fee items for the charges your school uses, and select a class or term when it applies.', 'Create an invoice for a student and check the amount and currency before saving.', 'When payment is received, open the invoice and record the amount, method, and reference if available.', 'Review the fee report to compare invoiced amounts, recorded payments, and remaining balances.'],
-    note: 'SapSMS records payment information; it does not move money or verify a bank transfer. Check payment evidence using your school’s normal process.', keywords: 'fees invoice payment balance receipt bursar currency report',
+    note: 'Sapsms records payment information; it does not move money or verify a bank transfer. Check payment evidence using your school’s normal process.', keywords: 'fees invoice payment balance receipt bursar currency report',
   },
   {
     title: 'Invite staff and manage their sign-in', group: 'Accounts and permissions',
@@ -113,20 +113,20 @@ const guides: Guide[] = [
   {
     title: 'Set your school name, logo, and preferences', group: 'School setup',
     summary: 'School owners and school admins can keep the workspace details current in Settings.',
-    steps: ['Open Settings and update the school name, short name, contact information, and address.', 'Upload a school logo. The school logo appears in school headers; if no logo is set, the SapSMS app mark is used.', 'Check the country, currency, time zone, week start day, and grading scale before entering financial and academic records.', 'Choose your preferred language. The appearance control in the header switches between light and dark mode.'],
+    steps: ['Open Settings and update the school name, short name, contact information, and address.', 'Upload a school logo. The school logo appears in school headers; if no logo is set, the Sapsms app mark is used.', 'Check the country, currency, time zone, week start day, and grading scale before entering financial and academic records.', 'Choose your preferred language. The appearance control in the header switches between light and dark mode.'],
     keywords: 'settings logo branding currency language country timezone dark light',
   },
   {
     title: 'Turn browser notifications on or off', group: 'Notifications',
     summary: 'Web push is optional and controlled per browser or device. A user must allow notifications in the browser first.',
-    steps: ['While signed in, open Notifications and choose Enable notifications.', 'When the browser asks, allow notifications for the SapSMS site.', 'To stop notifications, return to Notifications and choose Turn off notifications, or change the site permission in browser settings.', 'Visitors can choose Enable notifications or Not now in the homepage prompt. If you enable them, you can change SapSMS notification permission in your browser settings.'],
+    steps: ['While signed in, open Notifications and choose Enable notifications.', 'When the browser asks, allow notifications for the Sapsms site.', 'To stop notifications, return to Notifications and choose Turn off notifications, or change the site permission in browser settings.', 'Visitors can choose Enable notifications or Not now in the homepage prompt. If you enable them, you can change Sapsms notification permission in your browser settings.'],
     note: 'Push requires HTTPS and a supported browser. Browser and device settings can delay or block delivery.', keywords: 'push web notifications permission browser device visitor',
   },
   {
-    title: 'Subscribe to the SapSMS newsletter', group: 'Notifications',
-    summary: 'The newsletter is optional and separate from school account emails. It shares occasional SapSMS product news and practical school management updates.',
-    steps: ['On the homepage, find Saptech newsletter in the footer.', 'Enter your email address and select the consent checkbox before choosing Subscribe.', 'Open the confirmation email and choose Confirm subscription. The address is not added to the mailing list until you confirm.', 'To stop future newsletter emails, open the unsubscribe link in any issue and confirm the request.'],
-    note: 'Newsletter signup is available after the Saptech email provider has been configured.', keywords: 'newsletter subscribe email confirm unsubscribe product updates visitor',
+    title: 'Subscribe to the Sapsms newsletter', group: 'Notifications',
+    summary: 'The newsletter is optional and separate from school account emails. It shares occasional Sapsms product news and practical school management updates.',
+    steps: ['On the homepage, find the Sapsms newsletter in the footer.', 'Enter your email address and select the consent checkbox before choosing Subscribe.', 'Open the confirmation email and choose Confirm subscription. The address is not added to the mailing list until you confirm.', 'To stop future newsletter emails, open the unsubscribe link in any issue and confirm the request.'],
+    note: 'Newsletter signup is available after the Sapsms email provider has been configured.', keywords: 'newsletter subscribe email confirm unsubscribe product updates visitor',
   },
   {
     title: 'Download school data and review activity', group: 'Reports and overview',
@@ -135,9 +135,9 @@ const guides: Guide[] = [
     keywords: 'export download json backup audit recent activity records',
   },
   {
-    title: 'Use SapSMS on a phone or tablet', group: 'Getting started',
-    summary: 'SapSMS pages adjust to phone, tablet, and desktop screens. You can use the browser or install the site when your browser offers that option.',
-    steps: ['Open your school’s SapSMS website over HTTPS in a supported, up-to-date browser.', 'Sign in with your usual school code and account details.', 'Use the browser’s install or add-to-home-screen option if you want an app-style shortcut.', 'For browser notifications, open Notifications and grant permission when asked.'],
+    title: 'Use Sapsms on a phone or tablet', group: 'Getting started',
+    summary: 'Sapsms pages adjust to phone, tablet, and desktop screens. You can use the browser or install the site when your browser offers that option.',
+    steps: ['Open your school’s Sapsms website over HTTPS in a supported, up-to-date browser.', 'Sign in with your usual school code and account details.', 'Use the browser’s install or add-to-home-screen option if you want an app-style shortcut.', 'For browser notifications, open Notifications and grant permission when asked.'],
     note: 'The browser controls installation and notification availability. Native Android app notifications are not part of this web app.', keywords: 'mobile phone tablet responsive install pwa android iphone browser',
   },
   {
@@ -154,15 +154,15 @@ const guides: Guide[] = [
   },
   {
     title: 'Platform administrator guide', group: 'Platform administration',
-    summary: 'The platform console is separate from school sign-in. It is used by Saptech platform administrators to operate SapSMS across schools.',
+    summary: 'The platform console is separate from school sign-in. It is used by platform administrators to operate Sapsms across schools.',
     steps: ['Open the platform sign-in page at /platform/login and use your platform administrator account.', 'Review the platform overview and school list to follow service activity and account status.', 'Use Email delivery to select the provider and fallback used by the app. Providers must first be configured on the backend.', 'Use Web push to select a template, edit the message, choose an audience, review it, and send to opted-in browsers.', 'Use Newsletter to review confirmed subscribers and send a product update. Each issue includes an unsubscribe link.', 'Use Admin accounts to manage platform administrators and Audit log to review platform actions.'],
-    note: 'Platform access is for Saptech staff. It does not grant permission to browse school student records.', keywords: 'platform superadmin platform admin providers resend brevo email push newsletter audit schools',
+    note: 'Platform access is for Saptech UG staff. It does not grant permission to browse school student records.', keywords: 'platform superadmin platform admin providers resend brevo email push newsletter audit schools',
   },
   {
-    title: 'Help with SapSMS and platform administration', group: 'Support',
-    summary: 'School administrators manage school records and accounts. Platform administration is reserved for Saptech platform administrators.',
+    title: 'Help with Sapsms and platform administration', group: 'Support',
+    summary: 'School administrators manage school records and accounts. Platform administration is reserved for Sapsms platform administrators.',
     steps: ['For student records, school codes, family access, school settings, or staff roles, contact your school owner or school admin.', 'For a reset link, use Forgot password on the sign-in screen. Check spam or junk if the email does not arrive.', 'For an expired invitation, ask the school administrator to send another one.', 'For a technical issue, include the school name, what page you were using, and the time it happened. Do not include a password, reset link, or sensitive student information in an email.'],
-    note: 'For SapSMS service help, visit the Saptech UG website. SapSMS is a product of Saptech UG.', keywords: 'support platform superadmin help problems contact',
+    note: 'For Sapsms service help, visit the Saptech UG website. Sapsms is a product of Saptech UG.', keywords: 'support platform superadmin help problems contact',
   },
 ];
 
@@ -180,16 +180,16 @@ export default function HelpPage() {
   return <main className="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
     <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold"><span className="grid h-9 w-9 place-items-center rounded-lg bg-white p-0.5"><BrandMark className="h-full w-full" /></span>SapSMS help</Link>
+        <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold"><span className="grid h-9 w-9 place-items-center rounded-lg bg-white p-0.5"><BrandMark className="h-full w-full" /></span>Sapsms help</Link>
         <div className="flex items-center gap-2"><Link to="/support" className="hidden text-sm font-medium text-slate-600 hover:text-primary-800 dark:text-slate-300 dark:hover:text-primary-300 sm:inline">Contact support</Link><ThemeToggle /></div>
       </div>
     </header>
 
     <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-primary-700 dark:text-primary-300"><ArrowLeft className="h-4 w-4" />Back to SapSMS</Link>
+        <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-primary-700 dark:text-primary-300"><ArrowLeft className="h-4 w-4" />Back to Sapsms</Link>
         <p className="mt-7 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:text-primary-300">Help and documentation</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Find your way around SapSMS.</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Find your way around Sapsms.</h1>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">Clear instructions for setting up a school, working with records, managing access, and helping families use their portal.</p>
         <label className="relative mt-6 block max-w-2xl">
           <span className="sr-only">Search help topics</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -217,7 +217,7 @@ export default function HelpPage() {
         <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary-700 dark:text-primary-300" /><div><h2 className="text-sm font-semibold">Need help with a school account?</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Your school administrator can check records, roles, and family access.</p></div></div>
         <Link to="/support" className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">More support options <ArrowRight className="h-4 w-4" /></Link>
       </div>
-      <div className="border-t border-slate-100 px-5 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">SapSMS is a product of <a href="https://saptechug.com" className="font-medium text-primary-800 hover:underline dark:text-primary-300">Saptech UG</a>.</div>
+      <div className="border-t border-slate-100 px-5 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">Sapsms is a product of <a href="https://saptechug.com" className="font-medium text-primary-800 hover:underline dark:text-primary-300">Saptech UG</a>.</div>
     </section>
   </main>;
 }

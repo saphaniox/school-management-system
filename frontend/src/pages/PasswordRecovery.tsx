@@ -44,7 +44,7 @@ export default function PasswordRecovery({ mode }: { mode: 'request' | 'reset' }
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-5 py-12 dark:bg-slate-950">
       <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 sm:p-9">
-        <div className="mb-8 flex items-center justify-between"><Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white p-0.5"><BrandMark className="h-full w-full" /></span> Saptech</Link><ThemeToggle /></div>
+        <div className="mb-8 flex items-center justify-between"><Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white p-0.5"><BrandMark className="h-full w-full" /></span> Sapsms</Link><ThemeToggle /></div>
         {mode === 'request' ? <Mail className="mb-4 h-7 w-7 text-primary-700 dark:text-primary-300" /> : <KeyRound className="mb-4 h-7 w-7 text-primary-700 dark:text-primary-300" />}
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{mode === 'request' ? 'Reset your password' : 'Choose a new password'}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{mode === 'request' ? 'Enter your school code and account email. We’ll send a one-time reset link if the account is active.' : 'Your reset link can only be used once and expires after 30 minutes.'}</p>

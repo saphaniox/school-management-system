@@ -50,7 +50,7 @@ export default function PlatformNewsletter() {
   };
 
   return <div className="space-y-6">
-    <PageHeader title="Saptech newsletter" subtitle="Manage opt-in subscribers and send product updates through the configured email provider." />
+    <PageHeader title="Sapsms newsletter" subtitle="Manage opt-in subscribers and send product updates through the configured email provider." />
     {error && <ErrorNote message={error} />}
     {result && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">{result}</p>}
     <section className="card p-5 sm:p-6">

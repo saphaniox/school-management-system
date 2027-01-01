@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "Saptech School Management System",
-  "short_name": "Saptech SMS",
+  "short_name": "Sapsms",
   "description": "Manage student records, admissions, attendance, exams, fees, and school operations.",
   "start_url": "/",
   "display": "standalone",

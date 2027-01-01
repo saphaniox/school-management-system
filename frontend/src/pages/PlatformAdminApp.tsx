@@ -42,12 +42,12 @@ function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => vo
         <div className="mb-6 flex items-center gap-3">
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white p-0.5"><BrandMark className="h-full w-full" /></div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">Saptech</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">Sapsms</p>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">Platform sign in</h1>
           </div>
         </div>
         <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-          Sign in with your Saptech administrator account. School accounts use the school sign-in page.
+          Sign in with your Sapsms administrator account. School accounts use the school sign-in page.
         </p>
         {error && <div className="mb-4"><ErrorNote message={error} /></div>}
         <form className="space-y-4" onSubmit={(event) => void submit(event)}>
@@ -225,7 +225,7 @@ function PlatformLayout({
 
   const brand = <div className="flex items-center gap-2.5 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
     <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700"><BrandMark className="h-full w-full" /></div>
-    <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900 dark:text-white">Saptech</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">Platform console</p></div>
+    <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900 dark:text-white">Sapsms</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">Platform console</p></div>
   </div>;
 
   const navigation = <nav aria-label="Platform administration" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4">
@@ -261,7 +261,7 @@ function PlatformLayout({
         {footer}
       </aside>
       <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] dark:border-slate-800 dark:bg-slate-900 lg:hidden">
-        <div className="flex min-w-0 items-center gap-2.5"><div className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700"><BrandMark className="h-full w-full" /></div><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900 dark:text-white">Saptech</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">Platform console</p></div></div>
+        <div className="flex min-w-0 items-center gap-2.5"><div className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700"><BrandMark className="h-full w-full" /></div><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900 dark:text-white">Sapsms</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">Platform console</p></div></div>
         <button ref={menuButtonRef} type="button" onClick={() => setMenuOpen((open) => !open)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="platform-mobile-navigation">{menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
       </header>
       {menuOpen && <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Platform administration">

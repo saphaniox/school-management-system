@@ -29,7 +29,7 @@ export default function AcceptPortalInvitation() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12 dark:bg-slate-950">
       <form onSubmit={(event) => void submit(event)} className="card w-full max-w-md space-y-5 p-7 sm:p-8">
-        <Link to="/" className="flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-white"><img src="/saptech-logo.png" alt="" className="h-10 w-10" />Saptech</Link>
+        <Link to="/" className="flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-white"><img src="/saptech-logo.png" alt="" className="h-10 w-10" />Sapsms</Link>
         <div><h1 className="text-2xl font-bold text-slate-900 dark:text-white">Set up family portal access</h1><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">Create a password to view the school records shared with you. The invitation link expires after 48 hours.</p></div>
         {error && <ErrorNote message={error} />}
         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">New password<PasswordInput className="input mt-1.5" autoComplete="new-password" placeholder="Create a password (4 characters minimum)" minLength={4} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>

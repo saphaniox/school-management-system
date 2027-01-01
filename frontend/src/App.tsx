@@ -49,11 +49,11 @@ const publicSeoPages: Record<string, { title: string; description: string }> = {
   },
   '/help': {
     title: 'Help and User Guides | Saptech School Management System',
-    description: 'Find practical guides for school setup, student records, admissions, attendance, exams, fees, library, family access, and reports in Saptech.',
+    description: 'Find practical guides for school setup, student records, admissions, attendance, exams, fees, library, family access, and reports in Sapsms.',
   },
   '/support': {
-    title: 'Contact Saptech Support | School Management System',
-    description: 'Contact Saptech for help with the school management system, account access, setup, and technical issues.',
+    title: 'Contact Sapsms Support | School Management System',
+    description: 'Contact Sapsms for help with the school management system, account access, setup, and technical issues.',
   },
   '/privacy': {
     title: 'Privacy Notice | Saptech School Management System',

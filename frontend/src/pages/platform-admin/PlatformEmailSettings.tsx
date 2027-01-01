@@ -75,7 +75,7 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Email delivery" subtitle="Choose the provider Saptech uses for account emails." />
+      <PageHeader title="Email delivery" subtitle="Choose the provider Sapsms uses for account emails." />
       {error && <div className="mb-4"><ErrorNote message={error} /></div>}
       {notice && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">{notice}</p>}
 
@@ -116,7 +116,7 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
           <section aria-labelledby="email-auth-heading" className="rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-900 dark:bg-primary-950/30 sm:p-5">
             <h2 id="email-auth-heading" className="text-sm font-semibold text-slate-900 dark:text-white">Before sending production email</h2>
             <ol className="mt-3 list-inside list-decimal space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
-              <li>Use a sender on a domain you own, such as <span className="font-medium">Saptech &lt;accounts@sapsms.com&gt;</span>, and set a monitored reply address.</li>
+              <li>Use a sender on a domain you own, such as <span className="font-medium">Sapsms &lt;accounts@sapsms.com&gt;</span>, and set a monitored reply address.</li>
               <li>Verify the sending domain separately in every selected provider, including the fallback. Publish the SPF and DKIM records shown by each provider.</li>
               <li>Keep one SPF record per DNS hostname; combine provider mechanisms only as their setup guides direct. Publish DMARC for the sender domain and align the visible From domain with authenticated SPF or DKIM.</li>
               <li>Send a test to Gmail and Outlook, then inspect the received message headers for <span className="font-medium">SPF: PASS</span>, <span className="font-medium">DKIM: PASS</span>, and <span className="font-medium">DMARC: PASS</span>.</li>

@@ -122,7 +122,7 @@ function NewsletterSignup() {
     }
   };
   return <section aria-labelledby="newsletter-heading" className="max-w-xl">
-    <h2 id="newsletter-heading" className="text-base font-semibold text-slate-900 dark:text-white">Saptech newsletter</h2>
+    <h2 id="newsletter-heading" className="text-base font-semibold text-slate-900 dark:text-white">Sapsms newsletter</h2>
     <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Occasional product news and practical school management updates. Confirm by email to subscribe.</p>
     <form onSubmit={(event) => void submit(event)} className="mt-4 space-y-3">
       <label htmlFor="newsletter-email" className="sr-only">Email address</label>
@@ -130,7 +130,7 @@ function NewsletterSignup() {
         <input id="newsletter-email" className="input min-w-0 flex-1" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
         <button type="submit" disabled={busy || !consent} className="btn-primary shrink-0 justify-center">{busy ? 'Submitting…' : 'Subscribe'}</button>
       </div>
-      <label className="flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-400"><input type="checkbox" className="mt-1 accent-primary-700" checked={consent} onChange={(event) => setConsent(event.target.checked)} required /><span>I agree to receive occasional Saptech product and school management updates. I can unsubscribe at any time.</span></label>
+      <label className="flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-400"><input type="checkbox" className="mt-1 accent-primary-700" checked={consent} onChange={(event) => setConsent(event.target.checked)} required /><span>I agree to receive occasional Sapsms product and school management updates. I can unsubscribe at any time.</span></label>
       {status && <p role="status" className="text-xs leading-5 text-emerald-700 dark:text-emerald-300">{status}</p>}
       {error && <p role="alert" className="text-xs leading-5 text-red-700 dark:text-red-300">{error}</p>}
     </form>
@@ -210,9 +210,9 @@ export default function LandingPage() {
     <main className="min-h-screen bg-[#fffaf7] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <header className="border-b border-rose-100 bg-[#fffaf7] dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-12">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Saptech home">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Sapsms home">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white p-0.5 dark:bg-slate-900"><BrandMark className="h-full w-full" /></span>
-            <span className="text-lg font-bold tracking-tight sm:text-xl">saptech<span className="text-primary-700">.</span></span>
+            <span className="text-lg font-bold tracking-tight sm:text-xl">Sapsms<span className="text-primary-700">.</span></span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 lg:flex" aria-label="Main navigation">
             <button onClick={() => scrollTo('features')} className="hover:text-primary-800 dark:hover:text-primary-300">Features</button>
@@ -233,7 +233,7 @@ export default function LandingPage() {
         <div className="max-w-2xl">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:border-primary-900 dark:bg-slate-900 dark:text-primary-300"><span className="h-2 w-2 rounded-full bg-primary-700" /> School management made simple</p>
           <h1 className="max-w-2xl text-[2.65rem] font-semibold leading-[1.06] tracking-[-.055em] text-slate-950 dark:text-white sm:text-6xl lg:text-[4.2rem]">Bring your school’s daily work into <span className="font-serif italic font-medium text-primary-800 dark:text-primary-300">one clear view.</span></h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Saptech is a school management system for student records, admissions, attendance, exams, fees, and staff access. Keep everyday information together in one account for your school.</p>
+          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Sapsms is a school management system for student records, admissions, attendance, exams, fees, and staff access. Keep everyday information together in one account for your school.</p>
           <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
             <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-800 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-900">Register your school <ArrowRight className="h-4 w-4" /></Link>
             <button onClick={() => scrollTo('features')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-primary-700 hover:text-primary-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">Explore the features <ArrowDown className="h-4 w-4" /></button>
@@ -260,7 +260,7 @@ export default function LandingPage() {
                 <div className="mb-3 flex items-center justify-between"><div><p className="text-sm font-bold">School operations</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Records your team can work with</p></div><ChartNoAxesCombined className="h-5 w-5 text-primary-800 dark:text-primary-300" /></div>
                 <div className="divide-y divide-slate-100 dark:divide-slate-800">{dashboardItems.map(({ icon: Icon, title, detail }) => <div key={title} className="flex items-center gap-3 py-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200"><Icon className="h-4 w-4" /></span><div className="min-w-0"><p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{title}</p><p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{detail}</p></div><ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-400" /></div>)}</div>
               </div>
-              <p className="mt-3 text-center text-[10px] text-slate-500 dark:text-slate-400">Illustration of the areas you can manage in Saptech</p>
+              <p className="mt-3 text-center text-[10px] text-slate-500 dark:text-slate-400">Illustration of the areas you can manage in Sapsms</p>
             </div>
           </div>
         </div>
@@ -279,8 +279,8 @@ export default function LandingPage() {
 
       <section className="border-y border-amber-200 bg-[#fff8e9] dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[.8fr_1.2fr] md:items-center lg:px-12">
-        <div><p className="text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">Welcome</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Welcome to Saptech</h2></div>
-        <div><p className="text-base leading-7 text-slate-600 dark:text-slate-300">Running a school means keeping track of people, learning, communication, and finances every day. Saptech gives your team a shared workspace for those jobs, with family access and staff permissions shaped around your school.</p><Link to="/register" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Create your school workspace <ArrowRight className="h-4 w-4" /></Link></div>
+        <h2 className="text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Saptech School Management System</h2>
+        <div><p className="text-base leading-7 text-slate-600 dark:text-slate-300">Running a school means keeping track of people, learning, communication, and finances every day. Sapsms gives your team a shared workspace for those jobs, with family access and staff permissions shaped around your school.</p><Link to="/register" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Create your school workspace <ArrowRight className="h-4 w-4" /></Link></div>
         </div>
       </section>
 
@@ -297,20 +297,20 @@ export default function LandingPage() {
       </section>
 
       <section id="security" className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[.9fr_1.1fr] md:items-center lg:px-12 lg:py-24">
-        <div><span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-100 text-primary-900 dark:bg-primary-950 dark:text-primary-200"><LockKeyhole className="h-5 w-5" /></span><p className="mt-5 text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">Privacy and control</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">School information belongs to your school.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">Student and finance records need careful handling. Saptech separates school accounts and uses staff roles to control access to sensitive information.</p><Link to="/privacy" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Read the privacy notice <ArrowRight className="h-4 w-4" /></Link></div>
+        <div><span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-100 text-primary-900 dark:bg-primary-950 dark:text-primary-200"><LockKeyhole className="h-5 w-5" /></span><p className="mt-5 text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">Privacy and control</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">School information belongs to your school.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">Student and finance records need careful handling. Sapsms separates school accounts and uses staff roles to control access to sensitive information.</p><Link to="/privacy" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Read the privacy notice <ArrowRight className="h-4 w-4" /></Link></div>
         <div className="grid gap-3 sm:grid-cols-2">{safeguards.map(([title, copy]) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><ShieldCheck className="h-5 w-5 text-primary-800 dark:text-primary-300" /><h3 className="mt-3 text-sm font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div>
       </section>
 
       <section className="border-y border-primary-950 bg-primary-950 text-white dark:border-black dark:bg-black">
-        <div className="mx-auto max-w-7xl px-5 py-14 text-center sm:px-8 sm:py-16 lg:px-12"><FileText className="mx-auto h-6 w-6 text-accent-300" /><h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Give your school a better way to stay organised.</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-rose-100">Create a school account and set up your classes, terms, staff, and school preferences.</p><Link to="/register" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-400 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-accent-300">Get started with Saptech <ArrowRight className="h-4 w-4" /></Link></div>
+        <div className="mx-auto max-w-7xl px-5 py-14 text-center sm:px-8 sm:py-16 lg:px-12"><FileText className="mx-auto h-6 w-6 text-accent-300" /><h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Give your school a better way to stay organised.</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-rose-100">Create a school account and set up your classes, terms, staff, and school preferences.</p><Link to="/register" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-400 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-accent-300">Get started with Sapsms <ArrowRight className="h-4 w-4" /></Link></div>
       </section>
 
       <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-9 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,.9fr)] lg:gap-12 lg:px-12">
           <div>
-            <Link to="/" className="inline-flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f7f8f5] p-0.5 dark:bg-slate-800"><BrandMark className="h-full w-full" /></span>Saptech</Link>
+            <Link to="/" className="inline-flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f7f8f5] p-0.5 dark:bg-slate-800"><BrandMark className="h-full w-full" /></span>Sapsms</Link>
             <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">School records, attendance, academics, and fees.</p>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">SapSMS is a product of <a href="https://saptechug.com" className="font-semibold text-primary-800 underline-offset-4 hover:underline dark:text-primary-300">Saptech UG</a>.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sapsms is a product of <a href="https://saptechug.com" className="font-semibold text-primary-800 underline-offset-4 hover:underline dark:text-primary-300">Saptech UG</a>.</p>
             <nav aria-label="Footer" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400"><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/login">Sign in</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/platform/login">Platform admin</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/register">Register</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/help">Help and guides</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/support">Contact support</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/privacy">Privacy</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/legal/terms">Terms</Link></nav>
           </div>
           <NewsletterSignup />

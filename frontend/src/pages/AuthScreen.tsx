@@ -59,13 +59,13 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
             <div className="grid h-12 w-12 place-items-center rounded-xl bg-white p-0.5">
               <BrandMark className="h-full w-full" />
             </div>
-            <span className="text-2xl font-bold tracking-tight">Saptech</span>
+            <span className="text-2xl font-bold tracking-tight">Sapsms</span>
           </div>
           <div className="max-w-md text-white">
-            <h1 className="text-4xl font-bold leading-tight">Student records, attendance, exams, and fees in Saptech.</h1>
+            <h1 className="text-4xl font-bold leading-tight">Student records, attendance, exams, and fees in Sapsms.</h1>
             <p className="mt-4 text-lg text-primary-100">Keep the main school records together and give staff access according to their role.</p>
           </div>
-          <p className="text-sm text-primary-200">Saptech school management</p>
+          <p className="text-sm text-primary-200">Sapsms school management</p>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                 <div className="grid h-10 w-10 place-items-center rounded-lg bg-white p-0.5">
                   <BrandMark className="h-full w-full" />
                 </div>
-                <span className="text-xl font-bold text-slate-900 dark:text-white">Saptech</span>
+                <span className="text-xl font-bold text-slate-900 dark:text-white">Sapsms</span>
               </div>
               <button
                 onClick={toggleTheme}
@@ -158,7 +158,7 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                     className={inputClass}
                     value={schoolName}
                     onChange={(e) => setSchoolName(e.target.value)}
-                    placeholder="Saptech Academy"
+                    placeholder="Example School"
                     required
                   />
                 </div>

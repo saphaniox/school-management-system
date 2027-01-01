@@ -28,7 +28,7 @@ export default function PlatformAdminAccount({ admin }: { admin: PlatformAdmin }
   return <div className="mx-auto max-w-3xl space-y-5">
     <PageHeader title="My account" subtitle="Review your platform access and update your password." />
     <section className="card p-5 sm:p-6">
-      <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"><ShieldCheck className="h-5 w-5" /></span><div><h2 className="font-semibold text-slate-900 dark:text-white">Account details</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-400">This account can access the Saptech platform console.</p></div></div>
+      <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"><ShieldCheck className="h-5 w-5" /></span><div><h2 className="font-semibold text-slate-900 dark:text-white">Account details</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-400">This account can access the Sapsms platform console.</p></div></div>
       <dl className="mt-5 grid gap-4 border-t border-slate-200 pt-4 text-sm dark:border-slate-800 sm:grid-cols-2">
         <div><dt className="text-slate-500 dark:text-slate-400">Name</dt><dd className="mt-1 font-medium text-slate-900 dark:text-white">{admin.full_name}</dd></div>
         <div><dt className="text-slate-500 dark:text-slate-400">Email</dt><dd className="mt-1 break-all font-medium text-slate-900 dark:text-white">{admin.email}</dd></div>

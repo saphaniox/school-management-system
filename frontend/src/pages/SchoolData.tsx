@@ -44,7 +44,7 @@ export default function SchoolData() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `saptech-school-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `sapsms-school-export-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (cause) {

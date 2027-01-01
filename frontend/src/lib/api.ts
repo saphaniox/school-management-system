@@ -81,7 +81,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       credentials: 'include',
     });
   } catch (cause) {
-    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message: 'Could not reach SapSMS. Check your connection and try again.' } }));
+    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message: 'Could not reach Sapsms. Check your connection and try again.' } }));
     throw cause;
   }
   if (response.status === 204) return undefined as T;
@@ -96,7 +96,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
     throw new ApiError(message, response.status);
   }
-  if (method !== 'GET' && method !== 'HEAD' && !path.startsWith('/notifications/inbox') && !path.startsWith('/notifications/push/subscription')) {
+  if (
+    method !== 'GET' &&
+    method !== 'HEAD' &&
+    !path.startsWith('/notifications/inbox') &&
+    !path.startsWith('/notifications/push/subscription') &&
+    !path.startsWith('/notifications/visitor-push/subscription')
+  ) {
     const message = method === 'DELETE' ? 'Item removed successfully.' : method === 'PATCH' || method === 'PUT' ? 'Changes saved successfully.' : 'Action completed successfully.';
     window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'success', message } }));
   }
