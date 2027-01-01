@@ -258,6 +258,13 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
             </div>
           )}
 
+          {mode === 'signin' && (
+            <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
+              Platform administrator?{' '}
+              <Link to="/platform/login" className="font-semibold text-primary-700 hover:underline dark:text-primary-300">Sign in without a school code</Link>
+            </p>
+          )}
+
           {mode === 'signup' && (
             <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
               Your school code will be available in Settings after registration. Share it with your staff so they can sign in.
