@@ -1,96 +1,134 @@
-import { Link } from 'react-router-dom';
 import { useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
-  BookOpenCheck,
-  CalendarCheck2,
-  Check,
-  GraduationCap,
-  Landmark,
-  ShieldCheck,
-  WalletCards,
+  ArrowDown, ArrowRight, BookOpenCheck, CalendarCheck2, ChartNoAxesCombined,
+  Check, ChevronRight, CircleDollarSign, ClipboardList, FileText, GraduationCap,
+  Landmark, LockKeyhole, Megaphone, ShieldCheck, UsersRound, WalletCards,
 } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
 import { ThemeToggle } from '../components/ui';
 
-const features = [
-  { icon: GraduationCap, title: 'Student records', copy: 'Add learners, place them in classes, and keep guardian contacts up to date.' },
-  { icon: CalendarCheck2, title: 'Attendance', copy: 'Choose a class and date, then mark each learner present, absent, late, or excused.' },
-  { icon: BookOpenCheck, title: 'Exams and marks', copy: 'Set up exams, enter marks, and use the grading bands set by your school.' },
-  { icon: WalletCards, title: 'Fees and payments', copy: 'Create fee structures, record payments, and check what is still owed.' },
+const modules = [
+  { icon: GraduationCap, title: 'Student records', copy: 'Keep student details, guardian contacts, class placement, and admission information together.' },
+  { icon: CalendarCheck2, title: 'Attendance', copy: 'Record daily attendance by class and review attendance history when you need it.' },
+  { icon: BookOpenCheck, title: 'Exams and results', copy: 'Set up exams, enter marks, and prepare results using your school’s grading scale.' },
+  { icon: CircleDollarSign, title: 'Fees and payments', copy: 'Create fee items, issue invoices, record payments, and follow outstanding balances.' },
+  { icon: UsersRound, title: 'Staff and permissions', copy: 'Give each staff member an account with access suited to their responsibilities.' },
+  { icon: Megaphone, title: 'Terms and announcements', copy: 'Organise school terms and share updates with the people who need them.' },
+];
+
+const dashboardItems = [
+  { icon: ClipboardList, title: 'Class registers', detail: 'Attendance by class and date' },
+  { icon: BookOpenCheck, title: 'Assessment results', detail: 'Marks and grading bands' },
+  { icon: WalletCards, title: 'Fee collection', detail: 'Invoices, payments, balances' },
+];
+
+const reasons = [
+  { icon: ChartNoAxesCombined, title: 'A clearer view of school activity', copy: 'Use the dashboard to review student numbers, attendance, academic progress, fee collection, and recent activity in one place.' },
+  { icon: UsersRound, title: 'Useful to the whole school team', copy: 'Owners and administrators manage the school. Teachers, bursars, parents, and students can use accounts with role based access.' },
+  { icon: Landmark, title: 'Set up for your school', copy: 'Choose your country, currency, time zone, grading scale, terms, classes, subjects, and school identity.' },
+];
+
+const safeguards = [
+  ['School data isolation', 'A school account is kept separate from other schools in the system.'],
+  ['Role based access', 'Permissions determine which records and actions each account can use.'],
+  ['Private student files', 'Uploaded profile images and school files are served through protected access.'],
+  ['Change history', 'Important record changes can be reviewed through audit history.'],
 ];
 
 export default function LandingPage() {
-  const scrollToFeatures = useCallback(() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }), []);
+  const scrollTo = useCallback((id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), []);
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-        <Link to="/" className="flex items-center gap-3" aria-label="Saptech home">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white p-0.5"><BrandMark className="h-full w-full" /></span>
-          <span className="text-xl font-bold tracking-tight">saptech<span className="text-primary-700">.</span></span>
-        </Link>
-        <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex" aria-label="Main navigation">
-          <button onClick={() => document.getElementById('platform')?.scrollIntoView({ behavior: 'smooth' })} className="transition hover:text-primary-800">Overview</button>
-          <button onClick={scrollToFeatures} className="transition hover:text-primary-800">Features</button>
-          <button onClick={() => document.getElementById('security')?.scrollIntoView({ behavior: 'smooth' })} className="transition hover:text-primary-800">Data and access</button>
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link to="/login" className="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex">Sign in</Link>
-          <Link to="/register" className="inline-flex items-center gap-2 rounded-xl bg-primary-800 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-900/15 transition hover:bg-primary-900">Register school <ArrowRight className="h-4 w-4" /></Link>
-          <ThemeToggle />
+    <main className="min-h-screen bg-[#f7f8f5] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <header className="border-b border-slate-200/80 bg-[#f7f8f5] dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-12">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Saptech home">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white p-0.5 dark:bg-slate-900"><BrandMark className="h-full w-full" /></span>
+            <span className="text-lg font-bold tracking-tight sm:text-xl">saptech<span className="text-primary-700">.</span></span>
+          </Link>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 lg:flex" aria-label="Main navigation">
+            <button onClick={() => scrollTo('features')} className="hover:text-primary-800 dark:hover:text-primary-300">Features</button>
+            <button onClick={() => scrollTo('how-it-works')} className="hover:text-primary-800 dark:hover:text-primary-300">For your school</button>
+            <button onClick={() => scrollTo('security')} className="hover:text-primary-800 dark:hover:text-primary-300">Data and access</button>
+          </nav>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Link to="/login" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 min-[400px]:inline-flex">Sign in</Link>
+            <Link to="/register" className="inline-flex items-center gap-1.5 rounded-lg bg-primary-800 px-3 py-2.5 text-xs font-semibold text-white hover:bg-primary-900 sm:gap-2 sm:px-4 sm:text-sm">Create school account <ArrowRight className="h-4 w-4" /></Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <section id="platform" className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-12 sm:px-8 md:pb-28 md:pt-20 lg:grid-cols-[1.04fr_.96fr] lg:px-12">
-        <div className="relative z-10 max-w-2xl">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary-900/10 bg-white/80 px-3.5 py-2 text-xs font-semibold uppercase tracking-[.14em] text-primary-900 shadow-sm dark:border-primary-900 dark:bg-slate-900/90 dark:text-primary-200"><span className="h-2 w-2 rounded-full bg-primary-500" /> School administration</div>
-          <h1 className="text-5xl font-semibold leading-[1.04] tracking-[-.055em] text-slate-950 dark:text-white sm:text-6xl lg:text-[4.5rem]">Keep the day-to-day <span className="font-serif italic font-medium text-primary-800 dark:text-primary-300">school work</span> in order.</h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">Manage student records, attendance, exams, and fees from your school account. Give staff access to the parts of the system they need for their work.</p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link to="/register" className="inline-flex items-center justify-center gap-3 rounded-xl bg-primary-800 px-6 py-4 text-sm font-semibold text-white shadow-xl shadow-primary-900/15 transition hover:-translate-y-0.5 hover:bg-primary-900">Register your school <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/login" className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-4 text-sm font-semibold text-slate-700 transition hover:border-primary-800 hover:text-primary-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">Already use Saptech? Sign in</Link>
+      <section id="top" className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_.95fr] lg:gap-16 lg:px-12 lg:pb-24 lg:pt-20">
+        <div className="max-w-2xl">
+          <p className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:text-primary-300"><span className="h-2 w-2 rounded-full bg-primary-700" /> School management, made clear</p>
+          <h1 className="text-[2.65rem] font-semibold leading-[1.06] tracking-[-.055em] text-slate-950 dark:text-white sm:text-6xl lg:text-[4.2rem]">Bring your school’s daily work into <span className="font-serif italic font-medium text-primary-800 dark:text-primary-300">one clear view.</span></h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Manage student records, attendance, exams, fees, and staff access from one school account. Spend less time chasing records and more time supporting your school.</p>
+          <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
+            <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-800 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-900">Register your school <ArrowRight className="h-4 w-4" /></Link>
+            <button onClick={() => scrollTo('features')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-primary-700 hover:text-primary-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">Explore the features <ArrowDown className="h-4 w-4" /></button>
           </div>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-primary-700" /> Separate account for each school</span>
-            <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-primary-700" /> Staff permissions by role</span>
+          <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">Already have a school account? <Link to="/login" className="font-semibold text-primary-800 underline-offset-4 hover:underline dark:text-primary-300">Sign in here</Link>.</p>
+          <div className="mt-8 grid gap-3 border-t border-slate-200 pt-5 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300 min-[460px]:grid-cols-2">
+            <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary-700" /> Separate school accounts</span>
+            <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary-700" /> Role based staff access</span>
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl lg:mr-0">
-          <div className="relative rounded-[2rem] border border-white bg-white p-3 shadow-[0_30px_90px_-35px_rgba(15,53,42,.32)] dark:border-slate-700 dark:bg-slate-900 sm:p-4">
-            <div className="rounded-[1.45rem] bg-[#f4f7f3] p-4 dark:bg-slate-800 sm:p-6">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-5 dark:border-slate-700">
-                <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-primary-800 text-white"><Landmark className="h-5 w-5" /></div><div><p className="text-sm font-bold text-slate-900 dark:text-slate-100">School dashboard</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Your main school records</p></div></div>
-                <span className="rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-800">Saptech</span>
+        <div className="mx-auto w-full max-w-xl lg:mr-0">
+          <div className="rounded-[1.6rem] border border-slate-200 bg-white p-3 shadow-[0_24px_70px_-38px_rgba(15,53,42,.38)] dark:border-slate-700 dark:bg-slate-900 sm:rounded-[2rem] sm:p-4">
+            <div className="rounded-[1.2rem] bg-[#f4f7f3] p-4 dark:bg-slate-800 sm:rounded-[1.5rem] sm:p-6">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-700 sm:pb-5">
+                <div className="flex min-w-0 items-center gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-800 text-white"><Landmark className="h-5 w-5" /></div><div className="min-w-0"><p className="text-sm font-bold text-slate-900 dark:text-slate-100">School overview</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">A practical view of the day</p></div></div>
+                <span className="rounded-full border border-primary-900/10 bg-white px-2.5 py-1 text-[10px] font-semibold text-primary-900 dark:border-primary-800 dark:bg-slate-900 dark:text-primary-200 sm:text-xs">Dashboard</span>
               </div>
-              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 py-5">
-                <div className="rounded-2xl bg-white p-4 dark:bg-slate-900"><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Students</p><p className="mt-2 text-lg font-semibold tracking-tight">Class lists</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Learner and guardian details</p></div>
-                <div className="rounded-2xl bg-primary-800 p-4 text-white"><p className="text-xs font-medium text-primary-100">Attendance</p><p className="mt-2 text-lg font-semibold tracking-tight">Class register</p><p className="mt-1 text-xs text-primary-100">Present, absent, late, excused</p></div>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900 sm:p-4"><div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-500 dark:text-slate-400">Attendance</span><CalendarCheck2 className="h-4 w-4 text-primary-800 dark:text-primary-300" /></div><p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">Class registers</p><p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Daily records by class</p></div>
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900 sm:p-4"><div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-500 dark:text-slate-400">Academics</span><BookOpenCheck className="h-4 w-4 text-primary-800 dark:text-primary-300" /></div><p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">Marks and exams</p><p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Results by class and term</p></div>
               </div>
-              <div className="rounded-2xl bg-white p-4 dark:bg-slate-900 sm:p-5">
-                <div className="mb-4"><p className="text-sm font-bold">More school tools</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Classes, exams, and fees</p></div>
-                <div className="space-y-3">
-                  {[['Classes and terms', 'Set up classes and school terms'], ['Exams and marks', 'Enter and review results'], ['Fees and payments', 'Record fees and payments']].map(([title, subtitle], index) => <div key={title} className="flex items-center gap-3 rounded-xl bg-[#f7f8f5] px-3 py-3 dark:bg-slate-800"><span className={`grid h-9 w-9 place-items-center rounded-xl ${index === 1 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-primary-100 text-primary-800 dark:bg-primary-950 dark:text-primary-200'}`}>{index === 2 ? <WalletCards className="h-4 w-4" /> : index === 1 ? <BookOpenCheck className="h-4 w-4" /> : <CalendarCheck2 className="h-4 w-4" />}</span><div className="min-w-0"><p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{title}</p><p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{subtitle}</p></div><Check className="ml-auto h-4 w-4 text-primary-700 dark:text-primary-300" /></div>)}
-                </div>
+              <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 sm:p-5">
+                <div className="mb-3 flex items-center justify-between"><div><p className="text-sm font-bold">School operations</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Records your team can work with</p></div><ChartNoAxesCombined className="h-5 w-5 text-primary-800 dark:text-primary-300" /></div>
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">{dashboardItems.map(({ icon: Icon, title, detail }) => <div key={title} className="flex items-center gap-3 py-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200"><Icon className="h-4 w-4" /></span><div className="min-w-0"><p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{title}</p><p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{detail}</p></div><ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-400" /></div>)}</div>
               </div>
+              <p className="mt-3 text-center text-[10px] text-slate-500 dark:text-slate-400">Illustration of the areas you can manage in Saptech</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="features" className="border-y border-slate-200/70 bg-white py-20 dark:border-slate-800 dark:bg-slate-900 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-primary-800 dark:text-primary-300">What Saptech helps you manage</p><h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">The work your school handles every day.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">Keep common school tasks and records in one system, with access based on each staff member’s role.</p></div>
-          <div className="mt-11 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map(({ icon: Icon, title, copy }) => <article key={title} className="rounded-2xl border border-slate-200 bg-[#fbfcfa] p-6 transition hover:-translate-y-1 hover:border-primary-200 hover:shadow-lg hover:shadow-primary-900/5 dark:border-slate-700 dark:bg-slate-800"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-100 text-primary-900 dark:bg-primary-950 dark:text-primary-200"><Icon className="h-5 w-5" /></span><h3 className="mt-5 font-semibold text-slate-900 dark:text-slate-100">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div>
+      <section className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto grid max-w-7xl divide-y divide-slate-200 px-5 py-2 dark:divide-slate-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8 lg:px-12">
+          {[
+            ['One place', 'For core school records'],
+            ['The right access', 'For each staff role'],
+            ['Your school settings', 'Country, currency, and grading'],
+          ].map(([title, detail]) => <div key={title} className="flex items-center gap-3 py-4 sm:justify-center sm:py-5"><Check className="h-4 w-4 text-primary-800 dark:text-primary-300" /><div><p className="text-sm font-semibold">{title}</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{detail}</p></div></div>)}
         </div>
       </section>
 
-      <section id="security" className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 md:grid-cols-[.9fr_1.1fr] md:items-center md:py-24 lg:px-12">
-        <div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary-800 dark:text-primary-300">Access and data</p><h2 className="mt-4 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">School information stays in its own account.</h2><p className="mt-5 leading-7 text-slate-600 dark:text-slate-300">Each school has a separate database. Staff permissions control who can view or change sensitive records.</p><Link to="/register" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-primary-800 hover:text-primary-950 dark:text-primary-300 dark:hover:text-primary-200">Register your school <ArrowRight className="h-4 w-4" /></Link></div>
-        <div className="grid gap-3 sm:grid-cols-2">{[['Separate school databases', 'Each school’s records are stored separately.'], ['Staff permissions', 'Access to student, academic, and finance records depends on role.'], ['Private uploads', 'Files require sign-in and school access.'], ['Audit records', 'Changes to school records are logged.']].map(([title, copy]) => <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"><ShieldCheck className="h-5 w-5 text-primary-800 dark:text-primary-300" /><h3 className="mt-4 text-sm font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></div>)}</div>
+      <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">What you can manage</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">The everyday work, connected.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">Saptech brings your school’s core records into one system, so authorised staff can find the information they need and keep it up to date.</p></div>
+        <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{modules.map(({ icon: Icon, title, copy }) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary-50 text-primary-900 dark:bg-primary-950 dark:text-primary-200"><Icon className="h-5 w-5" /></span><h3 className="mt-4 font-semibold text-slate-900 dark:text-white">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"><div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 text-sm text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12"><span className="font-semibold text-slate-800 dark:text-slate-200">Saptech</span><span>School records, attendance, academics, and fees.</span><div className="flex flex-wrap gap-5"><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/login">Sign in</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/register">Register school</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/support">Support</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/privacy">Privacy</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/legal/terms">Terms</Link></div></div></footer>
+      <section id="how-it-works" className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[.85fr_1.15fr] md:items-start lg:px-12 lg:py-24">
+          <div className="md:sticky md:top-8"><p className="text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">Made for school teams</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">A shared system with clear responsibilities.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">School owners can oversee how things are going. Staff use the tools relevant to their work. Families can get access to the student information shared with their account.</p><Link to="/register" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Set up a school account <ArrowRight className="h-4 w-4" /></Link></div>
+          <div className="space-y-3">{reasons.map(({ icon: Icon, title, copy }, index) => <article key={title} className="flex gap-4 rounded-2xl border border-slate-200 bg-[#f9faf8] p-5 dark:border-slate-800 dark:bg-slate-950 sm:p-6"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-primary-900 dark:bg-slate-900 dark:text-primary-200"><Icon className="h-5 w-5" /></span><div><p className="text-xs font-bold text-primary-800 dark:text-primary-300">0{index + 1}</p><h3 className="mt-1 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></div></article>)}</div>
+        </div>
+      </section>
+
+      <section id="security" className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[.9fr_1.1fr] md:items-center lg:px-12 lg:py-24">
+        <div><span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-100 text-primary-900 dark:bg-primary-950 dark:text-primary-200"><LockKeyhole className="h-5 w-5" /></span><p className="mt-5 text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">Privacy and control</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">School information belongs to your school.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">Student and finance records need careful handling. Saptech separates school accounts and uses staff roles to control access to sensitive information.</p><Link to="/privacy" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Read the privacy notice <ArrowRight className="h-4 w-4" /></Link></div>
+        <div className="grid gap-3 sm:grid-cols-2">{safeguards.map(([title, copy]) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><ShieldCheck className="h-5 w-5 text-primary-800 dark:text-primary-300" /><h3 className="mt-3 text-sm font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div>
+      </section>
+
+      <section className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto max-w-7xl px-5 py-14 text-center sm:px-8 sm:py-16 lg:px-12"><FileText className="mx-auto h-6 w-6 text-primary-800 dark:text-primary-300" /><h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Give your school a better way to stay organised.</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Create a school account and set up your classes, terms, staff, and school preferences.</p><Link to="/register" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-800 px-6 py-3 text-sm font-semibold text-white hover:bg-primary-900">Get started with Saptech <ArrowRight className="h-4 w-4" /></Link></div>
+      </section>
+
+      <footer className="bg-white dark:bg-slate-900"><div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-7 text-sm text-slate-500 dark:text-slate-400 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12"><Link to="/" className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f7f8f5] p-0.5 dark:bg-slate-800"><BrandMark className="h-full w-full" /></span>Saptech</Link><span>School records, attendance, academics, and fees.</span><div className="flex flex-wrap gap-x-5 gap-y-2"><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/login">Sign in</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/register">Register</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/support">Support</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/privacy">Privacy</Link><Link className="hover:text-primary-800 dark:hover:text-primary-300" to="/legal/terms">Terms</Link></div></div></footer>
     </main>
   );
 }
