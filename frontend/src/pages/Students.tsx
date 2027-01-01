@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Search, Users, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { Plus, Search, Users, Pencil, UserPlus, UserMinus, History } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api';
 import type { SchoolClass, Student } from '../lib/models';
 import { useAuth } from '../lib/auth';
@@ -53,6 +54,7 @@ export default function Students() {
   const requestVersion = useRef(0);
 
   const canEdit = profile?.role !== 'teacher' && profile?.role !== 'parent' && profile?.role !== 'student';
+  const canViewHistory = ['school_owner', 'school_admin', 'headteacher', 'teacher', 'bursar'].includes(profile?.role ?? '');
   const canDelete = profile?.role === 'school_owner' || profile?.role === 'school_admin';
   const canManagePortal = canDelete;
 
@@ -203,15 +205,13 @@ export default function Students() {
 
   const remove = async (s: Student) => {
     if (!(await confirm({
-      title: 'Remove student?',
-      message: `Remove ${s.first_name} ${s.last_name} from the register? Their attendance, marks and fee records will also be removed.`,
-      confirmLabel: 'Remove',
+      title: 'Withdraw student?',
+      message: `Mark ${s.first_name} ${s.last_name} as withdrawn? Their attendance, results, and fee history will remain in the school records.`,
+      confirmLabel: 'Withdraw student',
     }))) return;
     try {
       await api.remove('students', s.id);
-      await removeDetachedProfileImage(s.photo_url, null);
-      if (students.length === 1 && page > 1) setPage((current) => current - 1);
-      else void load();
+      void load();
     } catch (err) {
       setError(errorMessage(err, 'Could not remove student.'));
     }
@@ -286,7 +286,7 @@ export default function Students() {
                   <th className="table-head">{translateCurrent("Class")}</th>
                   <th className="table-head">{translateCurrent("Guardian")}</th>
                   <th className="table-head">{translateCurrent("Status")}</th>
-                  {canEdit && <th className="table-head text-right">{translateCurrent("Actions")}</th>}
+                  {(canEdit || canViewHistory) && <th className="table-head text-right">{canEdit ? translateCurrent("Actions") : 'History'}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -312,29 +312,31 @@ export default function Students() {
                     <td className="table-cell">
                       <StatusBadge status={s.status} />
                     </td>
-                    {canEdit && (
+                    {(canEdit || canViewHistory) && (
                       <td className="table-cell text-right">
                         <div className="flex justify-end gap-1">
-                          <button
+                          {canEdit && <button
                             onClick={() => openEdit(s)}
                             className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
                             aria-label={translateCurrent("Edit student")}
                           >
                             <Pencil className="h-4 w-4" />
-                          </button>
+                          </button>}
+                          {canViewHistory && <Link to={`/students/${s.id}/history`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-primary-700 dark:hover:bg-slate-800 dark:hover:text-primary-300" aria-label={`View ${s.first_name} ${s.last_name} history`} title="Student history"><History className="h-4 w-4" /></Link>}
                           {canManagePortal && <button
                             onClick={() => openPortalAccess(s)}
                             className="rounded-lg p-2 text-slate-400 hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-primary-950"
                             aria-label={`Set up family portal access for ${s.first_name} ${s.last_name}`}
                             title="Set up family portal access"
                           ><UserPlus className="h-4 w-4" /></button>}
-                          {canDelete && (
+                          {canDelete && s.status === 'active' && (
                             <button
                               onClick={() => void remove(s)}
                               className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
-                              aria-label={translateCurrent("Delete student")}
+                              aria-label={`Withdraw ${s.first_name} ${s.last_name}`}
+                              title="Withdraw student and keep records"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <UserMinus className="h-4 w-4" />
                             </button>
                           )}
                         </div>
@@ -468,6 +470,7 @@ export default function Students() {
               { value: 'active', label: translateCurrent('Active') },
               { value: 'transferred', label: translateCurrent('Transferred') },
               { value: 'withdrawn', label: translateCurrent('Withdrawn') },
+              { value: 'graduated', label: 'Graduated' },
             ]} onChange={(value) => setForm({ ...form, status: value as Student['status'] })} />
           </Field>
           <div className="flex justify-end gap-3 pt-2">

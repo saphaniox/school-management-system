@@ -30,6 +30,12 @@ const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const NotificationSettings = lazy(() => import('./pages/NotificationSettings'));
 const NewsletterAction = lazy(() => import('./pages/NewsletterAction'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
+const AcademicCalendar = lazy(() => import('./pages/AcademicCalendar'));
+const Timetable = lazy(() => import('./pages/Timetable'));
+const Reports = lazy(() => import('./pages/Reports'));
+const StudentLifecycle = lazy(() => import('./pages/StudentLifecycle'));
+const SupportRequests = lazy(() => import('./pages/SupportRequests'));
+const Library = lazy(() => import('./pages/Library'));
 
 function ProtectedApp() {
   const { profile, loading } = useAuth();
@@ -60,6 +66,7 @@ function ProtectedApp() {
   if (profile.role === 'parent' || profile.role === 'student') return (
     <Routes>
       <Route path="/notifications" element={<NotificationSettings />} />
+      <Route path="/support-requests" element={<SupportRequests />} />
       <Route path="*" element={<StudentPortal />} />
     </Routes>
   );
@@ -69,12 +76,18 @@ function ProtectedApp() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/students" element={profile.role === 'bursar' ? <Navigate to="/fees" replace /> : <Students />} />
+        <Route path="/students/:id/history" element={['school_owner', 'school_admin', 'headteacher', 'teacher', 'bursar'].includes(profile.role) ? <StudentLifecycle /> : <Navigate to="/" replace />} />
         <Route path="/classes" element={<Classes />} />
         <Route path="/attendance" element={['school_owner', 'school_admin', 'headteacher', 'teacher'].includes(profile.role) ? <AttendancePage /> : <Navigate to="/" replace />} />
         <Route path="/exams" element={['school_owner', 'school_admin', 'headteacher', 'teacher'].includes(profile.role) ? <Exams /> : <Navigate to="/" replace />} />
         <Route path="/fees" element={profile.role === 'teacher' ? <Navigate to="/" replace /> : <Fees />} />
         <Route path="/staff" element={['school_owner', 'school_admin', 'headteacher'].includes(profile.role) ? <Staff /> : <Navigate to="/" replace />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/calendar" element={['school_owner', 'school_admin', 'headteacher', 'teacher'].includes(profile.role) ? <AcademicCalendar /> : <Navigate to="/" replace />} />
+        <Route path="/timetable" element={['school_owner', 'school_admin', 'headteacher'].includes(profile.role) ? <Timetable /> : <Navigate to="/" replace />} />
+        <Route path="/library" element={['school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'].includes(profile.role) ? <Library /> : <Navigate to="/" replace />} />
+        <Route path="/reports" element={['school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'].includes(profile.role) ? <Reports /> : <Navigate to="/" replace />} />
+        <Route path="/support-requests" element={<SupportRequests />} />
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/settings" element={['school_owner', 'school_admin'].includes(profile.role) ? <Settings /> : <Navigate to="/" replace />} />
         <Route path="/school-data" element={['school_owner', 'school_admin'].includes(profile.role) ? <SchoolData /> : <Navigate to="/" replace />} />

@@ -9,6 +9,10 @@ import {
   Wallet,
   Briefcase,
   CalendarRange,
+  Clock3,
+  BookOpen,
+  FileBarChart,
+  LifeBuoy,
   Megaphone,
   Settings,
   Database,
@@ -35,11 +39,16 @@ const navItems = [
   { to: '/fees', label: 'Fees', icon: Wallet, roles: ['school_owner', 'school_admin', 'bursar'] },
   { to: '/staff', label: 'Staff', icon: Briefcase, roles: ['school_owner', 'school_admin', 'headteacher'] },
   { to: '/terms', label: 'Academic Terms', icon: CalendarRange },
+  { to: '/calendar', label: 'Academic calendar', icon: CalendarRange, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
+  { to: '/timetable', label: 'Class timetable', icon: Clock3, roles: ['school_owner', 'school_admin', 'headteacher'] },
+  { to: '/library', label: 'Library', icon: BookOpen, roles: ['school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'] },
+  { to: '/reports', label: 'Reports & exports', icon: FileBarChart, roles: ['school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'] },
   { to: '/announcements', label: 'Announcements', icon: Megaphone },
   { to: '/settings', label: 'Settings', icon: Settings, roles: ['school_owner', 'school_admin'] },
   { to: '/school-data', label: 'School data & activity', icon: Database, roles: ['school_owner', 'school_admin'] },
   { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/help', label: 'Help and guides', icon: CircleHelp },
+  { to: '/support-requests', label: 'Support requests', icon: LifeBuoy },
 ];
 
 export default function AppLayout() {

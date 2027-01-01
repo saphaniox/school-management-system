@@ -29,10 +29,15 @@ import { sendPushCampaignSchema } from '../validators/web-push.validators.js';
 import { EMAIL_TEMPLATE_CATALOG } from '../services/email.service.js';
 import { getNewsletterOverview, sendNewsletterCampaign } from '../services/newsletter.service.js';
 import { newsletterCampaignSchema } from '../validators/newsletter.validators.js';
+import { getPlatformSystemHealth } from '../services/platform-health.service.js';
 
 export const overview: RequestHandler = async (req, res) => {
   if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
   res.json(await getPlatformDashboardOverview());
+};
+
+export const systemHealth: RequestHandler = async (_req, res) => {
+  res.json(await getPlatformSystemHealth());
 };
 
 export const listSchools: RequestHandler = async (req, res) => {

@@ -107,6 +107,7 @@ export interface StudentPortalSummary {
     last_name: string;
     admission_no: string | null;
     photo_url: string | null;
+    class_id: string | null;
     class_name: string | null;
     relationship: string | null;
   }[];
@@ -114,6 +115,8 @@ export interface StudentPortalSummary {
   marks: { student_id: string; exam_name: string; subject_name: string | null; score: number | string | null; max_marks: number | string; exam_date: string | null }[];
   invoices: { id: string; student_id: string; total_amount: number | string; paid_amount: number | string; status: 'unpaid' | 'partial' | 'paid'; category: string; created_at: string; term_name: string | null }[];
   announcements: Announcement[];
+  upcoming_events: { id: string; title: string; start_date: string; start_time: string | null; event_type: string; class_id: string | null }[];
+  library_loans: { id: string; student_id: string; book_title: string; due_date: string; returned_at: string | null; overdue: boolean }[];
 }
 
 export interface PlatformSchool {
@@ -143,6 +146,20 @@ export interface PlatformOverview {
   pro: number;
   total_storage_bytes: number;
   missing_databases: number;
+}
+
+export interface PlatformHealthCheck {
+  id: string;
+  label: string;
+  status: 'ok' | 'warning' | 'error';
+  detail: string;
+}
+
+export interface PlatformSystemHealth {
+  checked_at: string;
+  status: 'ok' | 'warning' | 'error';
+  checks: PlatformHealthCheck[];
+  configured_email_providers: string[];
 }
 
 export interface PlatformAdminAccount extends Omit<PlatformAdmin, 'must_change_password'> {
@@ -205,8 +222,21 @@ export interface Student {
   guardian_email: string | null;
   address: string | null;
   photo_url: string | null;
-  status: 'active' | 'transferred' | 'withdrawn';
+  status: 'active' | 'transferred' | 'withdrawn' | 'graduated';
   created_at: string;
+}
+
+export interface LibraryBook {
+  id: string; school_id: string; title: string; author: string; isbn: string | null;
+  publisher: string | null; category: string | null; published_year: number | null;
+  shelf_location: string | null; total_copies: number; is_active: boolean;
+  checked_out: number; available_copies: number; created_at: string; updated_at: string;
+}
+export interface LibraryLoan {
+  id: string; school_id: string; book_id: string; student_id: string; due_date: string;
+  returned_at: string | null; notes: string | null; created_at: string;
+  book_title: string; book_author: string; isbn: string | null; admission_no: string | null;
+  student_name: string; status: 'checked_out' | 'overdue' | 'returned';
 }
 
 export interface Term {
@@ -217,6 +247,82 @@ export interface Term {
   end_date: string | null;
   is_current: boolean;
   created_at: string;
+}
+
+export interface SchoolEvent {
+  id: string;
+  school_id: string;
+  title: string;
+  description: string | null;
+  event_type: 'event' | 'holiday' | 'meeting' | 'closure';
+  start_date: string;
+  end_date: string;
+  start_time: string | null;
+  end_time: string | null;
+  class_id: string | null;
+  created_at: string;
+}
+
+export interface TimetableEntry {
+  id: string;
+  school_id: string;
+  class_id: string;
+  subject_id: string | null;
+  staff_id: string | null;
+  day_of_week: number;
+  starts_at: string;
+  ends_at: string;
+  room: string | null;
+  effective_from: string | null;
+  effective_until: string | null;
+}
+
+export interface StudentLifecycleEvent {
+  id: string;
+  event_type: string;
+  effective_date: string;
+  from_class_id: string | null;
+  to_class_id: string | null;
+  from_status: Student['status'] | null;
+  to_status: Student['status'] | null;
+  details: string | null;
+  title?: string;
+  created_at: string;
+  recorded_by_name: string | null;
+  from_class_name: string | null;
+  to_class_name: string | null;
+}
+
+export interface StudentLifecycleSummary {
+  student: Pick<Student, 'id' | 'admission_no' | 'first_name' | 'last_name' | 'status' | 'created_at' | 'class_id'> & { class_name: string | null };
+  events: StudentLifecycleEvent[];
+}
+
+export type SupportRequestStatus = 'open' | 'in_progress' | 'waiting_on_school' | 'resolved';
+export interface SupportRequestReply {
+  id: string;
+  author_id: string;
+  author_name: string;
+  author_role: 'school_user' | 'platform_admin';
+  message: string;
+  created_at: string;
+}
+export interface SupportRequest {
+  id: string;
+  school_id: string;
+  school_name: string | null;
+  school_code: string;
+  requester_id: string;
+  requester_name: string;
+  requester_email: string;
+  subject: string;
+  category: 'account' | 'data' | 'billing' | 'technical' | 'other';
+  message: string;
+  status: SupportRequestStatus;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+  replies: SupportRequestReply[];
 }
 
 export interface Subject {

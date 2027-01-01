@@ -34,12 +34,17 @@ async function applyMigrations(pool: pg.Pool, migrationsDir: string, schoolId?: 
   `);
   const files = (await readdir(migrationsDir)).filter((file) => file.endsWith('.sql')).sort();
   for (const name of files) {
-    const applied = await pool.query('SELECT 1 FROM schema_migrations WHERE name = $1', [name]);
-    if (applied.rowCount) continue;
     const sql = await readFile(path.join(migrationsDir, name), 'utf8');
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      // Serialize migration checks and application across API replicas/restarts.
+      await client.query("SELECT pg_advisory_xact_lock(hashtext(current_database()), hashtext('saptech_schema_migrations'))");
+      const applied = await client.query('SELECT 1 FROM schema_migrations WHERE name = $1', [name]);
+      if (applied.rowCount) {
+        await client.query('COMMIT');
+        continue;
+      }
       if (schoolId) {
         await client.query("SELECT set_config('app.school_id', $1, true)", [schoolId]);
       }

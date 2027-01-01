@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Activity, AlertTriangle, Building2, Database, TrendingUp, Users } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Activity, AlertTriangle, Building2, CheckCircle2, CircleAlert, CircleX, Database, RefreshCw, TrendingUp, Users } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
-import type { PlatformOverview, PlatformSchool } from '../../lib/models';
+import type { PlatformAdmin, PlatformOverview, PlatformSchool, PlatformSystemHealth } from '../../lib/models';
 import { ErrorNote, PageHeader, Spinner, StatusBadge } from '../../components/ui';
 
 function formatBytes(bytes: number) {
@@ -49,9 +49,12 @@ function MetricCard({
   );
 }
 
-export default function PlatformAdminOverview() {
+export default function PlatformAdminOverview({ admin }: { admin: PlatformAdmin }) {
   const [overview, setOverview] = useState<PlatformOverview | null>(null);
   const [recentSchools, setRecentSchools] = useState<PlatformSchool[]>([]);
+  const [health, setHealth] = useState<PlatformSystemHealth | null>(null);
+  const [healthError, setHealthError] = useState<string | null>(null);
+  const [checkingHealth, setCheckingHealth] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -77,6 +80,23 @@ export default function PlatformAdminOverview() {
     };
   }, []);
 
+  const refreshHealth = useCallback(async () => {
+    if (admin.role !== 'super_admin') return;
+    setCheckingHealth(true);
+    setHealthError(null);
+    try {
+      setHealth(await api.platform.systemHealth());
+    } catch (loadError) {
+      setHealthError(errorMessage(loadError, 'System checks could not be completed.'));
+    } finally {
+      setCheckingHealth(false);
+    }
+  }, [admin.role]);
+
+  useEffect(() => {
+    void refreshHealth();
+  }, [refreshHealth]);
+
   if (loading) return <div className="flex justify-center py-24"><Spinner className="h-8 w-8 text-primary-600" /></div>;
   if (!overview) return <ErrorNote message={error ?? 'Platform overview is unavailable.'} />;
 
@@ -93,6 +113,33 @@ export default function PlatformAdminOverview() {
     <div className="space-y-6">
       <PageHeader title="Platform overview" subtitle="Review schools, their status, and approximate database storage." />
       {error && <ErrorNote message={error} />}
+      {admin.role === 'super_admin' && <section className="card overflow-hidden" aria-labelledby="system-health-title" aria-live="polite">
+        <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            {health?.status === 'ok' ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> : health?.status === 'error' ? <CircleX className="mt-0.5 h-5 w-5 shrink-0 text-red-600" /> : <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />}
+            <div>
+              <h2 id="system-health-title" className="font-semibold text-slate-900 dark:text-white">System readiness</h2>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {health ? health.status === 'ok' ? 'All required checks passed.' : health.status === 'error' ? 'Some services need attention.' : 'The core services are available, with optional setup remaining.' : 'Checking database, email, push, and file storage.'}
+                {health && <span className="ml-1">Last checked {new Date(health.checked_at).toLocaleString()}.</span>}
+              </p>
+            </div>
+          </div>
+          <button type="button" className="btn-secondary self-start sm:self-auto" onClick={() => void refreshHealth()} disabled={checkingHealth}>
+            <RefreshCw className={`h-4 w-4 ${checkingHealth ? 'animate-spin' : ''}`} />Check again
+          </button>
+        </div>
+        {healthError ? <div className="p-5"><ErrorNote message={healthError} /></div> : health ? <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          {health.checks.map((check) => {
+            const Icon = check.status === 'ok' ? CheckCircle2 : check.status === 'error' ? CircleX : CircleAlert;
+            const tone = check.status === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : check.status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400';
+            return <li key={check.id} className="flex items-start gap-3 px-5 py-3.5">
+              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone}`} />
+              <div className="min-w-0"><p className="text-sm font-medium text-slate-800 dark:text-slate-100">{check.label}</p><p className="mt-0.5 text-sm leading-5 text-slate-500 dark:text-slate-400">{check.detail}</p></div>
+            </li>;
+          })}
+        </ul> : <p className="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">{checkingHealth ? 'Checking system services…' : 'System checks have not run yet.'}</p>}
+      </section>}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform metrics">
         {statCards.map((card) => <MetricCard key={card.label} {...card} />)}
       </section>

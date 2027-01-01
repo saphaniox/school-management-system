@@ -15,6 +15,30 @@ type Guide = {
 
 const guides: Guide[] = [
   {
+    title: 'Manage the school library', group: 'Academic records',
+    summary: 'Keep a catalog of books and record which active students have borrowed them.',
+    steps: ['Open Library from the school navigation.', 'Choose Add book and enter its title, author, and number of copies. ISBN, category, and shelf location help staff find items.', 'Use the checkout form to select an available book, an active student, and a due date.', 'When the book comes back, choose Return on its loan record. Use the status filter to find overdue, current, and returned loans.', 'Check availability before changing the number of copies. The catalog will not allow a count below the copies currently checked out.'],
+    note: 'Owners, admins, and the headteacher can add books and record checkouts or returns. Bursars and teachers can view library records.', keywords: 'library books catalog copies borrow checkout return due overdue student',
+  },
+  {
+    title: 'Follow a student from admission to leaving school', group: 'Student records',
+    summary: 'Student history keeps the main school record and activity together from registration through graduation, transfer, or withdrawal.',
+    steps: ['Add the student from Students. The app records the admission event and registration date.', 'Assign or change the student’s class as they progress. Class changes are added to their history.', 'Record attendance, marks, fee statements, and payments in the usual pages. These records stay attached to the student.', 'Open the history icon on the Students page to review their timeline and current status.', 'For a student who leaves, choose Withdraw student or update the status to Transferred or Graduated. The app keeps prior school records.'],
+    note: 'Withdrawal no longer deletes the student’s attendance, results, or financial records. Earlier records receive a baseline timeline entry when lifecycle tracking is first enabled.', keywords: 'student admit admission history lifecycle graduate leave transfer withdrawn class attendance marks fees',
+  },
+  {
+    title: 'Use the calendar, timetable, and reports', group: 'Academic records',
+    summary: 'These pages bring dates and school records into one place for planning and review.',
+    steps: ['Open Academic calendar to see term boundaries, exam dates, school events, holidays, and closures.', 'School owners, admins, and the headteacher can add events. Use a class selection when the event applies to one class.', 'Open Class timetable to add lesson times, subjects, teachers, and rooms. Conflicting class or teacher times are rejected.', 'Open Reports and exports, select a report, then use date and class filters.', 'Export matching rows to CSV for a spreadsheet or use Print to prepare a paper copy.'],
+    note: 'Report choices follow your account permissions. Finance reports are available to owners, admins, and bursars.', keywords: 'calendar timetable schedule report export csv print exams holidays class room teacher',
+  },
+  {
+    title: 'Send and follow up on a support request', group: 'Account access',
+    summary: 'Signed-in school, parent, and student accounts can contact Saptech support and see replies in the app.',
+    steps: ['Open Support requests from the school app or family portal.', 'Choose a category, write a clear subject, and describe what happened.', 'Check the request later for the support team’s reply. You can continue the conversation until it is resolved.', 'School owners, admins, and the headteacher can see requests submitted by accounts in their school. Other users see their own requests.'],
+    note: 'Do not include passwords, reset links, or sensitive student information in support messages. For student record changes, contact your school administrator.', keywords: 'support request issue help reply status ticket saptech',
+  },
+  {
     title: 'Create a school account and get started', group: 'Getting started',
     summary: 'The person who registers the school becomes its first school owner. Keep the school sign-in code from the welcome email; every school account uses it at sign-in.',
     steps: ['Choose Register your school on the homepage and enter the school and owner details.', 'After registration, use the school code, owner email, and password to sign in.', 'Open Settings to check the school name, logo, country, currency, time zone, language, and grading scale.', 'Add academic terms, classes, subjects, students, and staff. You can add these in the order that suits your school.'],

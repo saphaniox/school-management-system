@@ -2,6 +2,8 @@ import { HttpError } from '../utils/http-error.js';
 import { getDashboard, updateSchool } from '../models/school.model.js';
 import { updateTenantDirectoryMetadata } from '../database/tenant-registry.model.js';
 import { currentTenantContext } from '../database/tenant-context.js';
+import { exportTenantSchoolData, listAuditHistory } from '../models/school-data.model.js';
+import { listSchoolSupportRequests } from './support-requests.service.js';
 
 export async function saveSchool(
   schoolId: string,
@@ -21,4 +23,16 @@ export async function saveSchool(
 
 export function getSchoolDashboard(schoolId: string, date: string | null, actorRole: string, actorId: string) {
   return getDashboard(schoolId, date, actorRole, actorId);
+}
+
+export function getSchoolAuditHistory(page: number, limit: number) {
+  return listAuditHistory(page, limit);
+}
+
+export async function getSchoolDataExport(schoolId: string, userId: string) {
+  const [records, supportRequests] = await Promise.all([
+    exportTenantSchoolData(),
+    listSchoolSupportRequests({ schoolId, userId, canSeeSchoolQueue: true }),
+  ]);
+  return { exported_at: new Date().toISOString(), school_id: schoolId, data: { ...records, support_requests: supportRequests } };
 }

@@ -16,7 +16,7 @@ const envSchema = z.object({
   EMAIL_PROVIDER: z.enum(['auto', 'disabled', 'smtp', 'resend', 'brevo']).default('auto'),
   EMAIL_FALLBACK_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default('disabled'),
   EMAIL_FROM: z.preprocess((value) => value === '' ? undefined : value, z.string().min(3).optional()),
-  EMAIL_REPLY_TO: z.preprocess((value) => value === '' ? undefined : value, z.string().email().optional()),
+  EMAIL_REPLY_TO: z.preprocess((value) => value === '' ? undefined : value, z.string().email().default('support@saptechug.com')),
   RESEND_API_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
   BREVO_API_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
   RESEND_WEBHOOK_SECRET: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),

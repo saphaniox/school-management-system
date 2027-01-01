@@ -13,6 +13,12 @@ import type {
   PlatformAuditEvent,
   PlatformOverview,
   PlatformEmailSettings,
+  PlatformSystemHealth,
+  SchoolEvent,
+  TimetableEntry,
+  StudentLifecycleSummary,
+  SupportRequest,
+  SupportRequestStatus,
   PlatformSchool,
   School,
   DashboardSummary,
@@ -22,6 +28,8 @@ import type {
   StaffAccessRequest,
   StaffAccessStatus,
   Student,
+  LibraryBook,
+  LibraryLoan,
   Subject,
   TaxRate,
   Term,
@@ -167,6 +175,10 @@ export const api = {
   },
   platform: {
     overview: () => request<PlatformOverview>('/platform/overview'),
+    systemHealth: () => request<PlatformSystemHealth>('/platform/system-health'),
+    supportRequests: (filters: Record<string, string | number | undefined> = {}) => request<ResourcePage<SupportRequest>>(`/platform/support-requests${queryString(filters)}`),
+    updateSupportRequestStatus: (id: string, status: SupportRequestStatus) => request<{ id: string; status: SupportRequestStatus }>(`/platform/support-requests/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    replySupportRequest: (id: string, message: string) => request<{ id: string; status: SupportRequestStatus }>(`/platform/support-requests/${id}/replies`, { method: 'POST', body: JSON.stringify({ message }) }),
     schools: (filters: Record<string, string | number | undefined> = {}) =>
       request<ResourcePage<PlatformSchool>>(`/platform/schools${queryString(filters)}`),
     school: (id: string) => request<PlatformSchool>(`/platform/schools/${id}`),
@@ -227,16 +239,23 @@ export const api = {
     classes: () => request<SchoolClass[]>('/classes'),
     subjects: () => request<Subject[]>('/subjects'),
     terms: () => request<Term[]>('/academic-terms'),
+    schoolEvents: () => request<SchoolEvent[]>('/school-events'),
+    timetable: () => request<TimetableEntry[]>('/class-timetable'),
+    studentLifecycle: (id: string) => request<StudentLifecycleSummary>(`/students/${id}/lifecycle`),
     attendance: (filters: Record<string, string | undefined>) =>
       request<Attendance[]>(`/attendance${queryString(filters)}`),
     attendancePage: (filters: Record<string, string | number | undefined>) =>
       request<ResourcePage<Attendance>>(`/attendance${queryString(filters)}`),
+    attendanceAll: () => listAllPages<Attendance>('/attendance', {}),
     exams: () => request<Exam[]>('/exams'),
     marks: (filters: Record<string, string | undefined>) => request<Mark[]>(`/marks${queryString(filters)}`),
+    marksAll: () => listAllPages<Mark>('/marks', {}),
     feeStructures: () => request<FeeStructure[]>('/fee-structures'),
     taxRates: () => request<TaxRate[]>('/tax-rates'),
     invoices: () => request<Invoice[]>('/invoices'),
+    invoicesAll: () => listAllPages<Invoice>('/invoices', {}),
     payments: () => request<Payment[]>('/payments'),
+    paymentsAll: () => listAllPages<Payment>('/payments', {}),
     announcements: () => request<Announcement[]>('/announcements'),
     users: () => request<Pick<Profile, 'id' | 'full_name'>[]>('/users'),
     staffAccess: () => request<StaffAccessStatus[]>('/staff-access'),
@@ -247,6 +266,8 @@ export const api = {
     class: (body: Partial<SchoolClass>) => request<SchoolClass>('/classes', { method: 'POST', body: JSON.stringify(body) }),
     subject: (body: Partial<Subject>) => request<Subject>('/subjects', { method: 'POST', body: JSON.stringify(body) }),
     term: (body: Partial<Term>) => request<Term>('/academic-terms', { method: 'POST', body: JSON.stringify(body) }),
+    schoolEvent: (body: Partial<SchoolEvent>) => request<SchoolEvent>('/school-events', { method: 'POST', body: JSON.stringify(body) }),
+    timetableEntry: (body: Partial<TimetableEntry>) => request<TimetableEntry>('/class-timetable', { method: 'POST', body: JSON.stringify(body) }),
     exam: (body: Partial<Exam>) => request<Exam>('/exams', { method: 'POST', body: JSON.stringify(body) }),
     feeStructure: (body: Partial<FeeStructure>) =>
       request<FeeStructure>('/fee-structures', { method: 'POST', body: JSON.stringify(body) }),
@@ -279,6 +300,10 @@ export const api = {
       request<Staff>(`/staff/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
     term: (id: string, body: Partial<Term>) =>
       request<Term>(`/academic-terms/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    schoolEvent: (id: string, body: Partial<SchoolEvent>) =>
+      request<SchoolEvent>(`/school-events/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    timetableEntry: (id: string, body: Partial<TimetableEntry>) =>
+      request<TimetableEntry>(`/class-timetable/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
     announcement: (id: string, body: Partial<Announcement>) =>
       request<Announcement>(`/announcements/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
     school: (body: Partial<School>) => request<School>('/schools/me', { method: 'PATCH', body: JSON.stringify(body) }),
@@ -324,6 +349,19 @@ export const api = {
       body: JSON.stringify(input),
     }),
   studentPortal: () => request<StudentPortalSummary>('/portal/me'),
+  supportRequests: {
+    list: () => request<SupportRequest[]>('/support/requests'),
+    create: (input: { subject: string; category: SupportRequest['category']; message: string }) => request<SupportRequest>('/support/requests', { method: 'POST', body: JSON.stringify(input) }),
+    reply: (id: string, message: string) => request<SupportRequest>(`/support/requests/${id}/replies`, { method: 'POST', body: JSON.stringify({ message }) }),
+  },
+  library: {
+    books: (filters: Record<string, string | undefined> = {}) => request<LibraryBook[]>(`/library/books${queryString(filters)}`),
+    loans: (filters: Record<string, string | undefined> = {}) => request<LibraryLoan[]>(`/library/loans${queryString(filters)}`),
+    createBook: (input: Partial<LibraryBook>) => request<LibraryBook>('/library/books', { method: 'POST', body: JSON.stringify(input) }),
+    updateBook: (id: string, input: Partial<LibraryBook>) => request<LibraryBook>(`/library/books/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
+    checkout: (input: { book_id: string; student_id: string; due_date: string; notes?: string }) => request<{ id: string }>('/library/loans', { method: 'POST', body: JSON.stringify(input) }),
+    returnBook: (id: string) => request<{ id: string }>(`/library/loans/${id}/return`, { method: 'PATCH', body: JSON.stringify({}) }),
+  },
   notifications: {
     pushKey: () => request<{ configured: boolean; public_key: string | null }>('/notifications/push/key'),
     subscribe: (input: PushSubscriptionInput) => request<void>('/notifications/push/subscription', { method: 'POST', body: JSON.stringify(input) }),

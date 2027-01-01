@@ -80,7 +80,8 @@ function renderEmail(message: EmailMessage) {
           <tr><td class="email-content" style="padding:30px 28px;overflow-wrap:anywhere;word-break:break-word;">${message.html}</td></tr>
           <tr><td class="email-footer" style="padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">
             SapSMS is a product of <a href="https://saptechug.com" style="color:#6b7280;">Saptech UG</a>.<br>
-            <a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280;">${escapeHtml(new URL(env.CLIENT_URL).host)}</a> · <a href="https://saptechug.com" style="color:#6b7280;">saptechug.com</a><br>
+            <a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280;">${escapeHtml(new URL(env.CLIENT_URL).host)}</a><br>
+            <a href="https://saptechug.com" style="color:#6b7280;">saptechug.com</a> | <a href="mailto:support@saptechug.com" style="color:#6b7280;">support@saptechug.com</a><br>
             SapSMS will never ask you to send your password by email.
           </td></tr>
         </table>
@@ -116,7 +117,7 @@ function message(subject: string, preview: string, html: string, textLines: stri
 }
 
 function renderTextEmail(email: EmailMessage) {
-  return `${email.text}\n\nSapSMS is a product of Saptech UG.\nhttps://saptechug.com`;
+  return `${email.text}\n\nSapSMS is a product of Saptech UG.\nhttps://saptechug.com\nSupport: support@saptechug.com`;
 }
 
 function invitationEmail(input: Person & { schoolCode: string; url: string }): EmailMessage {
@@ -239,6 +240,49 @@ async function sendThroughProvider(provider: ActiveEmailProvider, email: EmailMe
     : (typeof result === 'object' && result !== null && 'messageId' in result && typeof result.messageId === 'string' ? result.messageId : null);
   if (!messageId) throw new Error(`${isResend ? 'Resend' : 'Brevo'} did not return a message ID.`);
   return messageId;
+}
+
+export async function checkEmailProviderConnection(provider: ActiveEmailProvider) {
+  if (!emailConfig.configuredProviders[provider]) {
+    return { status: 'error' as const, detail: `${provider} is selected but its backend credentials or sender address are missing.` };
+  }
+  try {
+    senderEmail();
+    if (provider === 'smtp') {
+      const transport = nodemailer.createTransport({
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_SECURE === 'true',
+        ...(env.SMTP_USER && env.SMTP_PASSWORD ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } } : {}),
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
+      });
+      try {
+        await transport.verify();
+      } finally {
+        transport.close();
+      }
+      return { status: 'ok' as const, detail: 'SMTP connection and authentication succeeded.' };
+    }
+    const isResend = provider === 'resend';
+    const response = await fetch(isResend ? 'https://api.resend.com/domains' : 'https://api.brevo.com/v3/account', {
+      method: 'GET',
+      headers: isResend
+        ? { authorization: `Bearer ${env.RESEND_API_KEY}` }
+        : { 'api-key': env.BREVO_API_KEY! },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) {
+      const detail = response.status === 401
+        ? `${provider} rejected the API key (${response.status}).`
+        : `${provider} returned HTTP ${response.status} during the connection check.`;
+      return { status: response.status === 403 ? 'warning' as const : 'error' as const, detail: response.status === 403 ? `${provider} did not allow the status check. Confirm that the API key includes the required account or domain read permission; sending may still be allowed.` : detail };
+    }
+    return { status: 'ok' as const, detail: `${provider} API authentication succeeded. Sender-domain verification is managed by ${provider}.` };
+  } catch {
+    return { status: 'error' as const, detail: `Could not connect to ${provider}. Check its credentials and the server's outbound network access.` };
+  }
 }
 
 async function emailSelection(): Promise<PlatformEmailSelection> {

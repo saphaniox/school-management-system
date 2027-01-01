@@ -3,6 +3,7 @@ import { listResource, createResource, updateResource, deleteResource } from '..
 import { isUuid, parseResourceQuery } from './resource-query.js';
 import { HttpError } from '../utils/http-error.js';
 import { notifyAnnouncementCreated, notifyInvoiceCreated } from './student-notifications.service.js';
+import { pool } from '../database/pool.js';
 
 export async function getResources(
   definition: ResourceDefinition,
@@ -31,7 +32,25 @@ export async function getResources(
     bursarStudentView
       ? 'id, school_id, admission_no, first_name, last_name, class_id, status, created_at'
       : undefined
-  );
+  ).then(async (rows) => {
+    if ((user.role !== 'parent' && user.role !== 'student') || !['school_events', 'class_timetable_entries'].includes(definition.table)) return rows;
+    const linkedClasses = await pool.query<{ class_id: string }>(
+      `SELECT DISTINCT st.class_id FROM student_portal_access spa
+         JOIN students st ON st.id = spa.student_id AND st.school_id = spa.school_id
+        WHERE spa.school_id = $1 AND spa.user_id = $2 AND st.status = 'active' AND st.class_id IS NOT NULL`,
+      [schoolId, user.id]
+    );
+    const allowed = new Set(linkedClasses.rows.map((row) => row.class_id));
+    const filter = (items: unknown[]) => (items as Array<{ class_id?: string | null }>).filter((row) => definition.table === 'school_events'
+      ? row.class_id === null || allowed.has(row.class_id ?? '')
+      : allowed.has(row.class_id ?? ''));
+    if (Array.isArray(rows)) return filter(rows);
+    if (typeof rows === 'object' && rows !== null && 'items' in rows && Array.isArray(rows.items)) {
+      const items = filter(rows.items);
+      return { ...rows, items, total: items.length };
+    }
+    return rows;
+  });
 }
 
 export async function createRecord(

@@ -58,6 +58,16 @@ CREATE ROLE saptech_provisioner LOGIN CREATEDB CREATEROLE NOBYPASSRLS PASSWORD '
 
 Set `DATABASE_URL` to `postgresql://saptech_provisioner:<password>@<private-host>:5432/postgres`. The API derives a separate registry login and one runtime login per school, each without `CREATEDB`, `CREATEROLE`, superuser, or `BYPASSRLS`. Keep PostgreSQL bound to localhost or a private network and firewall its port from the public internet.
 
+### Safe schema changes
+
+The API applies pending SQL migrations automatically before it starts: on Dokploy container start, with `npm start`, and before the backend development server starts. The migration runner records each filename in `schema_migrations` for the registry and separately in every school database. Applied migrations are skipped, and migrations run in a transaction with a database lock so multiple API replicas do not apply the same file at once.
+
+To add a field, create a new, uniquely named SQL file in `backend/registry-migrations/` for registry data or `backend/migrations/` for school data. Use an `ALTER TABLE ... ADD COLUMN` statement. Do not edit or reuse a migration filename that has already run; create another numbered file instead. New files are applied once on the next backend startup to the registry and existing active or suspended school databases. New schools receive the full migration history during provisioning. Existing columns and rows are left in place. For a required field on a populated table, add it nullable or with a safe default first, backfill it, then add `NOT NULL` in a later migration if needed. TypeScript changes alone do not create database columns; a SQL migration is required.
+
+Student records are retained through graduation, transfer, or withdrawal. New admissions receive an initial lifecycle event; class and status changes are logged, while attendance, marks, fee statements, and payments remain attached to the student. The student history page brings those records together. Withdrawing a student closes their class assignment and keeps their existing records. Student detail edits are listed in the school audit history. Existing student rows receive a baseline lifecycle event when migration `011_student_lifecycle_calendar_timetable.sql` first runs; earlier changes cannot be reconstructed if they were never recorded.
+
+The school workspace includes an academic calendar, class timetable, filtered CSV and print reports, and support requests with a reply history. Families can switch between linked children on their portal home and see relevant upcoming school events and exams. Support requests are stored in the platform registry with school and requester details; do not include passwords or sensitive student information in a request.
+
 For an existing deployment, use the existing PostgreSQL server in `DATABASE_URL`, keep the same `TENANT_RUNTIME_SECRET`, and ensure the provisioner role can manage the existing registry and school databases. Back up the registry and school databases before changing the environment variables.
 
 ## Email delivery
@@ -68,7 +78,7 @@ Saptech sends branded HTML and plain-text emails for school welcome, staff invit
 - **Brevo:** set `BREVO_API_KEY`.
 - **SMTP:** set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_SECURE`; set both `SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication. SMTP is considered by automatic mode only when neither Brevo nor Resend is configured. The superadmin can also select SMTP in the dashboard and may use `SMTP_FROM` as a sender fallback for older deployments.
 
-For all providers, set `EMAIL_FROM="Saptech <accounts@sapsms.com>"`. The superadmin's dashboard selection is saved in the registry database and takes precedence over `EMAIL_PROVIDER` after it is saved.
+For all providers, set `EMAIL_FROM="Saptech <accounts@sapsms.com>"`. Replies default to `support@saptechug.com`; override this with `EMAIL_REPLY_TO` only if you use another monitored support inbox. The superadmin's dashboard selection is saved in the registry database and takes precedence over `EMAIL_PROVIDER` after it is saved.
 
 Optionally set `EMAIL_REPLY_TO` to a monitored support address. Add the chosen provider's API key only to the backend service environment in Dokploy; never put it in Vercel or commit it to the repository. Verify the sending domain with the provider and publish the DNS records it gives you before sending production mail. Use a verified sender address on that domain. `EMAIL_FROM` accepts an address such as `accounts@sapsms.com` or a display name such as `Saptech <accounts@sapsms.com>`.
 
@@ -115,16 +125,15 @@ Before deploying:
 2. Create the dedicated non-superuser provisioner role described in the database accounts section. The API must not use the PostgreSQL superuser; the provisioner needs `CREATEDB` and `CREATEROLE`, and must not have `BYPASSRLS`.
 3. Connect the application containers to PostgreSQL through Coolify's private connection details. Set `DATABASE_URL`, `TENANT_RUNTIME_SECRET`, and `CLIENT_URL` in the Compose resource. Keep `DATABASE_SSL=false` for a private same-server connection; use a trusted certificate if the database is remote. URL-encode special characters in database credentials.
 4. Set `CLIENT_URL` to the exact HTTPS origin users will visit. Keep `TRUST_PROXY=1`; the Compose file defaults it to `1`.
-5. Run registry and active-school migrations from the API container, then create the initial super-admin through its interactive terminal:
+5. The API container applies unapplied registry and school migrations before it starts. Once the API is healthy, create the initial super-admin through its interactive terminal:
 
    ```sh
-   docker compose exec -it api node dist/database/migrate.js
    docker compose exec -it api node dist/database/bootstrap-platform-admin.js
    ```
 
    In Coolify, use an interactive terminal for the running API container and run the same Node command. The first super-admin is created only once; use **Admin accounts** in the platform console to add other administrators. Open `/#/platform/login` on the deployed HTTPS origin to sign in.
 
-Migrations run manually from the API container after its database environment is configured. Run them again when deploying schema changes. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. Email defaults to Brevo; set the provider API keys and sender address in the API service, then manage the selected provider and fallback from the superadmin dashboard. Do not publish the PostgreSQL port or put database credentials in the repository.
+The API applies pending migrations automatically each time the Dokploy container starts, before accepting requests. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. Email defaults to Brevo; set the provider API keys and sender address in the API service, then manage the selected provider and fallback from the superadmin dashboard. Do not publish the PostgreSQL port or put database credentials in the repository.
 
 ## Dokploy API with a Vercel frontend
 
@@ -132,13 +141,7 @@ This setup runs the API and migrations on your VPS and serves the React frontend
 
 1. Point a public hostname such as `api.example.com` at your VPS. Create a Dokploy Docker Compose application from this repository and select `docker-compose.dokploy.yml` as its Compose file. The API builds from the `backend` directory using its `Dockerfile`. Add a Dokploy domain for the `api` service on container port `4000`, with HTTPS enabled. The PostgreSQL port must stay private.
 2. Add `DATABASE_URL` and `TENANT_RUNTIME_SECRET` from `backend/.env.example` in Dokploy. Set `CLIENT_URL` to the exact production frontend origin, for example `https://school.example.com` or the stable `https://your-project.vercel.app` address. Do not add a trailing slash. Use `DATABASE_SSL=true` with certificate verification when PostgreSQL is remote. Set `TRUST_PROXY=1` behind Dokploy's proxy.
-3. Deploy the Dokploy application. Open the API service terminal and run:
-
-   ```sh
-   node dist/database/migrate.js
-   ```
-
-   The API process starts independently; its health check passes after the registry database is ready. The Compose file mounts `private_uploads` at `/app/private-uploads`; uploaded photos and documents live there. The `backup` service creates nightly PostgreSQL custom-format dumps and an uploads archive under the `saptech_backups` named volume, retaining 14 days by default. It sets the tenant ID for each dump so forced row-level security includes that school's records. Set `BACKUP_RETENTION_DAYS` to change retention. The backup and database volumes are on the same VPS; configure Dokploy or another encrypted offsite copy and test restores before onboarding schools.
+3. Deploy the Dokploy application. The API applies pending migrations automatically during startup and then serves requests. Its health check passes after the registry database is ready. The Compose file mounts `private_uploads` at `/app/private-uploads`; uploaded photos and documents live there. The `backup` service creates nightly PostgreSQL custom-format dumps and an uploads archive under the `saptech_backups` named volume, retaining 14 days by default. It sets the tenant ID for each dump so forced row-level security includes that school's records. Set `BACKUP_RETENTION_DAYS` to change retention. The backup and database volumes are on the same VPS; configure Dokploy or another encrypted offsite copy and test restores before onboarding schools.
 4. After the migration succeeds and the `api` service is healthy, open its Dokploy terminal and create the first platform super-admin once:
 
    ```sh

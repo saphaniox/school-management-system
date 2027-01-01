@@ -18,7 +18,9 @@ import {
   updateAdminStatus,
   updateEmailSettings,
   updateSchoolStatus,
+  systemHealth,
 } from '../controllers/platform-admin.controller.js';
+import { listForPlatform as listPlatformSupportRequests, updatePlatformStatus as updatePlatformSupportStatus, replyForPlatform as replyToPlatformSupportRequest } from '../controllers/support-requests.controller.js';
 import {
   authenticatePlatformAdmin,
   requirePlatformAdminPasswordChanged,
@@ -31,6 +33,10 @@ const newsletterSendLimiter = rateLimit({ windowMs: 5 * 60_000, limit: 1, standa
 routes.use(authenticatePlatformAdmin, requirePlatformAdminPasswordChanged);
 
 routes.get('/overview', overview);
+routes.get('/system-health', requirePlatformSuperAdmin, systemHealth);
+routes.get('/support-requests', listPlatformSupportRequests);
+routes.patch('/support-requests/:id/status', updatePlatformSupportStatus);
+routes.post('/support-requests/:id/replies', replyToPlatformSupportRequest);
 routes.get('/schools', listSchools);
 routes.get('/schools/:id', getSchool);
 routes.patch('/schools/:id/status', requirePlatformSuperAdmin, updateSchoolStatus);
