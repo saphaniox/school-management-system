@@ -29,7 +29,10 @@ export const register: RequestHandler = async (req, res) => {
 };
 
 export const login: RequestHandler = async (req, res) => {
-  const result = await signIn(req.body.school_code, req.body.email, req.body.password);
+  const result = await signIn(req.body.school_code, req.body.email, req.body.password, {
+    ...(req.ip ? { ipAddress: req.ip } : {}),
+    ...(req.get('user-agent') ? { device: req.get('user-agent')! } : {}),
+  });
   res.cookie(env.SESSION_COOKIE_NAME, result.token, cookieOptions());
   res.json(result.context);
 };

@@ -326,6 +326,8 @@ export const api = {
     pushKey: () => request<{ configured: boolean; public_key: string | null }>('/notifications/push/key'),
     subscribe: (input: PushSubscriptionInput) => request<void>('/notifications/push/subscription', { method: 'POST', body: JSON.stringify(input) }),
     unsubscribe: (endpoint: string) => request<void>('/notifications/push/subscription', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),
+    subscribeVisitor: (input: PushSubscriptionInput) => request<{ welcomed: boolean }>('/notifications/visitor-push/subscription', { method: 'POST', body: JSON.stringify(input) }),
+    unsubscribeVisitor: (endpoint: string) => request<void>('/notifications/visitor-push/subscription', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),
   },
   saveAttendance: (class_id: string, date: string, rows: { student_id: string; status: Attendance['status'] }[]) =>
     request<void>('/attendance/batch', { method: 'POST', body: JSON.stringify({ class_id, date, rows }) }),

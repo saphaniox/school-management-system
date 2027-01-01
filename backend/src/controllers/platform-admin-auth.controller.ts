@@ -9,7 +9,10 @@ import { HttpError } from '../utils/http-error.js';
 import { changePlatformAdminPasswordSchema } from '../validators/platform-admin.validators.js';
 
 export const login: RequestHandler = async (req, res) => {
-  const result = await platformAdminLogin(req.body.email, req.body.password);
+  const result = await platformAdminLogin(req.body.email, req.body.password, {
+    ...(req.ip ? { ipAddress: req.ip } : {}),
+    ...(req.get('user-agent') ? { device: req.get('user-agent')! } : {}),
+  });
   res.cookie(platformAdminCookieName, result.token, platformAdminCookieOptions());
   res.json(result.admin);
 };

@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown, ArrowRight, BookOpenCheck, CalendarCheck2, ChartNoAxesCombined,
@@ -7,6 +7,68 @@ import {
 } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
 import { ThemeToggle } from '../components/ui';
+import { api, errorMessage } from '../lib/api';
+
+function decodePushKey(value: string) {
+  const padding = '='.repeat((4 - value.length % 4) % 4);
+  const decoded = atob((value + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(decoded, (character) => character.charCodeAt(0));
+}
+
+function VisitorPushOptIn() {
+  const [supported, setSupported] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    setSupported(true);
+    void navigator.serviceWorker.ready.then(async (registration) => {
+      const subscription = await registration.pushManager.getSubscription();
+      setEnabled(Boolean(subscription));
+    }).catch(() => undefined);
+  }, []);
+
+  const toggle = async () => {
+    setBusy(true);
+    setMessage('');
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const current = await registration.pushManager.getSubscription();
+      if (current) {
+        await api.notifications.unsubscribeVisitor(current.endpoint);
+        await current.unsubscribe();
+        setEnabled(false);
+        setMessage('Product updates are turned off for this browser.');
+      } else {
+        const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+        if (permission !== 'granted') throw new Error('Allow notifications in your browser to receive Saptech updates.');
+        const key = await api.notifications.pushKey();
+        if (!key.configured || !key.public_key) throw new Error('Browser notifications are not configured yet.');
+        const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodePushKey(key.public_key) });
+        const value = subscription.toJSON();
+        if (!value.keys?.p256dh || !value.keys.auth) throw new Error('The browser did not provide valid push keys.');
+        const result = await api.notifications.subscribeVisitor({ endpoint: subscription.endpoint, expirationTime: subscription.expirationTime, keys: { p256dh: value.keys.p256dh, auth: value.keys.auth } });
+        setEnabled(true);
+        setMessage(result.welcomed ? 'Updates are on. A welcome notification was sent.' : 'Updates are on. You can turn them off here at any time.');
+      }
+    } catch (cause) {
+      setMessage(errorMessage(cause, 'Could not update notification settings.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!supported) return null;
+  return <div className="mt-5 max-w-xl rounded-xl border border-slate-200 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+    <div className="flex flex-col gap-3 min-[440px]:flex-row min-[440px]:items-center min-[440px]:justify-between">
+      <div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Get occasional Saptech updates</p><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">A welcome message and up to three setup tips over a week. You can turn them off at any time.</p></div>
+      <button type="button" className="btn-secondary shrink-0" disabled={busy} onClick={() => void toggle()}>{busy ? 'Saving…' : enabled ? 'Turn updates off' : 'Enable updates'}</button>
+    </div>
+    {message && <p role="status" className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">{message}</p>}
+  </div>;
+}
 
 const modules = [
   { icon: GraduationCap, title: 'Student records', copy: 'Keep student details, guardian contacts, class placement, and admission information together.' },
@@ -70,6 +132,7 @@ export default function LandingPage() {
             <button onClick={() => scrollTo('features')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-primary-700 hover:text-primary-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">Explore the features <ArrowDown className="h-4 w-4" /></button>
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">Already have a school account? <Link to="/login" className="font-semibold text-primary-800 underline-offset-4 hover:underline dark:text-primary-300">Sign in here</Link>.</p>
+          <VisitorPushOptIn />
           <div className="mt-8 grid gap-3 border-t border-slate-200 pt-5 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300 min-[460px]:grid-cols-2">
             <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary-700" /> Separate school accounts</span>
             <span className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary-700" /> Role based staff access</span>

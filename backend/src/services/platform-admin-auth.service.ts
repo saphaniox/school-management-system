@@ -9,6 +9,7 @@ import {
   getPlatformAdminSession,
   type PlatformAdminIdentity,
 } from '../models/platform-admin.model.js';
+import { notifyFailedSignIn, notifySuccessfulSignIn } from './security-alerts.service.js';
 
 const dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
 export const platformAdminSessionHours = 8;
@@ -17,16 +18,20 @@ export function hashPlatformAdminToken(token: string) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export async function platformAdminLogin(email: string, password: string) {
+export async function platformAdminLogin(email: string, password: string, requestInfo: { ipAddress?: string; device?: string } = {}) {
   const admin = await findPlatformAdminByEmail(email);
   const valid = await bcrypt.compare(password, admin?.password_hash ?? dummyPasswordHash);
   if (!admin || admin.disabled_at || !valid) {
+    if (admin && (!valid || admin.disabled_at)) {
+      await notifyFailedSignIn({ email: admin.email, fullName: admin.full_name, accountType: 'platform', ...requestInfo });
+    }
     throw new HttpError(401, 'Invalid email or password.');
   }
   const token = randomBytes(32).toString('base64url');
   const tokenHash = hashPlatformAdminToken(token);
   const expiresAt = new Date(Date.now() + platformAdminSessionHours * 60 * 60 * 1000);
   await createPlatformAdminSession(admin, tokenHash, expiresAt);
+  await notifySuccessfulSignIn({ email: admin.email, fullName: admin.full_name, accountType: 'platform', ...requestInfo });
   return { token, admin: toIdentity(admin) };
 }
 

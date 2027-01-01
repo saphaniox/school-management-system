@@ -35,6 +35,10 @@ export const EMAIL_TEMPLATE_CATALOG = [
   { id: 'school_reopening', name: 'School reopening notice' },
   { id: 'profile_updated', name: 'Account profile updated' },
   { id: 'data_export_ready', name: 'School data export ready' },
+  { id: 'school_login_alert', name: 'School account sign-in alert' },
+  { id: 'school_failed_login_alert', name: 'School account failed sign-in alert' },
+  { id: 'platform_login_alert', name: 'Platform account sign-in alert' },
+  { id: 'platform_failed_login_alert', name: 'Platform account failed sign-in alert' },
 ] as const;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
@@ -378,6 +382,40 @@ function preparedNotice(input: Person & {
     ...(input.detail ? [input.detail] : []),
     ...(input.buttonUrl ? [`Open Saptech: ${input.buttonUrl}`] : []),
   ], input.email);
+}
+
+export async function sendSecuritySignInAlert(input: Person & {
+  accountType: 'school' | 'platform';
+  schoolCode?: string;
+  occurredAt: string;
+  ipAddress: string;
+  device: string;
+}) {
+  const account = input.accountType === 'platform' ? 'Saptech platform' : input.schoolName ?? `school ${input.schoolCode ?? ''}`;
+  const subject = `New sign-in to your ${input.accountType === 'platform' ? 'Saptech platform' : 'school'} account`;
+  await sendOptionalEmail(preparedNotice({
+    ...input, subject, preview: `A sign-in to your ${account} account was completed.`,
+    paragraphs: [`A sign-in to your ${account} account was completed at ${input.occurredAt}.`, 'If this was you, no action is needed. If you do not recognise this activity, change your password and contact support or your school administrator.'],
+    detail: `IP address: ${input.ipAddress}\nDevice: ${input.device}${input.schoolCode ? `\nSchool code: ${input.schoolCode}` : ''}`,
+    buttonLabel: 'Open Saptech', buttonUrl: env.CLIENT_URL,
+  }));
+}
+
+export async function sendSecurityFailedSignInAlert(input: Person & {
+  accountType: 'school' | 'platform';
+  schoolCode?: string;
+  occurredAt: string;
+  ipAddress: string;
+  device: string;
+}) {
+  const account = input.accountType === 'platform' ? 'Saptech platform' : input.schoolName ?? `school ${input.schoolCode ?? ''}`;
+  const subject = `Unsuccessful sign-in attempt on your ${input.accountType === 'platform' ? 'Saptech platform' : 'school'} account`;
+  await sendOptionalEmail(preparedNotice({
+    ...input, subject, preview: `A sign-in attempt for your ${account} account was unsuccessful.`,
+    paragraphs: [`An unsuccessful sign-in attempt for your ${account} account was recorded at ${input.occurredAt}. A failed attempt does not mean the account was accessed.`, 'If you did not try to sign in, use a unique password and contact support or your school administrator if attempts continue.'],
+    detail: `IP address: ${input.ipAddress}\nDevice: ${input.device}${input.schoolCode ? `\nSchool code: ${input.schoolCode}` : ''}`,
+    buttonLabel: 'Review account security', buttonUrl: `${env.CLIENT_URL}/#/support`,
+  }));
 }
 
 export async function sendTermStartingNotice(input: Person & { termName: string; startDate: string }) {

@@ -10,6 +10,7 @@ import { currentTenantContext, withTenantContext } from '../database/tenant-cont
 import { activateTenant, createTenantRecord, findTenantBySchoolCode, removeTenantRecord } from '../database/tenant-registry.model.js';
 import { dropTenantDatabase, provisionTenantDatabase } from '../database/migrations.js';
 import { isEmailDeliveryConfigured, sendInvitationAccepted, sendPasswordChanged, sendSchoolPasswordReset, sendSchoolWelcome } from './email.service.js';
+import { notifyFailedSignIn, notifySuccessfulSignIn } from './security-alerts.service.js';
 
 const dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
 
@@ -32,14 +33,19 @@ async function persistSession(userId: string) {
   return token;
 }
 
-export async function signIn(schoolCode: string, email: string, password: string) {
+export async function signIn(schoolCode: string, email: string, password: string, requestInfo: { ipAddress?: string; device?: string } = {}) {
   const tenant = await findTenantBySchoolCode(schoolCode);
   const user = tenant
     ? await withTenantContext(tenant, () => findUserByEmail(email))
     : undefined;
   const valid = await bcrypt.compare(password, user?.password_hash ?? dummyPasswordHash);
-  if (!tenant || !user || !valid) throw new HttpError(401, 'Invalid school code, email, or password.');
-  return withTenantContext(tenant, async () => {
+  if (!tenant || !user || !valid) {
+    if (tenant && user && !valid) {
+      await notifyFailedSignIn({ email: user.email, fullName: user.full_name, accountType: 'school', schoolCode: tenant.schoolCode, ...requestInfo });
+    }
+    throw new HttpError(401, 'Invalid school code, email, or password.');
+  }
+  const result = await withTenantContext(tenant, async () => {
     const token = await persistSession(user.id);
     const context = await findUserAndSchoolBySession(hashToken(token), tenant.schoolCode);
     if (!context) {
@@ -48,6 +54,8 @@ export async function signIn(schoolCode: string, email: string, password: string
     }
     return { token: sessionCookieValue(tenant.schoolCode, token), context };
   });
+  await notifySuccessfulSignIn({ email: result.context.profile.email, fullName: result.context.profile.full_name, schoolName: result.context.school.name, accountType: 'school', schoolCode: tenant.schoolCode, ...requestInfo });
+  return result;
 }
 
 export async function requestSchoolPasswordReset(schoolCode: string, email: string) {
