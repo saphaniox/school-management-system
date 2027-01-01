@@ -77,10 +77,10 @@ export async function getDashboard(schoolId: string, date: string | null, actorR
   const includeAcademics = includeAttendance;
   const includeStaff = ['school_owner', 'school_admin', 'headteacher'].includes(actorRole);
   const includeActivity = ['school_owner', 'school_admin'].includes(actorRole);
-  const assignedClassIds = `SELECT assigned_class.id FROM classes assigned_class
+  const assignedClassIds = (userParameter = '$3') => `SELECT assigned_class.id FROM classes assigned_class
     JOIN staff assigned_staff ON assigned_staff.id = assigned_class.class_teacher_id
       AND assigned_staff.school_id = assigned_class.school_id
-    WHERE assigned_class.school_id = $1 AND assigned_staff.user_id = $3`;
+    WHERE assigned_class.school_id = $1 AND assigned_staff.user_id = ${userParameter}`;
   const [students, classes, staff, term, attendance, academics, finance, activity] = await Promise.all([
     pool.query<{ active: number; enrolled_30_days: number; without_class: number }>(
       `SELECT count(*) FILTER (WHERE status = 'active')::int AS active,
@@ -88,15 +88,15 @@ export async function getDashboard(schoolId: string, date: string | null, actorR
                 AND created_at < ($2::date + interval '1 day'))::int AS enrolled_30_days,
               count(*) FILTER (WHERE status = 'active' AND class_id IS NULL)::int AS without_class
          FROM students WHERE school_id = $1
-           AND ($3::uuid IS NULL OR class_id IN (${assignedClassIds}))`,
+           AND ($3::uuid IS NULL OR class_id IN (${assignedClassIds()}))`,
       [schoolId, dashboardDate, teacherUserId ?? null]
     ),
     pool.query<{ total: number; without_teacher: number }>(
       `SELECT count(*)::int AS total,
               count(*) FILTER (WHERE class_teacher_id IS NULL)::int AS without_teacher
          FROM classes WHERE school_id = $1
-           AND ($3::uuid IS NULL OR id IN (${assignedClassIds}))`,
-      [schoolId, dashboardDate, teacherUserId ?? null]
+           AND ($2::uuid IS NULL OR id IN (${assignedClassIds('$2')}))`,
+      [schoolId, teacherUserId ?? null]
     ),
     !includeStaff ? Promise.resolve({ rows: [] }) : pool.query<{ total: number; teachers: number }>(
       `SELECT count(*)::int AS total,
@@ -119,7 +119,7 @@ export async function getDashboard(schoolId: string, date: string | null, actorR
                 count(a.id) FILTER (WHERE a.status IN ('present', 'late'))::int AS present
          FROM days
          LEFT JOIN attendance a ON a.school_id = $1 AND a.date = days.date
-           AND ($3::uuid IS NULL OR a.class_id IN (${assignedClassIds}))
+           AND ($3::uuid IS NULL OR a.class_id IN (${assignedClassIds()}))
           GROUP BY days.date
        )
        SELECT daily.date::text,
@@ -127,7 +127,7 @@ export async function getDashboard(schoolId: string, date: string | null, actorR
               daily.present,
               CASE WHEN daily.date = $2::date THEN (
                 SELECT count(*)::int FROM classes c
-                 WHERE c.school_id = $1 AND ($3::uuid IS NULL OR c.id IN (${assignedClassIds})) AND NOT EXISTS (
+                 WHERE c.school_id = $1 AND ($3::uuid IS NULL OR c.id IN (${assignedClassIds()})) AND NOT EXISTS (
                    SELECT 1 FROM attendance a WHERE a.school_id = $1 AND a.class_id = c.id AND a.date = $2::date
                  )
               ) ELSE 0 END AS classes_unmarked
@@ -149,7 +149,7 @@ export async function getDashboard(schoolId: string, date: string | null, actorR
                       JOIN students st ON st.id = m2.student_id AND st.school_id = m2.school_id
                       JOIN classes c ON c.id = COALESCE(e2.class_id, st.class_id) AND c.school_id = m2.school_id
                      WHERE m2.school_id = $1 AND m2.score IS NOT NULL
-                       AND ($3::uuid IS NULL OR st.class_id IN (${assignedClassIds}))
+                       AND ($3::uuid IS NULL OR st.class_id IN (${assignedClassIds()}))
                        AND (e2.exam_date IS NULL OR e2.exam_date <= $2::date)
                      GROUP BY c.id, c.name
                      ORDER BY avg(100 * m2.score / NULLIF(e2.max_marks, 0)) DESC
@@ -161,7 +161,7 @@ export async function getDashboard(schoolId: string, date: string | null, actorR
         WHERE m.school_id = $1 AND (e.exam_date IS NULL OR e.exam_date <= $2::date)
           AND ($3::uuid IS NULL OR m.student_id IN (
             SELECT assigned_student.id FROM students assigned_student
-             WHERE assigned_student.school_id = $1 AND assigned_student.class_id IN (${assignedClassIds})
+             WHERE assigned_student.school_id = $1 AND assigned_student.class_id IN (${assignedClassIds()})
           ))`,
       [schoolId, dashboardDate, teacherUserId ?? null]
     ),
