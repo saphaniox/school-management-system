@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import type { ReactNode } from 'react';
 import { api, ApiError } from './api';
 import type { Profile, School } from './models';
-import { configureDocumentLocale, type LanguageCode } from './regional-data';
+import { applyDocumentLocale } from './document-locale';
+import type { LanguageCode } from './language-codes';
 
 interface AuthState {
   loading: boolean;
@@ -39,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const applyContext = useCallback((context: { profile: Profile; school: School }) => {
     setProfile(context.profile);
     setSchool(context.school);
-    configureDocumentLocale(context.profile.preferred_language, context.school.country);
+    applyDocumentLocale(context.profile.preferred_language, context.school.locale);
     document.documentElement.dataset.timezone = context.school.timezone;
     setAuthError(null);
   }, []);

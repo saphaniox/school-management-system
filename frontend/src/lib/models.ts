@@ -1,4 +1,4 @@
-import type { LanguageCode } from './regional-data';
+import type { LanguageCode } from './language-codes';
 
 export type Role =
   | 'school_owner'

@@ -1,4 +1,4 @@
-import { supportedLanguages, type LanguageCode } from './regional-data';
+import { supportedLanguages, type LanguageCode } from './language-codes';
 
 const keys = [
   'Dashboard',

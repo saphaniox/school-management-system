@@ -1,11 +1,11 @@
 import { countries, getCountryCode, languages } from 'countries-list';
 import { currencies } from 'countries-list/currencies';
+import { applyDocumentLocale } from './document-locale';
+import { supportedLanguages } from './language-codes';
+import type { LanguageCode } from './language-codes';
 
-export const supportedLanguages = [
-  'en', 'sw', 'fr', 'ar', 'es', 'pt', 'zh', 'hi', 'bn', 'ur', 'de', 'nl', 'ja', 'ko', 'ru',
-] as const;
-
-export type LanguageCode = (typeof supportedLanguages)[number];
+export { supportedLanguages } from './language-codes';
+export type { LanguageCode } from './language-codes';
 
 export const languageOptions = supportedLanguages.map((code) => ({
   code,
@@ -42,6 +42,5 @@ export function localeForSchool(language: LanguageCode, countryName: string) {
 }
 
 export function configureDocumentLocale(language: LanguageCode, countryName: string) {
-  document.documentElement.lang = localeForSchool(language, countryName);
-  document.documentElement.dir = language === 'ar' || language === 'ur' ? 'rtl' : 'ltr';
+  applyDocumentLocale(language, localeForSchool(language, countryName));
 }

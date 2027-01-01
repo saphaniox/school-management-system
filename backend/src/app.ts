@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -29,6 +30,7 @@ const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
 app.disable('x-powered-by');
 app.use(helmet());
+app.use(compression({ level: 5, threshold: 1_024 }));
 app.use(cors({
   origin: env.CLIENT_URL,
   credentials: true,
