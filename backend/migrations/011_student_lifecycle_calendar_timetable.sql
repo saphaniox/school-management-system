@@ -96,8 +96,7 @@ CREATE TABLE library_books (
   total_copies integer NOT NULL DEFAULT 1 CHECK (total_copies > 0),
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (id, school_id)
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX library_books_school_isbn_idx
   ON library_books (school_id, lower(isbn)) WHERE isbn IS NOT NULL;
