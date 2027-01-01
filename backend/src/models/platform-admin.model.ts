@@ -98,8 +98,8 @@ export async function createPlatformAdminSession(
     await client.query(
       `INSERT INTO platform_admin_audit_log
          (id, admin_id, actor_email, action, target_type, target_id)
-       VALUES ($1, $2, $3, 'admin.login', 'platform_admin', $2::text)`,
-      [randomUUID(), admin.id, admin.email]
+       VALUES ($1, $2, $3, 'admin.login', 'platform_admin', $4)`,
+      [randomUUID(), admin.id, admin.email, admin.id]
     );
     await client.query('COMMIT');
   } catch (error) {
