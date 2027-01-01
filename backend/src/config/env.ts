@@ -13,7 +13,7 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   STORAGE_DIR: z.string().min(1).default('./private-uploads'),
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(20).default(8),
-  EMAIL_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default('brevo'),
+  EMAIL_PROVIDER: z.enum(['auto', 'disabled', 'smtp', 'resend', 'brevo']).default('auto'),
   EMAIL_FALLBACK_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default('disabled'),
   EMAIL_FROM: z.preprocess((value) => value === '' ? undefined : value, z.string().min(3).optional()),
   EMAIL_REPLY_TO: z.preprocess((value) => value === '' ? undefined : value, z.string().email().optional()),
@@ -36,12 +36,24 @@ if (env.SMTP_HOST && Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) {
   throw new Error('SMTP_USER and SMTP_PASSWORD must either both be set or both be empty.');
 }
 
+const configuredProviders = {
+  smtp: Boolean(env.SMTP_HOST && emailFrom),
+  resend: Boolean(env.RESEND_API_KEY && emailFrom),
+  brevo: Boolean(env.BREVO_API_KEY && emailFrom),
+};
+const automaticProviderOrder = (['brevo', 'resend', 'smtp'] as const)
+  .filter((provider) => configuredProviders[provider]);
+type SelectedEmailProvider = Exclude<z.infer<typeof envSchema>['EMAIL_PROVIDER'], 'auto'>;
+const automaticPrimary: SelectedEmailProvider = automaticProviderOrder[0] ?? 'disabled';
+const automaticFallback = automaticProviderOrder[1] ?? null;
+
 export const emailConfig = {
   from: emailFrom,
-  defaults: { primary: env.EMAIL_PROVIDER, fallback: env.EMAIL_FALLBACK_PROVIDER === 'disabled' ? null : env.EMAIL_FALLBACK_PROVIDER },
-  configuredProviders: {
-    smtp: Boolean(env.SMTP_HOST && emailFrom),
-    resend: Boolean(env.RESEND_API_KEY && emailFrom),
-    brevo: Boolean(env.BREVO_API_KEY && emailFrom),
-  },
+  defaults: env.EMAIL_PROVIDER === 'auto'
+    ? { primary: automaticPrimary, fallback: automaticFallback }
+    : {
+        primary: env.EMAIL_PROVIDER,
+        fallback: env.EMAIL_FALLBACK_PROVIDER === 'disabled' ? null : env.EMAIL_FALLBACK_PROVIDER,
+      },
+  configuredProviders,
 };

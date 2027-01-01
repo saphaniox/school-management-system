@@ -62,11 +62,11 @@ For an existing deployment, use the existing PostgreSQL server in `DATABASE_URL`
 
 ## Email delivery
 
-Saptech sends branded HTML and plain-text emails for school welcome, staff invitations, invitation acceptance, password reset, and password changes. Set provider credentials in Dokploy or `backend/.env`, then choose the primary and optional fallback provider in the platform dashboard under **Email delivery**. The initial default is Brevo. `EMAIL_PROVIDER` and `EMAIL_FALLBACK_PROVIDER` are optional backend defaults; the saved dashboard selection takes precedence. Only superadmins can change that selection:
+Saptech sends branded HTML and plain-text emails for school welcome, staff invitations, invitation acceptance, password reset, and password changes. Set provider credentials in Dokploy or `backend/.env`, then choose the primary and optional fallback provider in the platform dashboard under **Email delivery**. By default, automatic mode chooses the first configured provider in this order: Brevo, Resend, then SMTP; the next configured provider is used as fallback. Set `EMAIL_PROVIDER=auto` to use automatic mode explicitly. A saved superadmin dashboard selection takes precedence over the environment default, and only superadmins can change that selection:
 
 - **Resend:** set `RESEND_API_KEY`.
 - **Brevo:** set `BREVO_API_KEY`.
-- **SMTP:** set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_SECURE`; set both `SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication. The superadmin can select SMTP in the dashboard and may use `SMTP_FROM` as a sender fallback for older deployments.
+- **SMTP:** set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_SECURE`; set both `SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication. SMTP is considered by automatic mode only when neither Brevo nor Resend is configured. The superadmin can also select SMTP in the dashboard and may use `SMTP_FROM` as a sender fallback for older deployments.
 
 For all providers, set `EMAIL_FROM="Saptech <accounts@sapsms.com>"`. The superadmin's dashboard selection is saved in the registry database and takes precedence over `EMAIL_PROVIDER` after it is saved.
 
