@@ -8,7 +8,7 @@ import { recordEmailFailure, recordEmailSubmission } from '../models/email-deliv
 
 type EmailMessage = { to: string; subject: string; html: string; text: string; preview: string };
 type Person = { email: string; fullName: string; schoolName?: string };
-const PRODUCT_NAME = 'Saptech School Management System';
+const PRODUCT_NAME = 'Sapsms';
 
 export const EMAIL_TEMPLATE_CATALOG = [
   { id: 'staff_invitation', name: 'Staff account invitation' },
@@ -84,10 +84,10 @@ function renderEmail(message: EmailMessage) {
           </td></tr>
           <tr><td class="email-content" style="padding:30px 28px;overflow-wrap:anywhere;word-break:break-word;">${message.html}</td></tr>
           <tr><td class="email-footer" style="padding:18px 28px;background:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">
-            SapSMS is a product of <a href="https://saptechug.com" style="color:#6b7280;">Saptech UG</a>.<br>
+            Sapsms is a product of <a href="https://saptechug.com" style="color:#6b7280;">Saptech UG</a>.<br>
             <a href="${escapeHtml(env.CLIENT_URL)}" style="color:#6b7280;">${escapeHtml(new URL(env.CLIENT_URL).host)}</a><br>
             <a href="https://saptechug.com" style="color:#6b7280;">saptechug.com</a> | <a href="mailto:support@saptechug.com" style="color:#6b7280;">support@saptechug.com</a><br>
-            SapSMS will never ask you to send your password by email.
+            Sapsms will never ask you to send your password by email.
           </td></tr>
         </table>
         <p style="margin:14px 0 0;color:#9ca3af;font-size:11px;">&copy; ${new Date().getFullYear()} ${PRODUCT_NAME}</p>
@@ -122,7 +122,7 @@ function message(subject: string, preview: string, html: string, textLines: stri
 }
 
 function renderTextEmail(email: EmailMessage) {
-  return `${email.text}\n\n${PRODUCT_NAME} (SapSMS) is a product of Saptech UG.\nhttps://saptechug.com\nSupport: support@saptechug.com`;
+  return `${email.text}\n\n${PRODUCT_NAME} (Saptech School Management System) is a product of Saptech UG.\nhttps://saptechug.com\nSupport: support@saptechug.com`;
 }
 
 function invitationEmail(input: Person & { schoolCode: string; url: string }): EmailMessage {
@@ -512,7 +512,7 @@ export async function sendNewsletterIssueEmail(input: { email: string; subject: 
   const preview = (paragraphs[0] || input.subject).slice(0, 140);
   await sendEmail(message(input.subject, preview, actionEmail({
     subject: input.subject, preview, greeting: 'Hello,', paragraphs,
-    buttonLabel: 'Visit Saptech School Management System', buttonUrl: env.CLIENT_URL,
+    buttonLabel: 'Visit Sapsms', buttonUrl: env.CLIENT_URL,
     footer: `You received this newsletter because you confirmed a subscription. Unsubscribe: ${input.unsubscribeUrl}`,
   }), [`${PRODUCT_NAME} newsletter`, '', ...paragraphs, '', `Unsubscribe: ${input.unsubscribeUrl}`], input.email));
 }

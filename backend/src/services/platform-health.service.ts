@@ -30,7 +30,7 @@ async function checkUploadStorage(): Promise<PlatformHealthCheck> {
     const filesystem = await statfs(directory);
     const availableBytes = Number(filesystem.bavail) * Number(filesystem.bsize);
     probePath = path.join(directory, `.health-${randomUUID()}`);
-    await writeFile(probePath, 'SapSMS storage check', { flag: 'wx', mode: 0o600 });
+    await writeFile(probePath, 'Sapsms storage check', { flag: 'wx', mode: 0o600 });
     return {
       id: 'storage', label: 'Upload storage', status: availableBytes < 256 * 1024 * 1024 ? 'error' : availableBytes < 1024 ** 3 ? 'warning' : 'ok',
       detail: `Writable with ${Math.floor(availableBytes / 1024 ** 3)} GB available.`,

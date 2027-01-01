@@ -18,7 +18,7 @@ export async function createUserNotifications(userIds: string[], notification: I
   if (!recipients.length) return;
   const href = notification.href ?? '/notifications';
   if (!href.startsWith('/') || href.startsWith('//') || href.includes('#')) {
-    throw new Error('Notification links must stay inside SapSMS and use a clean path.');
+    throw new Error('Notification links must stay inside Sapsms and use a clean path.');
   }
   await queryTenant(
     `INSERT INTO user_notifications (school_id, user_id, category, title, body, href)

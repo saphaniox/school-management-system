@@ -56,7 +56,7 @@ export const exportSchoolData: RequestHandler = async (req, res) => {
   }
   const date = new Date().toISOString().slice(0, 10);
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="saptech-school-export-${date}.json"`);
+  res.setHeader('Content-Disposition', `attachment; filename="sapsms-school-export-${date}.json"`);
   res.setHeader('Cache-Control', 'no-store');
   res.json(await getSchoolDataExport(req.user.school_id, req.user.id));
 };

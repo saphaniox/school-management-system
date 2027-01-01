@@ -28,7 +28,7 @@ export async function notifySuperAdminsOfSchoolRegistration(input: {
         { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
         {
           title: 'New school registration',
-          body: `${input.schoolName} has registered on Saptech School Management System.`,
+          body: `${input.schoolName} has registered on Sapsms (Saptech School Management System).`,
           url: '/platform/schools',
         }
       );
