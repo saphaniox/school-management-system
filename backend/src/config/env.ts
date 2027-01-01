@@ -19,6 +19,8 @@ const envSchema = z.object({
   EMAIL_REPLY_TO: z.preprocess((value) => value === '' ? undefined : value, z.string().email().optional()),
   RESEND_API_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
   BREVO_API_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+  RESEND_WEBHOOK_SECRET: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+  BREVO_WEBHOOK_SECRET: z.preprocess((value) => value === '' ? undefined : value, z.string().min(32).optional()),
   SMTP_HOST: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_SECURE: z.enum(['true', 'false']).default('false'),

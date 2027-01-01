@@ -11,6 +11,7 @@ import {
   CalendarRange,
   Megaphone,
   Settings,
+  Database,
   LogOut,
   Sun,
   Moon,
@@ -34,6 +35,7 @@ const navItems = [
   { to: '/terms', label: 'Academic Terms', icon: CalendarRange },
   { to: '/announcements', label: 'Announcements', icon: Megaphone },
   { to: '/settings', label: 'Settings', icon: Settings, roles: ['school_owner', 'school_admin'] },
+  { to: '/school-data', label: 'School data & activity', icon: Database, roles: ['school_owner', 'school_admin'] },
 ];
 
 export default function AppLayout() {

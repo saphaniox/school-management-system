@@ -5,6 +5,7 @@ import {
   createAdmin,
   getSchool,
   listAdmins,
+  emailDeliveryLog,
   listSchools,
   overview,
   resetAdminPassword,
@@ -31,6 +32,7 @@ routes.patch('/admins/:id/status', requirePlatformSuperAdmin, updateAdminStatus)
 routes.patch('/admins/:id/password', requirePlatformSuperAdmin, resetAdminPassword);
 routes.get('/email-settings', requirePlatformSuperAdmin, emailSettings);
 routes.patch('/email-settings', requirePlatformSuperAdmin, updateEmailSettings);
+routes.get('/email-deliveries', requirePlatformSuperAdmin, emailDeliveryLog);
 routes.get('/audit', auditLog);
 
 export default routes;

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import type { EmailProvider, PlatformAdmin, PlatformEmailSettings } from '../../lib/models';
 import { ErrorNote, PageHeader, SearchableSelect, Spinner } from '../../components/ui';
+import type { ResourcePage } from '../../lib/api';
+
+type DeliveryRow = { provider: string; status: string; created_at: string; updated_at: string };
 
 const providerNames: Record<EmailProvider, string> = {
   disabled: 'Disabled',
@@ -18,6 +21,8 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deliveries, setDeliveries] = useState<ResourcePage<DeliveryRow> | null>(null);
+  const [deliveryLoading, setDeliveryLoading] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -35,6 +40,14 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  const loadDeliveries = useCallback(async () => {
+    setDeliveryLoading(true);
+    try { setDeliveries(await api.platform.emailDeliveries()); }
+    catch (loadError) { setError(errorMessage(loadError, 'Could not load email delivery history.')); }
+    finally { setDeliveryLoading(false); }
+  }, []);
+  useEffect(() => { void loadDeliveries(); }, [loadDeliveries]);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -112,6 +125,13 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
           <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">Provider keys and the verified sender address stay in the backend environment. Set them in Dokploy, then return here to select a primary provider and optional fallback. Only superadmins can change this setting.</p>
           {admin.role === 'super_admin' && <div className="flex justify-end"><button type="submit" className="btn-primary" disabled={busy}>{busy && <Spinner />}Save email settings</button></div>}
         </form>
+      </section>
+      <section className="card mt-5 overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+          <div><h2 className="text-base font-semibold text-slate-900 dark:text-white">Recent email activity</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Delivery events use provider message IDs and do not show recipient addresses.</p></div>
+          <button type="button" className="btn-secondary" onClick={() => void loadDeliveries()} disabled={deliveryLoading}>Refresh</button>
+        </div>
+        {deliveryLoading ? <div className="flex justify-center p-8"><Spinner className="h-5 w-5" /></div> : deliveries?.items.length ? <div className="divide-y divide-slate-100 dark:divide-slate-800">{deliveries.items.map((item, index) => <div key={`${item.provider}-${item.created_at}-${index}`} className="grid gap-1 px-5 py-3 sm:grid-cols-[1fr_auto_auto] sm:items-center"><span className="text-sm font-medium capitalize text-slate-800 dark:text-slate-200">{item.provider}</span><span className="text-sm capitalize text-slate-600 dark:text-slate-300">{item.status}</span><time className="text-xs text-slate-500 dark:text-slate-400" dateTime={item.updated_at}>{new Date(item.updated_at).toLocaleString()}</time></div>)}</div> : <p className="p-5 text-sm text-slate-500 dark:text-slate-400">No delivery records yet. Send a message after migration 005 is applied.</p>}
       </section>
     </div>
   );

@@ -1,8 +1,10 @@
 import nodemailer from 'nodemailer';
+import { createHash } from 'node:crypto';
 import { emailConfig, env } from '../config/env.js';
 import { getPlatformEmailSelection } from '../models/platform-email-settings.model.js';
 import type { ActiveEmailProvider, PlatformEmailSelection } from '../models/platform-email-settings.model.js';
 import { HttpError } from '../utils/http-error.js';
+import { recordEmailFailure, recordEmailSubmission } from '../models/email-delivery.model.js';
 
 type EmailMessage = { to: string; subject: string; html: string; text: string; preview: string };
 type Person = { email: string; fullName: string; schoolName?: string };
@@ -171,8 +173,8 @@ async function sendThroughProvider(provider: ActiveEmailProvider, email: EmailMe
       secure: env.SMTP_SECURE === 'true',
       ...(env.SMTP_USER && env.SMTP_PASSWORD ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } } : {}),
     });
-    await transport.sendMail({ from: emailConfig.from, to: email.to, ...(env.EMAIL_REPLY_TO ? { replyTo: env.EMAIL_REPLY_TO } : {}), subject: email.subject, text: email.text, html: renderEmail(email) });
-    return;
+    const result = await transport.sendMail({ from: emailConfig.from, to: email.to, ...(env.EMAIL_REPLY_TO ? { replyTo: env.EMAIL_REPLY_TO } : {}), subject: email.subject, text: email.text, html: renderEmail(email) });
+    return result.messageId || `smtp-${createHash('sha256').update(`${email.to}:${Date.now()}`).digest('hex')}`;
   }
   const isResend = provider === 'resend';
   const response = await fetch(isResend ? 'https://api.resend.com/emails' : 'https://api.brevo.com/v3/smtp/email', {
@@ -193,6 +195,12 @@ async function sendThroughProvider(provider: ActiveEmailProvider, email: EmailMe
     const providerName = isResend ? 'Resend' : 'Brevo';
     throw new Error(`${providerName} rejected the email request (${response.status}).`);
   }
+  const result: unknown = await response.json();
+  const messageId = isResend
+    ? (typeof result === 'object' && result !== null && 'id' in result && typeof result.id === 'string' ? result.id : null)
+    : (typeof result === 'object' && result !== null && 'messageId' in result && typeof result.messageId === 'string' ? result.messageId : null);
+  if (!messageId) throw new Error(`${isResend ? 'Resend' : 'Brevo'} did not return a message ID.`);
+  return messageId;
 }
 
 async function emailSelection(): Promise<PlatformEmailSelection> {
@@ -216,11 +224,29 @@ async function sendEmail(email: EmailMessage) {
   if (!emailConfig.configuredProviders[selection.primary_provider]) {
     throw new HttpError(503, `${selection.primary_provider} is not configured on the backend.`);
   }
+  let acceptedBy: ActiveEmailProvider;
+  let messageId: string;
+  const recipientHash = createHash('sha256').update(email.to.trim().toLowerCase()).digest('hex');
   try {
-    await sendThroughProvider(selection.primary_provider, email);
+    messageId = await sendThroughProvider(selection.primary_provider, email);
+    acceptedBy = selection.primary_provider;
   } catch (primaryError) {
+    try { await recordEmailFailure(selection.primary_provider, recipientHash); }
+    catch (error) { console.error('Failed email activity could not be recorded.', error); }
     if (!selection.fallback_provider || !emailConfig.configuredProviders[selection.fallback_provider]) throw primaryError;
-    await sendThroughProvider(selection.fallback_provider, email);
+    try {
+      messageId = await sendThroughProvider(selection.fallback_provider, email);
+    } catch (fallbackError) {
+      try { await recordEmailFailure(selection.fallback_provider, recipientHash); }
+      catch (error) { console.error('Failed email activity could not be recorded.', error); }
+      throw fallbackError;
+    }
+    acceptedBy = selection.fallback_provider;
+  }
+  try {
+    await recordEmailSubmission(acceptedBy, messageId, recipientHash);
+  } catch (error) {
+    console.error('Email was accepted, but its delivery tracking record could not be saved.', error);
   }
 }
 

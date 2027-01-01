@@ -25,6 +25,7 @@ const StudentPortal = lazy(() => import('./pages/StudentPortal'));
 const AcceptPortalInvitation = lazy(() => import('./pages/AcceptPortalInvitation'));
 const PrivacyNotice = lazy(() => import('./pages/PrivacyNotice'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
+const SchoolData = lazy(() => import('./pages/SchoolData'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 
 function ProtectedApp() {
@@ -68,6 +69,7 @@ function ProtectedApp() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/settings" element={['school_owner', 'school_admin'].includes(profile.role) ? <Settings /> : <Navigate to="/" replace />} />
+        <Route path="/school-data" element={['school_owner', 'school_admin'].includes(profile.role) ? <SchoolData /> : <Navigate to="/" replace />} />
         <Route path="/privacy" element={<PrivacyNotice />} />
         <Route path="/legal/terms" element={<TermsOfService />} />
         <Route path="/support" element={<SupportPage />} />

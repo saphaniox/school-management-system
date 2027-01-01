@@ -9,9 +9,10 @@ case "$RETENTION_DAYS" in ''|*[!0-9]*) echo "BACKUP_RETENTION_DAYS must be a pos
 [ "$RETENTION_DAYS" -gt 0 ] || { echo "BACKUP_RETENTION_DAYS must be a positive integer" >&2; exit 1; }
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 DEST="$BACKUP_DIR/$STAMP"
-mkdir -p "$DEST/databases"
-chmod 700 "$DEST" "$DEST/databases"
-cleanup_partial() { rm -rf -- "$DEST"; }
+PARTIAL="$DEST.partial"
+mkdir -p "$PARTIAL/databases"
+chmod 700 "$PARTIAL" "$PARTIAL/databases"
+cleanup_partial() { rm -rf -- "$PARTIAL"; }
 trap cleanup_partial EXIT HUP INT TERM
 
 database_url() {
@@ -27,7 +28,8 @@ database_url() {
 
 registry_url=$(database_url "$DATABASE_URL" school_registry)
 echo "Creating registry backup: $STAMP"
-pg_dump --format=custom --no-owner --no-acl "$registry_url" > "$DEST/databases/registry.dump"
+pg_dump --format=custom --no-owner --no-acl "$registry_url" > "$PARTIAL/databases/registry.dump"
+pg_restore --list "$PARTIAL/databases/registry.dump" >/dev/null
 
 echo "Discovering active and suspended school databases"
 DATABASES=$(psql "$registry_url" --no-psqlrc --tuples-only --no-align --field-separator='|' --command \
@@ -39,15 +41,21 @@ for tenant in $DATABASES; do
   printf '%s\n' "$database" | grep -Eq '^school_[a-f0-9]{32}$' || { echo "Invalid tenant database name in registry" >&2; exit 1; }
   echo "Creating tenant backup: $database"
   tenant_url=$(database_url "$DATABASE_URL" "$database")
-  PGOPTIONS="-c app.school_id=$school_id" pg_dump --format=custom --no-owner --no-acl "$tenant_url" > "$DEST/databases/$database.dump"
+  PGOPTIONS="-c app.school_id=$school_id" pg_dump --format=custom --no-owner --no-acl "$tenant_url" > "$PARTIAL/databases/$database.dump"
+  pg_restore --list "$PARTIAL/databases/$database.dump" >/dev/null
 done
 
 if [ -d /uploads ]; then
   echo "Archiving private uploads"
-  tar -czf "$DEST/private-uploads.tar.gz" -C /uploads .
+  tar -czf "$PARTIAL/private-uploads.tar.gz" -C /uploads .
+  tar -tzf "$PARTIAL/private-uploads.tar.gz" >/dev/null
 fi
 
-date -u +%Y-%m-%dT%H:%M:%SZ > "$DEST/completed-at.txt"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$PARTIAL/completed-at.txt"
+cd "$PARTIAL"
+find . -type f ! -name SHA256SUMS -exec sha256sum {} \; > SHA256SUMS
+cd - >/dev/null
+mv -- "$PARTIAL" "$DEST"
 find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -mtime "+$RETENTION_DAYS" -exec rm -rf -- {} +
 trap - EXIT HUP INT TERM
 echo "Backup completed: $DEST"

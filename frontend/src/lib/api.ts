@@ -195,6 +195,9 @@ export const api = {
         method: 'PATCH',
         body: JSON.stringify({ primary_provider, fallback_provider }),
       }),
+    emailDeliveries: (page = 1) => request<ResourcePage<{
+      provider: string; status: string; created_at: string; updated_at: string;
+    }>>(`/platform/email-deliveries${queryString({ page, limit: 50 })}`),
     audit: (filters: Record<string, string | number | undefined> = {}) =>
       request<ResourcePage<PlatformAuditEvent>>(`/platform/audit${queryString(filters)}`),
   },
@@ -264,6 +267,22 @@ export const api = {
     school: (body: Partial<School>) => request<School>('/schools/me', { method: 'PATCH', body: JSON.stringify(body) }),
     taxRate: (id: string, body: Partial<TaxRate>) =>
       request<TaxRate>(`/tax-rates/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  },
+  schoolData: {
+    audit: (page = 1) => request<ResourcePage<{
+      id: string; action: string; entity: string; entity_id: string | null;
+      created_at: string; actor_name: string | null; actor_email: string | null;
+    }>>(`/schools/audit${queryString({ page, limit: 50 })}`),
+    exportData: async () => {
+      const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/schools/export`, { credentials: 'include' });
+      if (!response.ok) {
+        const payload: unknown = await response.json();
+        const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
+          ? payload.error : `Request failed with status ${response.status}.`;
+        throw new ApiError(message, response.status);
+      }
+      return response.blob();
+    },
   },
   remove: (resource: string, id: string) =>
     request<void>(`/${resource}/${id}`, { method: 'DELETE' }),

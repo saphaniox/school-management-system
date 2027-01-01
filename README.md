@@ -76,6 +76,8 @@ The provider configuration indicator only confirms that the backend has the requ
 
 For provider failover, set both provider credentials and choose the desired combination in **Email delivery**, such as Resend primary with Brevo fallback or Brevo primary with Resend fallback. The API keys remain in Dokploy; the registry database stores only the provider selection. The selection changes without an application redeploy and is recorded in the platform audit log.
 
+Delivery tracking uses the public endpoint `https://api.sapsms.com/api/webhooks/email/resend` or `/brevo`. Set `RESEND_WEBHOOK_SECRET` to the signing secret from the Resend webhook setup. For Brevo, set `BREVO_WEBHOOK_SECRET` to a random value with at least 32 characters and configure the Brevo webhook to send that value in the `x-saptech-webhook-token` header. Subscribe to sent, delivered, delayed/soft bounce, hard bounce, complaint, blocked, and failed events where available. The platform Email delivery page shows provider, status, and time only; recipient addresses are not stored in delivery logs. Resend signatures are checked against the raw request body and timestamp. Brevo supports custom authentication headers on webhooks. See [Resend webhook signature guidance](https://resend.com/changelog/managing-webhooks-via-api) and [Brevo secured webhooks](https://developers.brevo.com/docs/secured-webhooks).
+
 Temporary-password staff accounts work without an email provider. Staff setup links expire after 48 hours and password reset links after 30 minutes. Welcome and security notification messages are best-effort, so provider downtime does not block account creation or password changes. Do not send temporary passwords by email or chat.
 
 ## Architecture and security
@@ -155,6 +157,10 @@ Configure Resend, Brevo, or SMTP in Dokploy if you need staff invitation email o
 - Configure automated encrypted database backups, monitoring, log rotation, OS/Node updates, and disk-space alerts.
 - Review retention, access, consent, and breach-response requirements for student and guardian data in your jurisdiction before onboarding real records.
 - Existing data in the former shared database is not automatically split into tenant databases. Back it up and migrate it before switching any installation that already contains school records.
+
+`ops/backup.sh` validates each database archive, validates the upload archive, writes a SHA-256 manifest, and publishes a backup directory only after those checks pass. The Dokploy backup volume is on the same VPS, so copy completed backups to encrypted offsite storage. `ops/restore.sh` verifies a backup and performs a dry run by default. Run it from a PostgreSQL tools container with the backup and private uploads volume mounted. Set `RESTORE_FROM` and `DATABASE_URL`; after reviewing the checksum output, set `CONFIRM_RESTORE=YES` to overwrite the registry and tenant databases. It keeps extra files already present in the uploads volume. Restore during maintenance, then apply backend migrations and verify the API.
+
+For a read-only deployment smoke check in PowerShell, set `$env:API_URL="https://api.sapsms.com"` and `$env:CLIENT_URL="https://sapsms.com"`, then run `npm run smoke`. The check covers API health, the welcome response, frontend HTML, and rejection of an unauthenticated dashboard request. It does not create accounts or send emails.
 
 ## Checks
 

@@ -47,7 +47,7 @@ export default function ChangePassword() {
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">{translateCurrent("Change your temporary password")}</h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            {profile?.full_name}, choose a new password before continuing. Use at least 4 characters.
+            {profile?.full_name}, choose a new password before continuing. Use at least 12 characters.
           </p>
         </div>
         {error && <ErrorNote message={error} />}
@@ -69,8 +69,8 @@ export default function ChangePassword() {
             className="input mt-1"
             type="password"
             autoComplete="new-password"
-            placeholder="Create a new password (4 characters minimum)"
-            minLength={4}
+            placeholder="Create a new password (12 characters minimum)"
+            minLength={12}
             maxLength={128}
             required
             value={newPassword}
@@ -84,7 +84,7 @@ export default function ChangePassword() {
             type="password"
             autoComplete="new-password"
             placeholder="Enter the new password again"
-            minLength={4}
+            minLength={12}
             maxLength={128}
             required
             value={confirmPassword}

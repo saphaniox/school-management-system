@@ -15,6 +15,7 @@ import studentPortalRoutes from './routes/student-portal.routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { requireTrustedOrigin } from './middleware/require-origin.js';
 import { registryPool } from './database/registry-pool.js';
+import { receiveEmailWebhook } from './controllers/email-webhook.controller.js';
 
 const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
@@ -27,6 +28,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type'],
 }));
 app.use(cookieParser());
+app.post('/api/webhooks/email/:provider', express.raw({ type: 'application/json', limit: '128kb' }), receiveEmailWebhook);
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', (_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
