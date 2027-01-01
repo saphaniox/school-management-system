@@ -4,6 +4,7 @@ import path from 'node:path';
 import pg from 'pg';
 import { env } from '../config/env.js';
 import type { TenantContext } from './tenant-context.js';
+import { tenantDatabaseIdSuffix, tenantDatabaseNameMatchesId } from './tenant-database-name.js';
 import { registryRuntimePassword, registryRuntimeRole, tenantRuntimePassword, tenantRuntimeRole } from './tenant-credentials.js';
 import { registryPool } from './registry-pool.js';
 
@@ -306,7 +307,7 @@ export async function grantTenantRuntimeAccess(tenant: TenantContext, createRole
 
 export async function provisionTenantDatabase(tenant: TenantContext) {
   const { databaseName } = tenant;
-  if (!/^school_[a-f0-9]{32}$/.test(databaseName) || databaseName !== `school_${tenant.id.replace(/-/g, '')}`) {
+  if (!tenantDatabaseNameMatchesId(databaseName, tenant.id)) {
     throw new Error('Invalid tenant database name.');
   }
   const provisionerUrl = env.DATABASE_URL;
@@ -334,7 +335,8 @@ export async function provisionTenantDatabase(tenant: TenantContext) {
 }
 
 export async function dropTenantDatabase(databaseName: string) {
-  if (!/^school_[a-f0-9]{32}$/.test(databaseName)) {
+  const tenantId = tenantDatabaseIdSuffix(databaseName);
+  if (!tenantId) {
     throw new Error('Invalid tenant database name.');
   }
   const pool = new Pool({
@@ -347,7 +349,6 @@ export async function dropTenantDatabase(databaseName: string) {
       [databaseName]
     );
     await pool.query(`DROP DATABASE ${quoteIdentifier(databaseName)}`);
-    const tenantId = databaseName.slice('school_'.length);
     await pool.query(`DROP ROLE IF EXISTS ${quoteIdentifier(`school_app_${tenantId}`)}`);
   } finally {
     await pool.end();

@@ -31,6 +31,8 @@ CREATE POLICY tenant_isolation ON admission_applications
   USING (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid)
   WITH CHECK (school_id = NULLIF(current_setting('app.school_id', true), '')::uuid);
 
+CREATE UNIQUE INDEX IF NOT EXISTS admission_applications_id_school_idx
+  ON admission_applications (id, school_id);
 CREATE UNIQUE INDEX IF NOT EXISTS stored_files_id_school_idx ON stored_files (id, school_id);
 CREATE TABLE admission_application_documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

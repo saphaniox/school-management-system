@@ -56,7 +56,7 @@ export default function PasswordRecovery({ mode }: { mode: 'request' | 'reset' }
 
         {!sent && !finished && !unavailableLink && <form onSubmit={(event) => void submit(event)} className="mt-6 space-y-4">
           {mode === 'request' && <>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">School code<input required minLength={10} maxLength={16} autoComplete="organization" value={schoolCode} onChange={(event) => setSchoolCode(event.target.value.toUpperCase())} className="input mt-1.5" /></label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">School code<input required minLength={5} maxLength={16} autoComplete="organization" value={schoolCode} onChange={(event) => setSchoolCode(event.target.value.toUpperCase())} className="input mt-1.5" /></label>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Account email<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="input mt-1.5" /></label>
           </>}
           {mode === 'reset' && <>

@@ -245,8 +245,8 @@ export async function listPlatformSchools(input: {
   const status = input.status === 'all' ? null : input.status;
   const offset = (input.page - 1) * input.pageSize;
   const [items, count] = await Promise.all([
-    registryPool.query<PlatformSchool>(
-      `SELECT id, school_code, school_name, country, contact_email, owner_email,
+    registryPool.query<PlatformSchool & { database_name: string }>(
+      `SELECT id, school_code, database_name, school_name, country, contact_email, owner_email,
               plan, status, created_at
          FROM tenants
         WHERE ($1::text = '' OR lower(COALESCE(school_name, '')) LIKE $1 || '%' ESCAPE '\\'
@@ -289,7 +289,7 @@ export async function findPlatformSchool(id: string) {
 export async function getTenantDatabaseUsage(databaseNames: string[]) {
   const usage = new Map<string, TenantDatabaseUsage>();
   if (databaseNames.length === 0) return usage;
-  if (databaseNames.some((name) => !/^school_[a-f0-9]{32}$/.test(name))) {
+  if (databaseNames.some((name) => !/^school_(?:[a-z0-9_]{1,20}_)?[a-f0-9]{32}$/.test(name))) {
     throw new Error('Invalid tenant database name in registry.');
   }
   const result = await tenantCatalogPool.query<{

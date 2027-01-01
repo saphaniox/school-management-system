@@ -34,17 +34,16 @@ export async function getPlatformSchools(input: {
   const usage = await getTenantDatabaseUsage(
     result.items
       .filter((school) => school.status !== 'provisioning')
-      .map((school) => `school_${school.id.replace(/-/g, '')}`)
+      .map((school) => school.database_name)
   );
   return {
     ...result,
-    items: result.items.map((school) => ({
-      ...school,
+    items: result.items.map(({ database_name, ...school }) => ({
       database: school.status === 'provisioning'
         ? { available: null, size_bytes: null }
         : {
-            available: usage.get(`school_${school.id.replace(/-/g, '')}`)?.available ?? false,
-            size_bytes: usage.get(`school_${school.id.replace(/-/g, '')}`)?.sizeBytes ?? null,
+            available: usage.get(database_name)?.available ?? false,
+            size_bytes: usage.get(database_name)?.sizeBytes ?? null,
           },
     })),
   };

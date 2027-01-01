@@ -19,5 +19,5 @@ export const sendPushCampaignSchema = z.object({
   body: z.string().trim().min(4).max(180),
   url: z.string().trim().min(1).max(300).refine((value) => value.startsWith('/') && !value.startsWith('//'), 'Enter a link on this app.'),
   target_audience: z.enum(['all', 'school_owners', 'school_admins', 'teachers', 'parents', 'students', 'visitors']),
-  school_code: z.string().trim().regex(/^(?:[A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})$/).transform((value) => value.toUpperCase()).optional(),
+  school_code: z.string().trim().regex(/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()).optional(),
 }).strict();

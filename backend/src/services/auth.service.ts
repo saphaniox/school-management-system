@@ -7,6 +7,8 @@ import { env } from '../config/env.js';
 import { HttpError } from '../utils/http-error.js';
 import { acceptInvitationAndCreateUser, changeUserPassword, findUserPassword } from '../models/staff-access.model.js';
 import { currentTenantContext, withTenantContext } from '../database/tenant-context.js';
+import { createTenantDatabaseName } from '../database/tenant-database-name.js';
+import { createSchoolCode } from '../database/school-code.js';
 import { activateTenant, createTenantRecord, findTenantBySchoolCode, removeTenantRecord } from '../database/tenant-registry.model.js';
 import { dropTenantDatabase, provisionTenantDatabase } from '../database/migrations.js';
 import { isEmailDeliveryConfigured, sendInvitationAccepted, sendPasswordChanged, sendSchoolPasswordReset, sendSchoolWelcome } from './email.service.js';
@@ -99,16 +101,29 @@ export async function registerSchool(input: {
 }) {
   const passwordHash = await bcrypt.hash(input.password, 12);
   const schoolId = randomUUID();
-  const tenant = {
+  const tenantBase = {
     id: schoolId,
-    schoolCode: randomBytes(8).toString('hex').toUpperCase(),
-    databaseName: `school_${schoolId.replace(/-/g, '')}`,
+    databaseName: createTenantDatabaseName(input.school_name, schoolId),
   };
-  await createTenantRecord(tenant, {
-    name: input.school_name,
-    country: input.country,
-    ownerEmail: input.email,
-  });
+  let tenant: { id: string; schoolCode: string; databaseName: string } | undefined;
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const candidate = { ...tenantBase, schoolCode: createSchoolCode() };
+    try {
+      await createTenantRecord(candidate, {
+        name: input.school_name,
+        country: input.country,
+        ownerEmail: input.email,
+      });
+      tenant = candidate;
+      break;
+    } catch (error) {
+      const databaseError = error as { code?: string; constraint?: string };
+      if (databaseError.code !== '23505' || databaseError.constraint !== 'tenants_school_code_key' || attempt === 9) {
+        throw error;
+      }
+    }
+  }
+  if (!tenant) throw new Error('A unique school code could not be generated. Please try again.');
   let provisioned = false;
   try {
     await provisionTenantDatabase(tenant);

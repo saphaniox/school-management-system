@@ -58,6 +58,18 @@ test('sign-in accepts school codes issued before the longer code format', () => 
   if (result.success) assert.equal(result.data.school_code, 'A1B2C3D4E5');
 });
 
+test('sign-in accepts and normalizes new five-character school codes', () => {
+  const result = signInSchema.safeParse({
+    school_code: 'ab2cd',
+    email: 'owner@school.com',
+    password: 'valid-password',
+  });
+
+  assert.equal(result.success, true);
+  if (result.success) assert.equal(result.data.school_code, 'AB2CD');
+  assert.equal(signInSchema.safeParse({ school_code: 'ab1cd', email: 'owner@school.com', password: 'valid-password' }).success, false);
+});
+
 test('sign-in rejects malformed school codes', () => {
   assert.equal(
     signInSchema.safeParse({

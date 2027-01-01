@@ -119,7 +119,7 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                   onChange={(e) => setSchoolCode(e.target.value.toUpperCase())}
                   autoComplete="organization"
                   maxLength={16}
-                  pattern="([A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})"
+                  pattern="([A-HJ-NP-Z2-9]{5}|[A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})"
                   placeholder={translateCurrent("School code")}
                   required
                 />

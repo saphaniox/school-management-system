@@ -8,18 +8,18 @@ export const languagePreferenceSchema = z.object({
 }).strict();
 
 export const signInSchema = z.object({
-  school_code: z.string().trim().regex(/^(?:[A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})$/).transform((value) => value.toUpperCase()),
+  school_code: z.string().trim().regex(/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()),
   email,
   password: z.string().min(1).max(128),
 });
 
 export const requestPasswordResetSchema = z.object({
-  school_code: z.string().trim().regex(/^(?:[A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})$/).transform((value) => value.toUpperCase()),
+  school_code: z.string().trim().regex(/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()),
   email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
 }).strict();
 
 export const completePasswordResetSchema = z.object({
-  school_code: z.string().trim().regex(/^(?:[A-Fa-f0-9]{10}|[A-Fa-f0-9]{16})$/).transform((value) => value.toUpperCase()),
+  school_code: z.string().trim().regex(/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()),
   token: z.string().regex(/^[A-Za-z0-9_-]{40,64}$/),
   password,
 }).strict();
