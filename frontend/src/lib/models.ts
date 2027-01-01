@@ -101,6 +101,12 @@ export interface PlatformEmailSettings {
   providers: { id: Exclude<EmailProvider, 'disabled'>; configured: boolean }[];
 }
 
+export interface PlatformUploadScanningSettings {
+  enabled: boolean;
+  updated_by: string | null;
+  updated_at: string;
+}
+
 export interface StudentPortalSummary {
   students: {
     id: string;

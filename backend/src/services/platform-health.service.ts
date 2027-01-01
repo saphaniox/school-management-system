@@ -12,6 +12,7 @@ import { webPushReady } from './web-push.service.js';
 import type { ActiveEmailProvider } from '../models/platform-email-settings.model.js';
 import { tenantConnectionUrl } from '../database/tenant-credentials.js';
 import { checkMalwareScanner, malwareScannerConfigured } from './malware-scanner.service.js';
+import { getPlatformUploadScanningSettings } from '../models/platform-upload-scanning.model.js';
 
 export type PlatformHealthCheck = {
   id: string;
@@ -184,15 +185,18 @@ export async function getPlatformSystemHealth() {
   });
 
   checks.push(await checkUploadStorage());
+  const uploadScanning = await getPlatformUploadScanningSettings();
   const scannerConfigured = malwareScannerConfigured();
-  const scannerAvailable = scannerConfigured && await checkMalwareScanner();
+  const scannerAvailable = uploadScanning.enabled && scannerConfigured && await checkMalwareScanner();
   checks.push({
     id: 'malware-scanner',
     label: 'Upload malware scanner',
-    status: scannerAvailable ? 'ok' : 'error',
+    status: scannerAvailable ? 'ok' : uploadScanning.enabled ? 'error' : 'warning',
     detail: scannerAvailable
       ? 'ClamAV is reachable. Uploads are scanned before storage.'
-      : scannerConfigured
+      : !uploadScanning.enabled
+        ? 'Malware scanning is disabled by a super-admin. Uploads are being accepted without a malware scan.'
+        : scannerConfigured
         ? 'ClamAV is not responding. Uploads are blocked until the scanner is available.'
         : 'ClamAV is not configured. Uploads are blocked until CLAMAV_HOST and CLAMAV_PORT are set.',
   });

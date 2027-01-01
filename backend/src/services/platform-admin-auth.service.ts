@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { HttpError } from '../utils/http-error.js';
+import { env } from '../config/env.js';
 import {
   createPlatformAdminSession,
   changePlatformAdminPassword as savePlatformAdminPassword,
@@ -12,7 +13,7 @@ import {
 import { notifyFailedSignIn, notifySuccessfulSignIn } from './security-alerts.service.js';
 
 const dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
-export const platformAdminSessionHours = 8;
+export const platformAdminSessionHours = env.PLATFORM_ADMIN_SESSION_TTL_HOURS;
 
 export function hashPlatformAdminToken(token: string) {
   return createHash('sha256').update(token).digest('hex');

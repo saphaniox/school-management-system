@@ -13,6 +13,7 @@ import type {
   PlatformAuditEvent,
   PlatformOverview,
   PlatformEmailSettings,
+  PlatformUploadScanningSettings,
   PlatformSystemHealth,
   SchoolEvent,
   TimetableEntry,
@@ -196,6 +197,12 @@ export const api = {
   platform: {
     overview: () => request<PlatformOverview>('/platform/overview'),
     systemHealth: () => request<PlatformSystemHealth>('/platform/system-health'),
+    uploadScanningSettings: () => request<PlatformUploadScanningSettings>('/platform/upload-scanning'),
+    updateUploadScanningSettings: (enabled: boolean) =>
+      request<PlatformUploadScanningSettings>('/platform/upload-scanning', {
+        method: 'PATCH',
+        body: JSON.stringify({ enabled }),
+      }),
     supportRequests: (filters: Record<string, string | number | undefined> = {}) => request<ResourcePage<SupportRequest>>(`/platform/support-requests${queryString(filters)}`),
     updateSupportRequestStatus: (id: string, status: SupportRequestStatus) => request<{ id: string; status: SupportRequestStatus }>(`/platform/support-requests/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
     replySupportRequest: (id: string, message: string) => request<{ id: string; status: SupportRequestStatus }>(`/platform/support-requests/${id}/replies`, { method: 'POST', body: JSON.stringify({ message }) }),

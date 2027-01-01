@@ -33,6 +33,8 @@ import { EMAIL_TEMPLATE_CATALOG } from '../services/email.service.js';
 import { getNewsletterOverview, sendNewsletterCampaign } from '../services/newsletter.service.js';
 import { newsletterCampaignSchema } from '../validators/newsletter.validators.js';
 import { getPlatformSystemHealth } from '../services/platform-health.service.js';
+import { getUploadScanningSettings as readUploadScanningSettings, updateUploadScanningSettings as saveUploadScanningSettings } from '../services/platform-upload-scanning.service.js';
+import { updatePlatformUploadScanningSchema } from '../validators/platform-upload-scanning.validators.js';
 
 export const overview: RequestHandler = async (req, res) => {
   if (!req.platformAdmin) throw new HttpError(401, 'Platform admin authentication required.');
@@ -41,6 +43,15 @@ export const overview: RequestHandler = async (req, res) => {
 
 export const systemHealth: RequestHandler = async (_req, res) => {
   res.json(await getPlatformSystemHealth());
+};
+
+export const uploadScanningSettings: RequestHandler = async (_req, res) => {
+  res.json(await readUploadScanningSettings());
+};
+
+export const updateUploadScanningSettings: RequestHandler = async (req, res) => {
+  const { enabled } = updatePlatformUploadScanningSchema.parse(req.body);
+  res.json(await saveUploadScanningSettings(req.platformAdmin, enabled));
 };
 
 export const listSchools: RequestHandler = async (req, res) => {

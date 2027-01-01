@@ -21,6 +21,8 @@ import {
   systemHealth,
   subscribePlatformAdminPush,
   unsubscribePlatformAdminPush,
+  uploadScanningSettings,
+  updateUploadScanningSettings,
 } from '../controllers/platform-admin.controller.js';
 import { listForPlatform as listPlatformSupportRequests, updatePlatformStatus as updatePlatformSupportStatus, replyForPlatform as replyToPlatformSupportRequest } from '../controllers/support-requests.controller.js';
 import {
@@ -37,6 +39,8 @@ routes.use(authenticatePlatformAdmin, requirePlatformAdminPasswordChanged);
 
 routes.get('/overview', overview);
 routes.get('/system-health', requirePlatformSuperAdmin, systemHealth);
+routes.get('/upload-scanning', requirePlatformSuperAdmin, uploadScanningSettings);
+routes.patch('/upload-scanning', requirePlatformSuperAdmin, updateUploadScanningSettings);
 routes.get('/support-requests', listPlatformSupportRequests);
 routes.patch('/support-requests/:id/status', updatePlatformSupportStatus);
 routes.post('/support-requests/:id/replies', replyToPlatformSupportRequest);
