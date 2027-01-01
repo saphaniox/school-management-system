@@ -3,7 +3,7 @@ import { env } from '../config/env.js';
 import {
   getPlatformAdminByTokenHash,
   hashPlatformAdminToken,
-  platformAdminSessionHours,
+  platformAdminSessionDays,
 } from '../services/platform-admin-auth.service.js';
 
 export const platformAdminCookieName = 'saptech_platform_admin';
@@ -14,7 +14,7 @@ export function platformAdminCookieOptions() {
     secure: env.NODE_ENV === 'production',
     sameSite: 'strict' as const,
     path: '/',
-    maxAge: platformAdminSessionHours * 60 * 60 * 1000,
+    maxAge: platformAdminSessionDays * 24 * 60 * 60 * 1000,
   };
 }
 

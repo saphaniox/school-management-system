@@ -13,7 +13,7 @@ import {
 import { notifyFailedSignIn, notifySuccessfulSignIn } from './security-alerts.service.js';
 
 const dummyPasswordHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 12);
-export const platformAdminSessionHours = env.PLATFORM_ADMIN_SESSION_TTL_HOURS;
+export const platformAdminSessionDays = env.PLATFORM_ADMIN_SESSION_TTL_DAYS;
 
 export function hashPlatformAdminToken(token: string) {
   return createHash('sha256').update(token).digest('hex');
@@ -30,7 +30,7 @@ export async function platformAdminLogin(email: string, password: string, reques
   }
   const token = randomBytes(32).toString('base64url');
   const tokenHash = hashPlatformAdminToken(token);
-  const expiresAt = new Date(Date.now() + platformAdminSessionHours * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + platformAdminSessionDays * 24 * 60 * 60 * 1000);
   await createPlatformAdminSession(admin, tokenHash, expiresAt);
   await notifySuccessfulSignIn({ email: admin.email, fullName: admin.full_name, accountType: 'platform', ...requestInfo });
   return { token, admin: toIdentity(admin) };

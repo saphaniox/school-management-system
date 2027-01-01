@@ -10,7 +10,7 @@ const envSchema = z.object({
   DATABASE_SSL: z.enum(['true', 'false']).default('false'),
   SESSION_COOKIE_NAME: z.string().regex(/^[A-Za-z0-9_-]+$/).default('school_session'),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(60).default(60),
-  PLATFORM_ADMIN_SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(1440).default(8),
+  PLATFORM_ADMIN_SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(60).default(2),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   STORAGE_DIR: z.string().min(1).default('./private-uploads'),
   BACKUP_STATUS_DIR: z.string().min(1).default('./backup-status'),
