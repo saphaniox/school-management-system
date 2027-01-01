@@ -195,6 +195,7 @@ export default function PlatformAdmins({ admin }: { admin: PlatformAdmin }) {
                 { value: 'super_admin', label: 'Super-admin (full access)' },
               ]} onChange={(value) => setForm({ ...form, role: value as PlatformAdmin['role'] })} />
             </Field>
+            <p className="-mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">Super-admins can create other super-admins here. Super-admin access includes platform settings and administrator management.</p>
             <Field label="Temporary password (minimum 4 characters)">
               <input className="input" type="password" autoComplete="new-password" placeholder="Enter a temporary password (4 characters minimum)" minLength={4} maxLength={128} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
             </Field>

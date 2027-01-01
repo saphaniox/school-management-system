@@ -34,6 +34,7 @@ test('platform admin creation requires a 4 character initial password and valid 
     role: 'support_admin',
   };
   assert.equal(createPlatformAdminSchema.safeParse(input).success, true);
+  assert.equal(createPlatformAdminSchema.safeParse({ ...input, role: 'super_admin' }).success, true);
   assert.equal(createPlatformAdminSchema.safeParse({ ...input, password: 'abc' }).success, false);
   assert.equal(createPlatformAdminSchema.safeParse({ ...input, role: 'school_owner' }).success, false);
 });

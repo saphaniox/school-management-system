@@ -92,17 +92,12 @@ export async function saveVisitorPushSubscription(subscription: BrowserPushSubsc
   if (!webPushReady()) throw new HttpError(503, 'Web push is not configured yet.');
   await registryPool.query(
     `INSERT INTO visitor_push_subscriptions (endpoint, p256dh, auth, followup_stage, next_followup_at, updated_at)
-     VALUES ($1, $2, $3, 0, now() + interval '1 day', now())
+     VALUES ($1, $2, $3, 3, NULL, now())
      ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth,
-       followup_stage = 0, next_followup_at = now() + interval '1 day', claimed_until = NULL, updated_at = now()`,
+       followup_stage = 3, next_followup_at = NULL, claimed_until = NULL, updated_at = now()`,
     [subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth]
   );
-  const status = await sendBrowserPush(subscription, {
-    title: 'Welcome to Saptech',
-    body: 'Explore practical tools for school records, attendance, fees, and communication.',
-    url: '/#/',
-  }).catch(() => 0);
-  return { welcomed: status >= 200 && status < 300 };
+  return { welcomed: false };
 }
 
 export async function removeVisitorPushSubscription(endpoint: string) {
@@ -207,51 +202,6 @@ async function sendVisitorCampaign(adminId: string, input: CampaignInput) {
     [adminId, input.title, input.body, sent, failed, expired]
   );
   return { id: campaign.rows[0]?.id, created_at: campaign.rows[0]?.created_at, target_audience: 'visitors', school_code: null, attempted: result.rows.length, sent, failed, expired };
-}
-
-const visitorFollowups = [
-  { title: 'A closer look at Saptech', body: 'See how Saptech brings student records, attendance, fees, and school communication into one workspace.', url: '/#/' },
-  { title: 'Set up a school workspace', body: 'When you are ready, create an account and organise your school with role based staff access.', url: '/#/register' },
-  { title: 'Questions about getting started?', body: 'Visit Saptech support for help with school setup, accounts, and available features.', url: '/#/support' },
-] as const;
-
-export async function sendVisitorEngagementFollowups() {
-  if (!webPushReady()) return 0;
-  const claimed = await registryPool.query<{ id: string; endpoint: string; p256dh: string; auth: string; followup_stage: number }>(
-    `WITH due AS (
-       SELECT id FROM visitor_push_subscriptions
-        WHERE followup_stage < 3 AND next_followup_at <= now()
-          AND (claimed_until IS NULL OR claimed_until < now())
-        ORDER BY next_followup_at FOR UPDATE SKIP LOCKED LIMIT 50
-     )
-     UPDATE visitor_push_subscriptions s SET claimed_until = now() + interval '5 minutes'
-       FROM due WHERE s.id = due.id
-     RETURNING s.id, s.endpoint, s.p256dh, s.auth, s.followup_stage`
-  );
-  let sent = 0;
-  for (const item of claimed.rows) {
-    const template = visitorFollowups[item.followup_stage];
-    if (!template) continue;
-    const status = await sendBrowserPush({ endpoint: item.endpoint, keys: { p256dh: item.p256dh, auth: item.auth } }, template).catch(() => 0);
-    if (status === 404 || status === 410) {
-      await registryPool.query('DELETE FROM visitor_push_subscriptions WHERE id = $1', [item.id]);
-    } else if (status >= 200 && status < 300) {
-      const nextStage = item.followup_stage + 1;
-      await registryPool.query(
-        `UPDATE visitor_push_subscriptions SET followup_stage = $2,
-           next_followup_at = CASE WHEN $2 >= 3 THEN NULL ELSE now() + interval '3 days' END,
-           claimed_until = NULL, updated_at = now() WHERE id = $1`,
-        [item.id, nextStage]
-      );
-      sent += 1;
-    } else {
-      await registryPool.query(
-        `UPDATE visitor_push_subscriptions SET next_followup_at = now() + interval '1 day', claimed_until = NULL WHERE id = $1`,
-        [item.id]
-      );
-    }
-  }
-  return sent;
 }
 
 export async function listPushCampaigns() {

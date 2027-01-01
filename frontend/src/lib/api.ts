@@ -90,7 +90,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
         ? payload.error
         : `Request failed with status ${response.status}.`;
-    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message } }));
+    if (response.status !== 401) {
+      window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message } }));
+    }
     throw new ApiError(message, response.status);
   }
   if (method !== 'GET' && method !== 'HEAD' && !path.startsWith('/notifications/inbox') && !path.startsWith('/notifications/push/subscription')) {

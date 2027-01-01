@@ -119,7 +119,7 @@ const guides: Guide[] = [
   {
     title: 'Turn browser notifications on or off', group: 'Notifications',
     summary: 'Web push is optional and controlled per browser or device. A user must allow notifications in the browser first.',
-    steps: ['While signed in, open Notifications and choose Enable notifications.', 'When the browser asks, allow notifications for the SapSMS site.', 'To stop notifications, return to Notifications and choose Turn off notifications, or change the site permission in browser settings.', 'Visitors can opt in from the homepage. Visitor updates can be turned off from the same homepage control.'],
+    steps: ['While signed in, open Notifications and choose Enable notifications.', 'When the browser asks, allow notifications for the SapSMS site.', 'To stop notifications, return to Notifications and choose Turn off notifications, or change the site permission in browser settings.', 'Visitors can choose Enable notifications or Not now in the homepage prompt. If you enable them, you can change SapSMS notification permission in your browser settings.'],
     note: 'Push requires HTTPS and a supported browser. Browser and device settings can delay or block delivery.', keywords: 'push web notifications permission browser device visitor',
   },
   {

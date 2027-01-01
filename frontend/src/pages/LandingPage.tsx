@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown, ArrowRight, BookOpenCheck, CalendarCheck2, ChartNoAxesCombined,
-  Check, ChevronRight, CircleDollarSign, ClipboardList, FileText, GraduationCap,
-  Landmark, LockKeyhole, Megaphone, ShieldCheck, UsersRound, WalletCards,
+  Bell, BookOpen, CalendarDays, Check, ChevronRight, CircleDollarSign,
+  ClipboardList, Clock3, FileBarChart, FileText, GraduationCap, Landmark,
+  LifeBuoy, LockKeyhole, Megaphone, MessageCircle, ShieldCheck, UserRoundPlus,
+  UsersRound, WalletCards,
 } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
 import { ThemeToggle } from '../components/ui';
@@ -18,6 +20,7 @@ function decodePushKey(value: string) {
 function VisitorPushOptIn() {
   const [supported, setSupported] = useState(false);
   const [enabled, setEnabled] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -27,32 +30,29 @@ function VisitorPushOptIn() {
     void navigator.serviceWorker.ready.then(async (registration) => {
       const subscription = await registration.pushManager.getSubscription();
       setEnabled(Boolean(subscription));
+      if (subscription || Notification.permission === 'denied') return;
+      const dismissedAt = Number(window.localStorage.getItem('saptech-visitor-push-dismissed-at') ?? 0);
+      if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return;
+      window.setTimeout(() => setPromptOpen(true), 1200);
     }).catch(() => undefined);
   }, []);
 
-  const toggle = async () => {
+  const enable = async () => {
     setBusy(true);
     setMessage('');
     try {
       const registration = await navigator.serviceWorker.ready;
-      const current = await registration.pushManager.getSubscription();
-      if (current) {
-        await api.notifications.unsubscribeVisitor(current.endpoint);
-        await current.unsubscribe();
-        setEnabled(false);
-        setMessage('Product updates are turned off for this browser.');
-      } else {
-        const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
-        if (permission !== 'granted') throw new Error('Allow notifications in your browser to receive Saptech updates.');
-        const key = await api.notifications.pushKey();
-        if (!key.configured || !key.public_key) throw new Error('Browser notifications are not configured yet.');
-        const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodePushKey(key.public_key) });
-        const value = subscription.toJSON();
-        if (!value.keys?.p256dh || !value.keys.auth) throw new Error('The browser did not provide valid push keys.');
-        const result = await api.notifications.subscribeVisitor({ endpoint: subscription.endpoint, expirationTime: subscription.expirationTime, keys: { p256dh: value.keys.p256dh, auth: value.keys.auth } });
-        setEnabled(true);
-        setMessage(result.welcomed ? 'Updates are on. A welcome notification was sent.' : 'Updates are on. You can turn them off here at any time.');
-      }
+      const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+      if (permission !== 'granted') throw new Error('Notifications were not enabled in your browser.');
+      const key = await api.notifications.pushKey();
+      if (!key.configured || !key.public_key) throw new Error('Browser notifications are not configured yet.');
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodePushKey(key.public_key) });
+      const value = subscription.toJSON();
+      if (!value.keys?.p256dh || !value.keys.auth) throw new Error('The browser did not provide valid push keys.');
+      await api.notifications.subscribeVisitor({ endpoint: subscription.endpoint, expirationTime: subscription.expirationTime, keys: { p256dh: value.keys.p256dh, auth: value.keys.auth } });
+      setEnabled(true);
+      setPromptOpen(false);
+      setMessage('Browser notifications are enabled.');
     } catch (cause) {
       setMessage(errorMessage(cause, 'Could not update notification settings.'));
     } finally {
@@ -60,16 +60,23 @@ function VisitorPushOptIn() {
     }
   };
 
-  if (!supported) return null;
-  return <div className="mt-5 max-w-xl rounded-xl border border-slate-200 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-    <div className="flex flex-col gap-3 min-[440px]:flex-row min-[440px]:items-center min-[440px]:justify-between">
-      <div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Get occasional Saptech updates</p><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">A welcome message and up to three setup tips over a week. You can turn them off at any time.</p></div>
-      <button type="button" className="btn-secondary shrink-0" disabled={busy} onClick={() => void toggle()}>{busy ? 'Saving…' : enabled ? 'Turn updates off' : 'Enable updates'}</button>
-    </div>
-    {message && <p role="status" className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">{message}</p>}
+  const dismiss = () => {
+    window.localStorage.setItem('saptech-visitor-push-dismissed-at', String(Date.now()));
+    setPromptOpen(false);
+  };
+  if (!supported || (!promptOpen && !message)) return null;
+  return <div className="fixed inset-x-3 bottom-4 z-50 mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900 sm:inset-x-auto sm:right-5 sm:bottom-5" role={promptOpen ? 'dialog' : 'status'} aria-labelledby={promptOpen ? 'visitor-push-title' : undefined}>
+    {promptOpen && !enabled ? <>
+      <h2 id="visitor-push-title" className="text-sm font-semibold text-slate-900 dark:text-white">Enable browser notifications?</h2>
+      <p className="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">Choose whether SapSMS can show browser notifications on this device.</p>
+      {message && <p className="mt-2 text-sm text-red-700 dark:text-red-300">{message}</p>}
+      <div className="mt-4 flex justify-end gap-2">
+        <button type="button" className="btn-secondary" disabled={busy} onClick={dismiss}>Not now</button>
+        <button type="button" className="btn-primary" disabled={busy} onClick={() => void enable()}>{busy ? 'Enabling...' : 'Enable notifications'}</button>
+      </div>
+    </> : <div className="flex items-start justify-between gap-3"><p className="text-sm text-slate-700 dark:text-slate-200">{message}</p><button type="button" className="text-sm font-medium text-primary-700 dark:text-primary-300" onClick={() => setMessage('')}>Dismiss</button></div>}
   </div>;
 }
-
 function NewsletterSignup() {
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
@@ -108,13 +115,51 @@ function NewsletterSignup() {
   </section>;
 }
 
-const modules = [
-  { icon: GraduationCap, title: 'Student records', copy: 'Keep student details, guardian contacts, class placement, and admission information together.' },
-  { icon: CalendarCheck2, title: 'Attendance', copy: 'Record daily attendance by class and review attendance history when you need it.' },
-  { icon: BookOpenCheck, title: 'Exams and results', copy: 'Set up exams, enter marks, and prepare results using your school’s grading scale.' },
-  { icon: CircleDollarSign, title: 'Fees and payments', copy: 'Create fee items, issue invoices, record payments, and follow outstanding balances.' },
-  { icon: UsersRound, title: 'Staff and permissions', copy: 'Give each staff member an account with access suited to their responsibilities.' },
-  { icon: Megaphone, title: 'Terms and announcements', copy: 'Organise school terms and share updates with the people who need them.' },
+const featureGroups = [
+  {
+    title: 'Students and families',
+    copy: 'Follow each student from application through their time at school.',
+    items: [
+      { icon: UserRoundPlus, title: 'Admissions', copy: 'Track applications, attach documents, record decisions, and enrol accepted applicants.' },
+      { icon: GraduationCap, title: 'Student records and history', copy: 'Keep student details, guardian contacts, class placement, and a record of progress, transfer, withdrawal, or graduation.' },
+      { icon: UsersRound, title: 'Parent and student portal', copy: 'Give families access to the records and school information linked to their account.' },
+      { icon: MessageCircle, title: 'Family communication', copy: 'Send class announcements and have private conversations between school staff and linked families.' },
+    ],
+  },
+  {
+    title: 'Teaching and learning',
+    copy: 'Keep academic planning and classroom records in one place.',
+    items: [
+      { icon: UsersRound, title: 'Classes, subjects, and staff', copy: 'Set up classes and subjects, keep staff records, and assign class teachers.' },
+      { icon: CalendarCheck2, title: 'Attendance', copy: 'Record daily attendance by class and review attendance history.' },
+      { icon: BookOpenCheck, title: 'Exams and results', copy: 'Set up assessments, record marks, and apply the grading bands chosen by your school.' },
+      { icon: CalendarDays, title: 'Academic calendar', copy: 'Bring term dates, exams, holidays, meetings, and school events together.' },
+      { icon: Clock3, title: 'Class timetables', copy: 'Schedule lessons by class, subject, teacher, room, day, and time.' },
+      { icon: BookOpen, title: 'Library', copy: 'Manage the catalog, checkouts, returns, renewals, reservations, overdue items, and fines.' },
+    ],
+  },
+  {
+    title: 'School operations',
+    copy: 'Understand the day-to-day work and keep routine records moving.',
+    items: [
+      { icon: CircleDollarSign, title: 'Fees and payments', copy: 'Create fee items and invoices, record payments, apply tax, and follow balances in your school currency.' },
+      { icon: ChartNoAxesCombined, title: 'School dashboard', copy: 'Review enrolment, attendance, academic activity, fee collection, and recent changes.' },
+      { icon: FileBarChart, title: 'Reports and exports', copy: 'Filter and print or download attendance, academic, fee, and enrolment reports.' },
+      { icon: FileText, title: 'Private files and photos', copy: 'Add school logos, staff and student profile photos, and admission documents.' },
+      { icon: Landmark, title: 'School preferences', copy: 'Set your school identity, country, currency, time zone, week start, and grading scheme.' },
+    ],
+  },
+  {
+    title: 'Access and support',
+    copy: 'Give people the right tools and make it easier to get help.',
+    items: [
+      { icon: ShieldCheck, title: 'Role-based access', copy: 'Staff permissions shape which pages, records, and actions each account can use.' },
+      { icon: Bell, title: 'In-app and browser notifications', copy: 'Users can review relevant school updates in their inbox and opt in to web push on supported devices.' },
+      { icon: Megaphone, title: 'Email updates', copy: 'Send school notices, account messages, and family updates through the configured email service.' },
+      { icon: LifeBuoy, title: 'Help and support requests', copy: 'Read guides, contact support, and follow the status of requests from your account.' },
+      { icon: LockKeyhole, title: 'Change history and school privacy', copy: 'Review important actions while school databases and family access remain separated by school and role.' },
+    ],
+  },
 ];
 
 const dashboardItems = [
@@ -163,8 +208,9 @@ export default function LandingPage() {
       <section id="top" className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_.95fr] lg:gap-16 lg:px-12 lg:pb-24 lg:pt-20">
         <div className="max-w-2xl">
           <p className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:text-primary-300"><span className="h-2 w-2 rounded-full bg-primary-700" /> School management, made clear</p>
-          <h1 className="text-[2.65rem] font-semibold leading-[1.06] tracking-[-.055em] text-slate-950 dark:text-white sm:text-6xl lg:text-[4.2rem]">Bring your school’s daily work into <span className="font-serif italic font-medium text-primary-800 dark:text-primary-300">one clear view.</span></h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Manage student records, attendance, exams, fees, and staff access from one school account. Spend less time chasing records and more time supporting your school.</p>
+          <h1 className="max-w-2xl text-[2.65rem] font-semibold leading-[1.06] tracking-[-.055em] text-slate-950 dark:text-white sm:text-5xl lg:text-6xl">Saptech School Management System</h1>
+          <p className="mt-5 max-w-xl text-xl font-medium leading-8 text-primary-900 dark:text-primary-200 sm:text-2xl">A clear place to manage your school, from admissions through graduation.</p>
+          <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Bring student records, academics, fees, staff, family communication, and daily operations together in one school workspace.</p>
           <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
             <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-800 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-900">Register your school <ArrowRight className="h-4 w-4" /></Link>
             <button onClick={() => scrollTo('features')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-primary-700 hover:text-primary-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">Explore the features <ArrowDown className="h-4 w-4" /></button>
@@ -208,9 +254,14 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[.8fr_1.2fr] md:items-center lg:px-12">
+        <div><p className="text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">Welcome</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Welcome to Saptech</h2></div>
+        <div><p className="text-base leading-7 text-slate-600 dark:text-slate-300">Running a school means keeping track of people, learning, communication, and finances every day. Saptech gives your team a shared workspace for those jobs, with family access and staff permissions shaped around your school.</p><Link to="/register" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Create your school workspace <ArrowRight className="h-4 w-4" /></Link></div>
+      </section>
+
       <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-        <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">What you can manage</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">The everyday work, connected.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">Saptech brings your school’s core records into one system, so authorised staff can find the information they need and keep it up to date.</p></div>
-        <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{modules.map(({ icon: Icon, title, copy }) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary-50 text-primary-900 dark:bg-primary-950 dark:text-primary-200"><Icon className="h-5 w-5" /></span><h3 className="mt-4 font-semibold text-slate-900 dark:text-white">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div>
+        <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">What your school can do</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">The work behind a well-run school.</h2><p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">Explore the tools available to your school team and families. Access to each area follows the account&apos;s role and the records linked to it.</p></div>
+        <div className="mt-10 space-y-12">{featureGroups.map((group) => <section key={group.title} aria-label={group.title}><div className="mb-5"><h3 className="text-xl font-semibold text-slate-900 dark:text-white">{group.title}</h3><p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{group.copy}</p></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{group.items.map(({ icon: Icon, title, copy }) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary-50 text-primary-900 dark:bg-primary-950 dark:text-primary-200"><Icon className="h-5 w-5" /></span><h4 className="mt-4 font-semibold text-slate-900 dark:text-white">{title}</h4><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div></section>)}</div>
       </section>
 
       <section id="how-it-works" className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
