@@ -91,7 +91,10 @@ export async function migrateRegistryDatabase() {
       [runtimeRole]
     );
     if (runtime.rows[0]?.exists) {
-      await provisioner.query(`ALTER ROLE ${quoteIdentifier(runtimeRole)} WITH LOGIN PASSWORD ${quoteLiteral(registryRuntimePassword())} NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`);
+      // The provisioner is intentionally not a superuser. PostgreSQL requires
+      // superuser privileges for any ALTER ROLE statement that names SUPERUSER,
+      // including NOSUPERUSER, so only set this attribute when creating roles.
+      await provisioner.query(`ALTER ROLE ${quoteIdentifier(runtimeRole)} WITH LOGIN PASSWORD ${quoteLiteral(registryRuntimePassword())} NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`);
     } else {
       await provisioner.query(`CREATE ROLE ${quoteIdentifier(runtimeRole)} LOGIN PASSWORD ${quoteLiteral(registryRuntimePassword())} NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`);
     }
@@ -273,7 +276,7 @@ export async function grantTenantRuntimeAccess(tenant: TenantContext, createRole
     }
     await adminPool.query(
       `ALTER ROLE ${role} WITH LOGIN PASSWORD ${quoteLiteral(tenantRuntimePassword(tenant.id))}
-       NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`
+       NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`
     );
     await adminPool.query(`REVOKE CONNECT ON DATABASE ${quoteIdentifier(tenant.databaseName)} FROM PUBLIC`);
     await adminPool.query(`GRANT CONNECT ON DATABASE ${quoteIdentifier(tenant.databaseName)} TO ${role}`);
