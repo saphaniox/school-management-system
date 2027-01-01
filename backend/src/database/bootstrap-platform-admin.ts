@@ -100,7 +100,7 @@ async function main() {
     await client.query(
       `INSERT INTO platform_admin_audit_log
          (id, admin_id, actor_email, action, target_type, target_id)
-       VALUES ($1, $2, $3, 'admin.bootstrapped', 'platform_admin', $2)`,
+       VALUES ($1, $2, $3, 'admin.bootstrapped', 'platform_admin', ($2::uuid)::text)`,
       [randomUUID(), created.rows[0].id, email.data.toLowerCase()]
     );
     await client.query('COMMIT');
