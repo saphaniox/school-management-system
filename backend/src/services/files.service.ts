@@ -111,8 +111,9 @@ export async function removeStoredFile(id: string, schoolId: string, actorId: st
     const linked = await client.query(
       `SELECT 1 FROM students WHERE school_id = $1 AND photo_url = $2
        UNION ALL SELECT 1 FROM staff WHERE school_id = $1 AND photo_url = $2
-       UNION ALL SELECT 1 FROM schools WHERE id = $1 AND logo_url = $2 LIMIT 1`,
-      [schoolId, `/api/files/${id}`]
+       UNION ALL SELECT 1 FROM schools WHERE id = $1 AND logo_url = $2
+       UNION ALL SELECT 1 FROM admission_application_documents WHERE school_id = $1 AND file_id = $3 LIMIT 1`,
+      [schoolId, `/api/files/${id}`, id]
     );
     if (linked.rowCount) throw new HttpError(409, 'Remove this image from its profile before deleting the file.');
     await client.query('DELETE FROM stored_files WHERE id = $1 AND school_id = $2', [id, schoolId]);

@@ -17,8 +17,26 @@ const guides: Guide[] = [
   {
     title: 'Manage the school library', group: 'Academic records',
     summary: 'Keep a catalog of books and record which active students have borrowed them.',
-    steps: ['Open Library from the school navigation.', 'Choose Add book and enter its title, author, and number of copies. ISBN, category, and shelf location help staff find items.', 'Use the checkout form to select an available book, an active student, and a due date.', 'When the book comes back, choose Return on its loan record. Use the status filter to find overdue, current, and returned loans.', 'Check availability before changing the number of copies. The catalog will not allow a count below the copies currently checked out.'],
-    note: 'Owners, admins, and the headteacher can add books and record checkouts or returns. Bursars and teachers can view library records.', keywords: 'library books catalog copies borrow checkout return due overdue student',
+    steps: ['Open Library from the school navigation.', 'Choose Add book and enter its title, author, and number of copies. ISBN, category, and shelf location help staff find items.', 'Owners and admins can set the loan period, renewals, daily overdue fine, and maximum loans per student.', 'Staff can check out an available book to an active student. When it comes back, choose Return. Use the status filter to find current, overdue, and returned loans.', 'Families can browse the catalog in the family portal and reserve a title for a linked student. Staff can renew an eligible loan or record a fine payment.'],
+    note: 'Only owners, admins, and the headteacher can add books, check items out, or process returns. Teachers and bursars can view records; bursars can record library fine payments.', keywords: 'library books catalog copies borrow checkout return due overdue student reservation renewal fine',
+  },
+  {
+    title: 'Review an admission and enroll a student', group: 'Student records',
+    summary: 'Keep an applicant’s details, decision, supporting documents, and enrolled student record together.',
+    steps: ['Open Admissions and add an application with the applicant and guardian details.', 'Attach supporting PDFs or images to the application and add a clear review note.', 'Change the status as the application is reviewed. Use Accepted before choosing Enroll.', 'Enrollment creates a student record and adds the admission event to the student’s history. The application remains linked to that record.'],
+    note: 'Admissions are currently entered by school owners, admins, or the headteacher. Public application forms are not available yet.', keywords: 'admissions application applicant review documents accept enroll',
+  },
+  {
+    title: 'Promote students or record graduation', group: 'Student records',
+    summary: 'Move a selected group of active students to another class or mark them as graduated.',
+    steps: ['Open Promotion and graduation.', 'Choose the current class or search for students, then select the records to update.', 'Choose a destination class and select Promote, or choose Graduate selected.', 'The app records class and status changes in each student’s history and keeps the student’s previous school records.'],
+    note: 'Confirm the selected students and destination before submitting a batch change.', keywords: 'promotion promote students class graduation batch progression',
+  },
+  {
+    title: 'Message a family or the school', group: 'Communication',
+    summary: 'Send a private message about an active student to a linked family account or an authorized school staff member.',
+    steps: ['Open Family messages, or School messages from the family portal.', 'Choose the student and the account you want to contact.', 'Write the message and send it. Messages are visible to their sender and recipient.', 'Keep messages about school matters. Do not send passwords or account recovery links.'],
+    note: 'Family accounts can only message about students linked to their account. Teachers can message only about students in their assigned classes.', keywords: 'family communication message parent teacher school student',
   },
   {
     title: 'Follow a student from admission to leaving school', group: 'Student records',

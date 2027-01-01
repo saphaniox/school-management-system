@@ -2,6 +2,7 @@
 set -eu
 
 : "${DATABASE_URL:?Set DATABASE_URL for backups}"
+DATABASE_URL=${BACKUP_DATABASE_URL:-$DATABASE_URL}
 
 BACKUP_DIR=${BACKUP_DIR:-/backups}
 RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-14}
@@ -56,6 +57,21 @@ cd "$PARTIAL"
 find . -type f ! -name SHA256SUMS -exec sha256sum {} \; > SHA256SUMS
 cd - >/dev/null
 mv -- "$PARTIAL" "$DEST"
+if [ -n "${BACKUP_S3_URI:-}" ]; then
+  case "$BACKUP_S3_URI" in s3://*) ;; *) echo "BACKUP_S3_URI must start with s3://" >&2; exit 1 ;; esac
+  echo "Copying completed backup to configured offsite storage"
+  if [ -n "${S3_ENDPOINT_URL:-}" ]; then
+    aws s3 sync "$DEST" "${BACKUP_S3_URI%/}/$STAMP/" --endpoint-url "$S3_ENDPOINT_URL" --sse AES256 --no-progress
+  else
+    aws s3 sync "$DEST" "${BACKUP_S3_URI%/}/$STAMP/" --sse AES256 --no-progress
+  fi
+  date -u +%Y-%m-%dT%H:%M:%SZ > "$DEST/offsite-uploaded-at.txt"
+  if [ -n "${S3_ENDPOINT_URL:-}" ]; then
+    aws s3 cp "$DEST/offsite-uploaded-at.txt" "${BACKUP_S3_URI%/}/$STAMP/offsite-uploaded-at.txt" --endpoint-url "$S3_ENDPOINT_URL" --sse AES256 --no-progress
+  else
+    aws s3 cp "$DEST/offsite-uploaded-at.txt" "${BACKUP_S3_URI%/}/$STAMP/offsite-uploaded-at.txt" --sse AES256 --no-progress
+  fi
+fi
 find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -mtime "+$RETENTION_DAYS" -exec rm -rf -- {} +
 trap - EXIT HUP INT TERM
 echo "Backup completed: $DEST"

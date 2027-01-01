@@ -6,6 +6,73 @@ import type { BrowserPushSubscription } from './web-push.service.js';
 import { sendBrowserPush, webPushReady } from './web-push.service.js';
 import { HttpError } from '../utils/http-error.js';
 
+export type InAppNotification = {
+  category: 'announcement' | 'attendance' | 'finance' | 'message' | 'system';
+  title: string;
+  body: string;
+  href?: string;
+};
+
+export async function createUserNotifications(userIds: string[], notification: InAppNotification) {
+  const recipients = [...new Set(userIds)];
+  if (!recipients.length) return;
+  const href = notification.href ?? '/#/notifications';
+  if (!href.startsWith('/#/')) throw new Error('Notification links must stay inside SapSMS.');
+  await queryTenant(
+    `INSERT INTO user_notifications (school_id, user_id, category, title, body, href)
+     SELECT current_setting('app.school_id')::uuid, recipient, $2, $3, $4, $5
+       FROM unnest($1::uuid[]) AS recipient`,
+    [recipients, notification.category, notification.title, notification.body, href]
+  );
+
+  if (webPushReady()) {
+    void deliverUserPush(recipients, notification, href).catch(() => {
+      console.error('An opted-in browser notification could not be delivered.');
+    });
+  }
+}
+
+async function deliverUserPush(userIds: string[], notification: InAppNotification, href: string) {
+  const subscriptions = await queryTenant<{ id: string; user_id: string; endpoint: string; p256dh: string; auth: string }>(
+    `SELECT id, user_id, endpoint, p256dh, auth FROM web_push_subscriptions
+      WHERE user_id = ANY($1::uuid[])`, [userIds]
+  );
+  for (let offset = 0; offset < subscriptions.rows.length; offset += 20) {
+    const results = await Promise.all(subscriptions.rows.slice(offset, offset + 20).map(async (item) => ({
+      item,
+      status: await sendBrowserPush({ endpoint: item.endpoint, keys: { p256dh: item.p256dh, auth: item.auth } }, { title: notification.title, body: notification.body, url: href }).catch(() => 0),
+    })));
+    for (const result of results) {
+      if (result.status === 404 || result.status === 410) await queryTenant('DELETE FROM web_push_subscriptions WHERE id = $1', [result.item.id]);
+    }
+  }
+}
+
+export async function listUserNotifications(userId: string, limit = 50) {
+  const result = await queryTenant(
+    `SELECT id, category, title, body, href, read_at, created_at
+       FROM user_notifications WHERE user_id = $1
+      ORDER BY created_at DESC LIMIT $2`, [userId, Math.max(1, Math.min(limit, 100))]
+  );
+  return result.rows;
+}
+
+export async function markUserNotificationRead(userId: string, id: string) {
+  const result = await queryTenant(
+    `UPDATE user_notifications SET read_at = COALESCE(read_at, now())
+      WHERE id = $1 AND user_id = $2 RETURNING id, read_at`, [id, userId]
+  );
+  if (!result.rowCount) throw new HttpError(404, 'Notification not found.');
+  return result.rows[0];
+}
+
+export async function markAllUserNotificationsRead(userId: string) {
+  const result = await queryTenant(
+    'UPDATE user_notifications SET read_at = now() WHERE user_id = $1 AND read_at IS NULL', [userId]
+  );
+  return { updated: result.rowCount ?? 0 };
+}
+
 export async function saveBrowserPushSubscription(userId: string, subscription: BrowserPushSubscription) {
   await queryTenant(
     `INSERT INTO web_push_subscriptions (user_id, school_id, endpoint, p256dh, auth, expiration_time, updated_at)

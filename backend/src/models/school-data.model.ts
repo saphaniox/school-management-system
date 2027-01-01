@@ -20,6 +20,7 @@ const exportTables = [
   'attendance', 'exams', 'marks', 'fee_structures', 'tax_rates', 'invoices', 'payments',
   'announcements', 'staff_invitations', 'student_portal_access', 'student_portal_invitations',
   'student_lifecycle_events', 'school_events', 'class_timetable_entries', 'library_books', 'library_loans',
+  'library_settings', 'library_reservations', 'admission_applications', 'admission_application_documents', 'student_messages',
   'audit_logs', 'stored_files',
 ] as const;
 

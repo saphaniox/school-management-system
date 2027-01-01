@@ -8,10 +8,17 @@ import { academicAdminRoles, studentWriterRoles } from '../utils/roles.js';
 
 const routes = Router();
 routes.use(authenticate, requirePasswordChanged);
-routes.get('/books', authorize(...studentWriterRoles, 'teacher'), controller.books);
+routes.get('/books', authorize(...studentWriterRoles, 'teacher', 'parent', 'student'), controller.books);
 routes.get('/loans', authorize(...studentWriterRoles, 'teacher'), controller.loans);
+routes.get('/settings', authorize(...studentWriterRoles, 'teacher'), controller.settings);
+routes.patch('/settings', authorize('school_owner', 'school_admin'), requireTrustedOrigin, controller.settings);
+routes.get('/reservations', authorize(...studentWriterRoles, 'parent', 'student'), controller.reservations);
+routes.post('/reservations', authorize(...academicAdminRoles, 'parent', 'student'), requireTrustedOrigin, controller.createReservation);
+routes.patch('/reservations/:id/cancel', authorize(...academicAdminRoles, 'parent', 'student'), requireTrustedOrigin, controller.cancelReservation);
 routes.post('/books', authorize(...academicAdminRoles), requireTrustedOrigin, controller.createBook);
 routes.patch('/books/:id', authorize(...academicAdminRoles), requireTrustedOrigin, controller.updateBook);
 routes.post('/loans', authorize(...academicAdminRoles), requireTrustedOrigin, controller.checkout);
 routes.patch('/loans/:id/return', authorize(...academicAdminRoles), requireTrustedOrigin, controller.checkin);
+routes.patch('/loans/:id/renew', authorize(...academicAdminRoles), requireTrustedOrigin, controller.renew);
+routes.patch('/loans/:id/fine-payment', authorize('school_owner', 'school_admin', 'bursar'), requireTrustedOrigin, controller.payFine);
 export default routes;

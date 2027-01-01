@@ -1,0 +1,1 @@
+ALTER TABLE library_books ALTER COLUMN author DROP NOT NULL;

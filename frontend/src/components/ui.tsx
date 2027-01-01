@@ -44,6 +44,13 @@ export function PageHeader({
 }
 
 export function ErrorNote({ message }: { message: string }) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    setVisible(true);
+    const timeout = window.setTimeout(() => setVisible(false), 7000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
+  if (!visible) return null;
   return (
     <div
       role="alert"

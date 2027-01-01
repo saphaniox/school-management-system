@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -11,6 +11,9 @@ import {
   CalendarRange,
   Clock3,
   BookOpen,
+  GraduationCap,
+  UserRoundPlus,
+  MessageCircle,
   FileBarChart,
   LifeBuoy,
   Megaphone,
@@ -27,12 +30,16 @@ import {
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { translate } from '../lib/translations';
+import { api } from '../lib/api';
 import { Spinner } from './ui';
 import BrandMark from './BrandMark';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/students', label: 'Students', icon: Users, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
+  { to: '/admissions', label: 'Admissions', icon: UserRoundPlus, roles: ['school_owner', 'school_admin', 'headteacher'] },
+  { to: '/student-progression', label: 'Promotion and graduation', icon: GraduationCap, roles: ['school_owner', 'school_admin', 'headteacher'] },
+  { to: '/messages', label: 'Family messages', icon: MessageCircle, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
   { to: '/classes', label: 'Classes & Subjects', icon: School },
   { to: '/attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
   { to: '/exams', label: 'Exams & Marks', icon: FileText, roles: ['school_owner', 'school_admin', 'headteacher', 'teacher'] },
@@ -52,17 +59,29 @@ const navItems = [
 ];
 
 export default function AppLayout() {
+  const location = useLocation();
   const { profile, school, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const language = profile?.preferred_language ?? 'en';
   const [menuOpen, setMenuOpen] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const closeMenuRef = useRef<HTMLButtonElement>(null);
   const visibleNavItems = navItems.filter(
     (item) => !item.roles || item.roles.includes(profile?.role ?? '')
   );
+  useEffect(() => {
+    let active = true;
+    const refreshUnread = async () => {
+      try { const inbox = await api.notifications.inbox(); if (active) setUnreadCount(inbox.filter((item) => !item.read_at).length); }
+      catch { /* The inbox page will show an alert if notification access is unavailable. */ }
+    };
+    void refreshUnread();
+    const interval = window.setInterval(() => void refreshUnread(), 45_000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
   const handleSignOut = async () => {
     const error = await signOut();
     setSignOutError(error);
@@ -119,6 +138,7 @@ export default function AppLayout() {
         >
           <Icon className="h-5 w-5 shrink-0" />
           {translate(language, label)}
+          {to === '/notifications' && unreadCount > 0 && <span className={`ml-auto min-w-5 rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold ${location.pathname === '/notifications' ? 'bg-white/20 text-white' : 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200'}`}>{unreadCount > 99 ? '99+' : unreadCount}</span>}
         </NavLink>
       ))}
     </nav>

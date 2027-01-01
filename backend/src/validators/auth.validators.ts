@@ -29,9 +29,9 @@ export const registerSchema = z.object({
   password,
   full_name: z.string().trim().min(2).max(120),
   school_name: z.string().trim().min(2).max(160),
-  country: z.string().trim().min(2).max(80).refine(isSupportedCountry, 'Choose a supported country.'),
+  country: z.string().trim().min(2).max(80).refine(isSupportedCountry, 'Choose a supported country.').default('Uganda'),
   currency: z.string().trim().regex(/^[A-Za-z]{3}$/).transform((value) => value.toUpperCase())
-    .refine(isSupportedCurrency, 'Choose a supported ISO currency code.'),
-  timezone: z.string().trim().min(1).max(100).refine(isSupportedTimeZone, 'Choose a valid time zone.'),
-  preferred_language: z.enum(supportedLanguages),
+    .refine(isSupportedCurrency, 'Choose a supported ISO currency code.').default('UGX'),
+  timezone: z.string().trim().min(1).max(100).refine(isSupportedTimeZone, 'Choose a valid time zone.').default('Africa/Kampala'),
+  preferred_language: z.enum(supportedLanguages).default('en'),
 });

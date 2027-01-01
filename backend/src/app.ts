@@ -21,6 +21,8 @@ import newsletterRoutes from './routes/newsletter.routes.js';
 import studentLifecycleRoutes from './routes/student-lifecycle.routes.js';
 import supportRequestsRoutes from './routes/support-requests.routes.js';
 import libraryRoutes from './routes/library.routes.js';
+import admissionsRoutes from './routes/admissions.routes.js';
+import studentMessagesRoutes from './routes/student-messages.routes.js';
 
 const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
@@ -58,10 +60,21 @@ app.get('/', async (_req, res) => {
   }
 });
 
-app.get('/api/health', async (_req, res) => {
-  await registryPool.query('SELECT 1 FROM tenants LIMIT 0');
-  res.json({ status: 'ok' });
-});
+app.get('/api/health/live', (_req, res) => res.json({ status: 'ok', uptime_seconds: Math.floor(process.uptime()) }));
+const readiness: express.RequestHandler = async (_req, res) => {
+  const checks: Array<{ id: string; status: 'ok' | 'error' }> = [];
+  try {
+    await registryPool.query('SELECT 1 FROM tenants LIMIT 0');
+    await registryPool.query('SELECT 1 FROM schema_migrations LIMIT 0');
+    checks.push({ id: 'registry_database_and_migrations', status: 'ok' });
+  } catch {
+    checks.push({ id: 'registry_database_and_migrations', status: 'error' });
+  }
+  const ok = checks.every((check) => check.status === 'ok');
+  res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'degraded', checked_at: new Date().toISOString(), checks });
+};
+app.get('/api/health/ready', readiness);
+app.get('/api/health', readiness);
 app.use('/api/auth', authRoutes);
 app.use('/api/platform-auth', platformAdminAuthRoutes);
 app.use('/api/platform', platformAdminRoutes);
@@ -69,6 +82,8 @@ app.use('/api/portal', studentPortalRoutes);
 app.use('/api/students', studentLifecycleRoutes);
 app.use('/api/support', supportRequestsRoutes);
 app.use('/api/library', libraryRoutes);
+app.use('/api/admissions', admissionsRoutes);
+app.use('/api/messages', studentMessagesRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/schools', schoolRoutes);

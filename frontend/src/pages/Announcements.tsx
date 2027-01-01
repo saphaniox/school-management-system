@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Megaphone, Plus, Pin, Trash2, PinOff } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
-import type { Announcement } from '../lib/models';
+import type { Announcement, SchoolClass } from '../lib/models';
 import { formatDate } from '../lib/models';
 
 interface Person {
@@ -9,7 +9,7 @@ interface Person {
   full_name: string;
 }
 import { useAuth } from '../lib/auth';
-import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { PageHeader, Spinner, ErrorNote, EmptyState, Modal, Field, SearchableSelect } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
 
@@ -18,11 +18,12 @@ export default function Announcements() {
   const { confirm, dialog } = useConfirm();
   const [items, setItems] = useState<Announcement[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
+  const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ title: '', body: '', pinned: false });
+  const [form, setForm] = useState({ title: '', body: '', pinned: false, class_id: '' });
 
   const canPost =
     profile?.role === 'school_owner' || profile?.role === 'school_admin' || profile?.role === 'headteacher';
@@ -49,7 +50,8 @@ export default function Announcements() {
     if (!canPost || !school) return;
     (async () => {
       try {
-        setPeople(await api.list.users());
+        const [users, classRows] = await Promise.all([api.list.users(), api.list.classes()]);
+        setPeople(users); setClasses(classRows);
       } catch (err) {
         setError(errorMessage(err, 'Could not load announcement authors.'));
       }
@@ -63,7 +65,7 @@ export default function Announcements() {
     try {
       await api.create.announcement(form);
       setModalOpen(false);
-      setForm({ title: '', body: '', pinned: false });
+      setForm({ title: '', body: '', pinned: false, class_id: '' });
       void load();
     } catch (err) {
       setError(errorMessage(err, 'Could not post announcement.'));
@@ -138,7 +140,7 @@ export default function Announcements() {
                   </div>
                   <p className="mt-1 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{a.body}</p>
                   <p className="mt-2 text-xs text-slate-400">
-                    {authorName(a.created_by)} · {formatDate(a.created_at)}
+                    {authorName(a.created_by)} · {formatDate(a.created_at)} · {a.class_id ? classes.find((item) => item.id === a.class_id)?.name ?? 'Selected class' : 'All families'}
                   </p>
                 </div>
                 {canPost && (
@@ -184,6 +186,7 @@ export default function Announcements() {
               required
             />
           </Field>
+          <Field label="Audience"><SearchableSelect className="input" value={form.class_id} emptyLabel="All linked families" options={classes.map((item) => ({ value: item.id, label: item.name }))} onChange={(value) => setForm({ ...form, class_id: value })} /></Field>
           <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
             <input
               type="checkbox"

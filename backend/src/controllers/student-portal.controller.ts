@@ -22,7 +22,7 @@ export const inviteAccess: RequestHandler = async (req, res) => {
     email: body.email,
     fullName: body.full_name,
     role: body.role,
-    relationship: body.relationship,
+    relationship: body.relationship ?? null,
     guardianAuthorized: body.guardian_authorized,
   }));
 };

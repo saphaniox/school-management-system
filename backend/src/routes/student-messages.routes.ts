@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import * as controller from '../controllers/student-messages.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { requirePasswordChanged } from '../middleware/require-password-change.js';
+import { requireTrustedOrigin } from '../middleware/require-origin.js';
+import { authorize } from '../middleware/authorize.js';
+const routes = Router();
+routes.use(authenticate, requirePasswordChanged, authorize('school_owner', 'school_admin', 'headteacher', 'teacher', 'parent', 'student'));
+routes.get('/students', controller.students);
+routes.get('/students/:id/recipients', controller.recipients);
+routes.get('/students/:id', controller.thread);
+routes.post('/', requireTrustedOrigin, controller.send);
+export default routes;

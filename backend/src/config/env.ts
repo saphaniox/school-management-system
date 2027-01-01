@@ -12,6 +12,8 @@ const envSchema = z.object({
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   STORAGE_DIR: z.string().min(1).default('./private-uploads'),
+  BACKUP_STATUS_DIR: z.string().min(1).default('./backup-status'),
+  BACKUP_S3_URI: z.string().optional().default(''),
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(20).default(8),
   EMAIL_PROVIDER: z.enum(['auto', 'disabled', 'smtp', 'resend', 'brevo']).default('auto'),
   EMAIL_FALLBACK_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default('disabled'),

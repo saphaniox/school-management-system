@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { access, mkdir, rm, writeFile } from 'node:fs/promises';
+import pg from 'pg';
+import { access, mkdir, readdir, rm, stat, statfs, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { env, emailConfig } from '../config/env.js';
@@ -9,6 +10,7 @@ import { getPlatformDashboardOverview } from './platform-admin.service.js';
 import { checkEmailProviderConnection } from './email.service.js';
 import { webPushReady } from './web-push.service.js';
 import type { ActiveEmailProvider } from '../models/platform-email-settings.model.js';
+import { tenantConnectionUrl } from '../database/tenant-credentials.js';
 
 export type PlatformHealthCheck = {
   id: string;
@@ -23,13 +25,60 @@ async function checkUploadStorage(): Promise<PlatformHealthCheck> {
   try {
     await mkdir(directory, { recursive: true, mode: 0o700 });
     await access(directory, constants.W_OK);
+    const filesystem = await statfs(directory);
+    const availableBytes = Number(filesystem.bavail) * Number(filesystem.bsize);
     probePath = path.join(directory, `.health-${randomUUID()}`);
     await writeFile(probePath, 'SapSMS storage check', { flag: 'wx', mode: 0o600 });
-    return { id: 'storage', label: 'Upload storage', status: 'ok', detail: 'The configured storage directory is writable.' };
+    return {
+      id: 'storage', label: 'Upload storage', status: availableBytes < 256 * 1024 * 1024 ? 'error' : availableBytes < 1024 ** 3 ? 'warning' : 'ok',
+      detail: `Writable with ${Math.floor(availableBytes / 1024 ** 3)} GB available.`,
+    };
   } catch {
     return { id: 'storage', label: 'Upload storage', status: 'error', detail: 'The upload directory cannot be written. Check STORAGE_DIR and the Dokploy volume mount permissions.' };
   } finally {
     if (probePath) await rm(probePath, { force: true }).catch(() => undefined);
+  }
+}
+
+async function checkRecentEmailFailures(): Promise<PlatformHealthCheck> {
+  try {
+    const result = await registryPool.query<{ failed: number; total: number }>(
+      `SELECT count(*) FILTER (WHERE status IN ('failed','bounced','complained'))::int AS failed,
+              count(*)::int AS total
+         FROM email_deliveries WHERE created_at >= now() - interval '24 hours'`
+    );
+    const { failed = 0, total = 0 } = result.rows[0] ?? {};
+    const status = failed >= 10 ? 'error' : failed > 0 ? 'warning' : 'ok';
+    return { id: 'recent-email-delivery', label: 'Email delivery in the last 24 hours', status, detail: failed ? `${failed} of ${total} tracked deliveries failed, bounced, or received a complaint. Review delivery logs and sender authentication.` : `${total} tracked deliveries and no failures, bounces, or complaints.` };
+  } catch {
+    return { id: 'recent-email-delivery', label: 'Email delivery in the last 24 hours', status: 'warning', detail: 'Delivery history is unavailable. Check the registry email delivery tables and migration status.' };
+  }
+}
+
+async function checkBackupFreshness(): Promise<PlatformHealthCheck> {
+  try {
+    const directory = path.resolve(env.BACKUP_STATUS_DIR);
+    const entries = await readdir(directory, { withFileTypes: true });
+    const backups = await Promise.all(entries.filter((entry) => entry.isDirectory() && !entry.name.endsWith('.partial')).map(async (entry) => {
+      try { return { name: entry.name, info: await stat(path.join(directory, entry.name, 'completed-at.txt')) }; } catch { return null; }
+    }));
+    const latest = backups.filter((item): item is NonNullable<typeof item> => item !== null).sort((a, b) => b.info.mtimeMs - a.info.mtimeMs)[0];
+    if (!latest) return { id: 'backups', label: 'Database and upload backups', status: 'warning', detail: 'No completed backup is visible to the API. Mount the backup volume at BACKUP_STATUS_DIR and check the scheduled backup service.' };
+    const ageHours = (Date.now() - latest.info.mtimeMs) / 3_600_000;
+    if (ageHours > 36) return { id: 'backups', label: 'Database and upload backups', status: 'error', detail: `The latest completed backup is ${Math.floor(ageHours)} hours old. Check the scheduled backup service and offsite copy.` };
+    if (env.BACKUP_S3_URI) {
+      try {
+        const uploaded = await stat(path.join(directory, latest.name, 'offsite-uploaded-at.txt'));
+        const uploadAgeHours = (Date.now() - uploaded.mtimeMs) / 3_600_000;
+        if (uploadAgeHours > 36) return { id: 'backups', label: 'Database and upload backups', status: 'error', detail: 'The latest offsite backup confirmation is more than 36 hours old. Check the S3-compatible backup credentials and service logs.' };
+        return { id: 'backups', label: 'Database and upload backups', status: 'ok', detail: `Local and offsite backups completed ${Math.floor(Math.max(ageHours, uploadAgeHours))} hours ago.` };
+      } catch {
+        return { id: 'backups', label: 'Database and upload backups', status: 'error', detail: 'Offsite backup is configured, but no successful upload marker was found. Check backup service logs and bucket access.' };
+      }
+    }
+    return { id: 'backups', label: 'Database and upload backups', status: 'warning', detail: `The latest local backup finished ${Math.floor(ageHours)} hours ago, but no offsite bucket is configured.` };
+  } catch {
+    return { id: 'backups', label: 'Database and upload backups', status: 'warning', detail: 'Backup status is not configured. Mount the backup volume and set BACKUP_STATUS_DIR to enable freshness checks.' };
   }
 }
 
@@ -63,6 +112,34 @@ async function checkEmailDelivery(): Promise<PlatformHealthCheck[]> {
   }
 }
 
+async function checkTenantRuntimeConnections(): Promise<PlatformHealthCheck> {
+  const tenants = await registryPool.query<{ id: string; database_name: string }>(
+    "SELECT id, database_name FROM tenants WHERE status IN ('active','suspended') ORDER BY database_name"
+  );
+  let next = 0;
+  let connected = 0;
+  const failed: string[] = [];
+  const worker = async () => {
+    while (true) {
+      const index = next++;
+      const tenant = tenants.rows[index];
+      if (!tenant) return;
+      const database = new pg.Pool({
+        connectionString: tenantConnectionUrl(env.DATABASE_URL, { id: tenant.id, databaseName: tenant.database_name, schoolCode: '' }),
+        ssl: env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false,
+        max: 1, connectionTimeoutMillis: 2500, idleTimeoutMillis: 500,
+      });
+      try { await database.query('SELECT 1'); connected += 1; }
+      catch { failed.push(tenant.database_name); }
+      finally { await database.end().catch(() => undefined); }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, tenants.rows.length) }, () => worker()));
+  return failed.length
+    ? { id: 'tenant-runtime-connections', label: 'School database connections', status: 'error', detail: `${failed.length} of ${tenants.rows.length} school runtime database logins failed. Check the tenant runtime credentials and PostgreSQL connection capacity. Affected database names: ${failed.slice(0, 10).join(', ')}${failed.length > 10 ? ', …' : ''}.` }
+    : { id: 'tenant-runtime-connections', label: 'School database connections', status: 'ok', detail: `Runtime logins connected successfully to all ${connected} active and suspended school databases.` };
+}
+
 export async function getPlatformSystemHealth() {
   const checks: PlatformHealthCheck[] = [];
   try {
@@ -86,7 +163,11 @@ export async function getPlatformSystemHealth() {
     checks.push({ id: 'school-databases', label: 'School databases', status: 'error', detail: 'School database availability could not be checked. Verify the provisioner database connection and permissions.' });
   }
 
+  try { checks.push(await checkTenantRuntimeConnections()); }
+  catch { checks.push({ id: 'tenant-runtime-connections', label: 'School database connections', status: 'error', detail: 'Tenant database login checks could not run. Verify the registry and tenant runtime secret configuration.' }); }
+
   checks.push(...await checkEmailDelivery());
+  checks.push(await checkRecentEmailFailures());
 
   const pushPublic = Boolean(env.WEB_PUSH_VAPID_PUBLIC_KEY);
   const pushPrivate = Boolean(env.WEB_PUSH_VAPID_PRIVATE_KEY);
@@ -102,6 +183,7 @@ export async function getPlatformSystemHealth() {
   });
 
   checks.push(await checkUploadStorage());
+  checks.push(await checkBackupFreshness());
 
   return {
     checked_at: new Date().toISOString(),

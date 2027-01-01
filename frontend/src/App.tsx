@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './lib/auth';
 import { ThemeProvider } from './lib/theme';
 import AppLayout from './components/AppLayout';
 import { Spinner } from './components/ui';
+import ToastViewport from './components/ToastViewport';
 
 const AuthScreen = lazy(() => import('./pages/AuthScreen'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -36,6 +37,9 @@ const Reports = lazy(() => import('./pages/Reports'));
 const StudentLifecycle = lazy(() => import('./pages/StudentLifecycle'));
 const SupportRequests = lazy(() => import('./pages/SupportRequests'));
 const Library = lazy(() => import('./pages/Library'));
+const Admissions = lazy(() => import('./pages/Admissions'));
+const StudentProgression = lazy(() => import('./pages/StudentProgression'));
+const Messages = lazy(() => import('./pages/Messages'));
 
 function ProtectedApp() {
   const { profile, loading } = useAuth();
@@ -67,6 +71,7 @@ function ProtectedApp() {
     <Routes>
       <Route path="/notifications" element={<NotificationSettings />} />
       <Route path="/support-requests" element={<SupportRequests />} />
+      <Route path="/messages" element={<Messages />} />
       <Route path="*" element={<StudentPortal />} />
     </Routes>
   );
@@ -86,6 +91,9 @@ function ProtectedApp() {
         <Route path="/calendar" element={['school_owner', 'school_admin', 'headteacher', 'teacher'].includes(profile.role) ? <AcademicCalendar /> : <Navigate to="/" replace />} />
         <Route path="/timetable" element={['school_owner', 'school_admin', 'headteacher'].includes(profile.role) ? <Timetable /> : <Navigate to="/" replace />} />
         <Route path="/library" element={['school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'].includes(profile.role) ? <Library /> : <Navigate to="/" replace />} />
+        <Route path="/admissions" element={['school_owner', 'school_admin', 'headteacher'].includes(profile.role) ? <Admissions /> : <Navigate to="/" replace />} />
+        <Route path="/student-progression" element={['school_owner', 'school_admin', 'headteacher'].includes(profile.role) ? <StudentProgression /> : <Navigate to="/" replace />} />
+        <Route path="/messages" element={['school_owner', 'school_admin', 'headteacher', 'teacher'].includes(profile.role) ? <Messages /> : <Navigate to="/" replace />} />
         <Route path="/reports" element={['school_owner', 'school_admin', 'headteacher', 'bursar', 'teacher'].includes(profile.role) ? <Reports /> : <Navigate to="/" replace />} />
         <Route path="/support-requests" element={<SupportRequests />} />
         <Route path="/announcements" element={<Announcements />} />
@@ -115,6 +123,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <ToastViewport />
         <HashRouter>
           <Suspense
             fallback={

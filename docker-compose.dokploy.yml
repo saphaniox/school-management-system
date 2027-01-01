@@ -16,6 +16,9 @@ services:
       DATABASE_SSL: ${DATABASE_SSL:-false}
       TRUST_PROXY: ${TRUST_PROXY:-1}
       STORAGE_DIR: /app/private-uploads
+      BACKUP_STATUS_DIR: /app/backup-status
+      BACKUP_S3_URI: ${BACKUP_S3_URI:-}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-school_session}
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
@@ -37,6 +40,7 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
     volumes:
       - private_uploads:/app/private-uploads
+      - saptech_backups:/app/backup-status:ro
     healthcheck:
       test:
         - CMD
@@ -49,7 +53,9 @@ services:
       start_period: 60s
 
   backup:
-    image: postgres:17-alpine
+    build:
+      context: .
+      dockerfile: ops/backup.Dockerfile
     restart: unless-stopped
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -58,12 +64,23 @@ services:
         crond -f -l 2
     environment:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the private PostgreSQL server URI}
+      BACKUP_DATABASE_URL: ${BACKUP_DATABASE_URL:-}
       BACKUP_DIR: /backups
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_S3_URI: ${BACKUP_S3_URI:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
     volumes:
       - private_uploads:/uploads:ro
       - saptech_backups:/backups
       - ./ops/backup.sh:/opt/saptech/backup.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -mindepth 2 -maxdepth 2 -name completed-at.txt -mmin -1800 -print -quit | grep -q ."]
+      interval: 30m
+      timeout: 10s
+      retries: 2
+      start_period: 36h
 
 volumes:
   private_uploads:

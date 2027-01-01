@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, BellOff } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Bell, BellOff, Check, MailOpen, RefreshCw } from 'lucide-react';
 import { api, errorMessage, type PushSubscriptionInput } from '../lib/api';
+import type { UserNotification } from '../lib/models';
 import { ErrorNote, PageHeader, Spinner } from '../components/ui';
 
 function decodeKey(value: string) {
@@ -15,7 +17,36 @@ export default function NotificationSettings() {
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [inbox, setInbox] = useState<UserNotification[]>([]);
+  const [inboxBusy, setInboxBusy] = useState(true);
+
+  const loadInbox = useCallback(async () => {
+    try { setInbox(await api.notifications.inbox()); }
+    catch { /* The shared alert reports request failures. */ }
+    finally { setInboxBusy(false); }
+  }, []);
+
+  useEffect(() => {
+    void loadInbox();
+    const interval = window.setInterval(() => void loadInbox(), 45_000);
+    const onFocus = () => void loadInbox();
+    window.addEventListener('focus', onFocus);
+    return () => { window.clearInterval(interval); window.removeEventListener('focus', onFocus); };
+  }, [loadInbox]);
+
+  const markOneRead = async (item: UserNotification) => {
+    if (item.read_at) return;
+    try {
+      await api.notifications.markRead(item.id);
+      setInbox((current) => current.map((row) => row.id === item.id ? { ...row, read_at: new Date().toISOString() } : row));
+    } catch { /* The shared alert reports request failures. */ }
+  };
+  const markAllRead = async () => {
+    try {
+      await api.notifications.markAllRead();
+      setInbox((current) => current.map((row) => ({ ...row, read_at: row.read_at ?? new Date().toISOString() })));
+    } catch { /* The shared alert reports request failures. */ }
+  };
 
   const refresh = useCallback(async () => {
     setBusy(true);
@@ -42,7 +73,6 @@ export default function NotificationSettings() {
   const enable = async () => {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
       const key = await api.notifications.pushKey();
       if (!key.configured || !key.public_key) throw new Error('Web push has not been configured by Saptech yet.');
@@ -60,7 +90,7 @@ export default function NotificationSettings() {
       };
       await api.notifications.subscribe(input);
       setSubscribed(true);
-      setNotice('Browser notifications are enabled for this account on this device.');
+      window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'success', message: 'Browser notifications are enabled on this device.' } }));
     } catch (cause) {
       setError(errorMessage(cause, 'Notifications could not be enabled.'));
     } finally {
@@ -71,7 +101,6 @@ export default function NotificationSettings() {
   const disable = async () => {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
@@ -80,7 +109,7 @@ export default function NotificationSettings() {
         await subscription.unsubscribe();
       }
       setSubscribed(false);
-      setNotice('Browser notifications are disabled for this account on this device.');
+      window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'success', message: 'Browser notifications are disabled on this device.' } }));
     } catch (cause) {
       setError(errorMessage(cause, 'Notifications could not be disabled.'));
     } finally {
@@ -89,9 +118,19 @@ export default function NotificationSettings() {
   };
 
   return <div className="max-w-3xl space-y-5">
-    <PageHeader title="Notifications" subtitle="Choose whether this browser can receive Saptech updates." />
+    <PageHeader title="Notifications" subtitle="Review school updates and manage browser alerts for this account and device." />
+    <section className="card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-6">
+        <div><h2 className="font-semibold text-slate-900 dark:text-white">Inbox</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Private updates for your school account.</p></div>
+        <div className="flex gap-2"><button type="button" className="btn-secondary" disabled={inboxBusy} onClick={() => void loadInbox()}><RefreshCw className="h-4 w-4" />Refresh</button>{inbox.some((item) => !item.read_at) && <button type="button" className="btn-secondary" onClick={() => void markAllRead()}><Check className="h-4 w-4" />Mark all read</button>}</div>
+      </div>
+      {inboxBusy ? <div className="flex justify-center p-8"><Spinner /></div> : inbox.length ? <div className="divide-y divide-slate-100 dark:divide-slate-800">{inbox.map((item) => <article key={item.id} className={`flex gap-3 px-5 py-4 sm:px-6 ${item.read_at ? '' : 'bg-primary-50/60 dark:bg-primary-950/20'}`}>
+        <div className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg ${item.read_at ? 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' : 'bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-300'}`}><Bell className="h-4 w-4" /></div>
+        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><h3 className="text-sm font-semibold text-slate-900 dark:text-white">{item.title}</h3>{!item.read_at && <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-medium text-primary-800 dark:bg-primary-900 dark:text-primary-200">New</span>}</div><p className="mt-1 whitespace-pre-wrap break-words text-sm leading-5 text-slate-600 dark:text-slate-300">{item.body}</p>{item.href !== '/#/notifications' && <Link className="mt-2 inline-flex text-sm font-medium text-primary-700 hover:underline dark:text-primary-300" to={item.href.startsWith('/#/') ? item.href.slice(2) : '/notifications'} onClick={() => void markOneRead(item)}>Open update</Link>}<time className="mt-2 block text-xs text-slate-500" dateTime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time></div>
+        {!item.read_at && <button type="button" className="btn-secondary h-fit shrink-0 px-2.5" aria-label={`Mark ${item.title} as read`} title="Mark as read" onClick={() => void markOneRead(item)}><MailOpen className="h-4 w-4" /></button>}
+      </article>)}</div> : <div className="px-5 py-12 text-center sm:px-6"><BellOff className="mx-auto h-7 w-7 text-slate-400" /><p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">You’re all caught up</p><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">New school updates will appear here.</p></div>}
+    </section>
     {error && <ErrorNote message={error} />}
-    {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">{notice}</p>}
     <section className="card p-5 sm:p-6">
       <div className="flex items-start gap-4">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300">{subscribed ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}</div>

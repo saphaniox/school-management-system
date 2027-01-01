@@ -156,7 +156,7 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                 <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="auth-country" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                      {translateCurrent("Country")}
+                      {translateCurrent("Country (optional)")}
                     </label>
                     <SearchableSelect
                       id="auth-country"
@@ -169,12 +169,11 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                         setCurrency(defaultCurrencyForCountry(value));
                         configureDocumentLocale(preferredLanguage, value);
                       }}
-                      required
                     />
                   </div>
                   <div>
                     <label htmlFor="auth-timezone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                      {translateCurrent("School time zone")}
+                      {translateCurrent("School time zone (optional)")}
                     </label>
                     <SearchableSelect
                       id="auth-timezone"
@@ -183,12 +182,11 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                       options={timeZoneOptions.map((option) => ({ value: option, label: option }))}
                       searchPlaceholder="Search time zones"
                       onChange={setTimezone}
-                      required
                     />
                   </div>
                   <div>
                     <label htmlFor="auth-language" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                      {translateCurrent("Interface language")}
+                      {translateCurrent("Interface language (optional)")}
                     </label>
                     <SearchableSelect
                       id="auth-language"
@@ -201,12 +199,11 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                         setPreferredLanguage(language);
                         configureDocumentLocale(language, country);
                       }}
-                      required
                     />
                   </div>
                   <div>
                     <label htmlFor="auth-currency" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                      {translateCurrent("Currency")}
+                      {translateCurrent("Currency (optional)")}
                     </label>
                     <SearchableSelect
                       id="auth-currency"
@@ -215,7 +212,6 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
                       options={currencyOptions.map((option) => ({ value: option.code, label: `${option.name} (${option.code})`, searchText: option.code }))}
                       searchPlaceholder="Search currencies"
                       onChange={setCurrency}
-                      required
                     />
                   </div>
                 </div>

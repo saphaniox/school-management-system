@@ -30,6 +30,11 @@ import type {
   Student,
   LibraryBook,
   LibraryLoan,
+  AdmissionApplication,
+  MessageRecipient,
+  MessageStudent,
+  StudentMessage,
+  UserNotification,
   Subject,
   TaxRate,
   Term,
@@ -66,11 +71,18 @@ export interface PushSubscriptionInput {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api${path}`, {
-    ...init,
-    headers,
-    credentials: 'include',
-  });
+  const method = (init.method ?? 'GET').toUpperCase();
+  let response: Response;
+  try {
+    response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api${path}`, {
+      ...init,
+      headers,
+      credentials: 'include',
+    });
+  } catch (cause) {
+    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message: 'Could not reach SapSMS. Check your connection and try again.' } }));
+    throw cause;
+  }
   if (response.status === 204) return undefined as T;
   const payload: unknown = await response.json();
   if (!response.ok) {
@@ -78,7 +90,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
         ? payload.error
         : `Request failed with status ${response.status}.`;
+    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'error', message } }));
     throw new ApiError(message, response.status);
+  }
+  if (method !== 'GET' && method !== 'HEAD' && !path.startsWith('/notifications/inbox') && !path.startsWith('/notifications/push/subscription')) {
+    const message = method === 'DELETE' ? 'Item removed successfully.' : method === 'PATCH' || method === 'PUT' ? 'Changes saved successfully.' : 'Action completed successfully.';
+    window.dispatchEvent(new CustomEvent('sap:toast', { detail: { kind: 'success', message } }));
   }
   return payload as T;
 }
@@ -290,7 +307,7 @@ export const api = {
       request<Payment>('/payments', { method: 'POST', body: JSON.stringify(body) }),
     taxRate: (body: { name: string; rate: number; is_inclusive: boolean }) =>
       request<TaxRate>('/tax-rates', { method: 'POST', body: JSON.stringify(body) }),
-    announcement: (body: { title: string; body: string; pinned: boolean }) =>
+    announcement: (body: { title: string; body: string; pinned: boolean; class_id: string | null }) =>
       request<Announcement>('/announcements', { method: 'POST', body: JSON.stringify(body) }),
   },
   update: {
@@ -361,8 +378,32 @@ export const api = {
     updateBook: (id: string, input: Partial<LibraryBook>) => request<LibraryBook>(`/library/books/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
     checkout: (input: { book_id: string; student_id: string; due_date: string; notes?: string }) => request<{ id: string }>('/library/loans', { method: 'POST', body: JSON.stringify(input) }),
     returnBook: (id: string) => request<{ id: string }>(`/library/loans/${id}/return`, { method: 'PATCH', body: JSON.stringify({}) }),
+    settings: () => request<{ loan_period_days: number; max_renewals: number; daily_fine: number | string; max_books_per_student: number }>('/library/settings'),
+    updateSettings: (input: { loan_period_days: number; max_renewals: number; daily_fine: number; max_books_per_student: number }) => request<{ loan_period_days: number; max_renewals: number; daily_fine: number | string; max_books_per_student: number }>('/library/settings', { method: 'PATCH', body: JSON.stringify(input) }),
+    renew: (id: string) => request<{ id: string; due_date: string; renewal_count: number }>(`/library/loans/${id}/renew`, { method: 'PATCH', body: JSON.stringify({}) }),
+    reservations: () => request<Array<{ id: string; book_id: string; student_id: string; status: string; book_title: string; student_name: string; created_at: string }>>('/library/reservations'),
+    reserve: (input: { book_id: string; student_id: string }) => request('/library/reservations', { method: 'POST', body: JSON.stringify(input) }),
+    cancelReservation: (id: string) => request(`/library/reservations/${id}/cancel`, { method: 'PATCH', body: JSON.stringify({}) }),
+    payFine: (id: string, amount: number) => request(`/library/loans/${id}/fine-payment`, { method: 'PATCH', body: JSON.stringify({ amount }) }),
+  },
+  admissions: {
+    list: (filters: Record<string, string | undefined> = {}) => request<AdmissionApplication[]>(`/admissions/applications${queryString(filters)}`),
+    create: (input: Record<string, unknown>) => request<AdmissionApplication>('/admissions/applications', { method: 'POST', body: JSON.stringify(input) }),
+    review: (id: string, input: { status: AdmissionApplication['status']; review_notes: string | null }) => request<AdmissionApplication>(`/admissions/applications/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
+    enroll: (id: string) => request<Student>(`/admissions/applications/${id}/enroll`, { method: 'POST', body: JSON.stringify({}) }),
+    attachDocument: (id: string, input: { file_id: string; document_type: string }) => request(`/admissions/applications/${id}/documents`, { method: 'POST', body: JSON.stringify(input) }),
+    promote: (input: { student_ids: string[]; target_class_id: string | null; graduate: boolean }) => request<{ updated: number; graduated: boolean }>('/admissions/promote', { method: 'POST', body: JSON.stringify(input) }),
+  },
+  messages: {
+    students: () => request<MessageStudent[]>('/messages/students'),
+    recipients: (studentId: string) => request<MessageRecipient[]>(`/messages/students/${studentId}/recipients`),
+    thread: (studentId: string) => request<StudentMessage[]>(`/messages/students/${studentId}`),
+    send: (input: { student_id: string; recipient_id: string; body: string }) => request<StudentMessage>('/messages', { method: 'POST', body: JSON.stringify(input) }),
   },
   notifications: {
+    inbox: () => request<UserNotification[]>('/notifications/inbox'),
+    markRead: (id: string) => request<{ id: string; read_at: string }>('/notifications/inbox/' + encodeURIComponent(id) + '/read', { method: 'PATCH' }),
+    markAllRead: () => request<{ updated: number }>('/notifications/inbox/read-all', { method: 'PATCH' }),
     pushKey: () => request<{ configured: boolean; public_key: string | null }>('/notifications/push/key'),
     subscribe: (input: PushSubscriptionInput) => request<void>('/notifications/push/subscription', { method: 'POST', body: JSON.stringify(input) }),
     unsubscribe: (endpoint: string) => request<void>('/notifications/push/subscription', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),

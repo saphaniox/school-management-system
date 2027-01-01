@@ -2,7 +2,8 @@
 set -eu
 
 : "${RESTORE_FROM:?Set RESTORE_FROM to one completed backup directory}"
-: "${DATABASE_URL:?Set DATABASE_URL to the PostgreSQL provisioner connection}"
+: "${RESTORE_DATABASE_URL:?Set RESTORE_DATABASE_URL to a restricted backup/restore role with BYPASSRLS}"
+DATABASE_URL=$RESTORE_DATABASE_URL
 
 case "$RESTORE_FROM" in
   /*) ;;

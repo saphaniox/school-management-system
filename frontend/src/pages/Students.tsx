@@ -156,7 +156,7 @@ export default function Students() {
         email: portalEmail,
         full_name: portalName,
         role: portalRole,
-        relationship: portalRole === 'parent' ? portalRelationship : null,
+        relationship: portalRole === 'parent' ? portalRelationship.trim() || null : null,
         guardian_authorized: guardianAuthorized,
       });
       setPortalStudent(null);
@@ -496,7 +496,7 @@ export default function Students() {
           }} /></Field>
           <Field label="Full name"><input className="input" value={portalName} onChange={(event) => setPortalName(event.target.value)} maxLength={120} required /></Field>
           <Field label="Email address"><input className="input" type="email" autoComplete="email" value={portalEmail} onChange={(event) => setPortalEmail(event.target.value)} maxLength={254} required /></Field>
-          {portalRole === 'parent' && <Field label="Relationship to student"><input className="input" value={portalRelationship} onChange={(event) => setPortalRelationship(event.target.value)} maxLength={80} required /></Field>}
+          {portalRole === 'parent' && <Field label="Relationship to student (optional)"><input className="input" value={portalRelationship} onChange={(event) => setPortalRelationship(event.target.value)} maxLength={80} /></Field>}
           {portalRole === 'parent' && <label className="flex items-start gap-2 text-sm leading-6 text-slate-600 dark:text-slate-300"><input type="checkbox" className="mt-1 accent-primary-600" checked={guardianAuthorized} onChange={(event) => setGuardianAuthorized(event.target.checked)} required /><span>I confirm I am authorized to share this student’s information with this parent or guardian.</span></label>}
           <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">New accounts receive a one-time invitation by email. An existing parent or student account is linked directly and keeps its current password.</p>
           <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={() => setPortalStudent(null)}>Cancel</button><button type="submit" className="btn-primary" disabled={portalSaving}>{portalSaving && <Spinner />}{portalSaving ? 'Saving' : 'Continue'}</button></div>

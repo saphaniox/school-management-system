@@ -33,7 +33,7 @@ export async function getResources(
       ? 'id, school_id, admission_no, first_name, last_name, class_id, status, created_at'
       : undefined
   ).then(async (rows) => {
-    if ((user.role !== 'parent' && user.role !== 'student') || !['school_events', 'class_timetable_entries'].includes(definition.table)) return rows;
+    if ((user.role !== 'parent' && user.role !== 'student') || !['school_events', 'class_timetable_entries', 'announcements'].includes(definition.table)) return rows;
     const linkedClasses = await pool.query<{ class_id: string }>(
       `SELECT DISTINCT st.class_id FROM student_portal_access spa
          JOIN students st ON st.id = spa.student_id AND st.school_id = spa.school_id
@@ -41,7 +41,7 @@ export async function getResources(
       [schoolId, user.id]
     );
     const allowed = new Set(linkedClasses.rows.map((row) => row.class_id));
-    const filter = (items: unknown[]) => (items as Array<{ class_id?: string | null }>).filter((row) => definition.table === 'school_events'
+    const filter = (items: unknown[]) => (items as Array<{ class_id?: string | null }>).filter((row) => definition.table === 'school_events' || definition.table === 'announcements'
       ? row.class_id === null || allowed.has(row.class_id ?? '')
       : allowed.has(row.class_id ?? ''));
     if (Array.isArray(rows)) return filter(rows);
@@ -68,7 +68,7 @@ export async function createRecord(
     }
   }
   if (definition.table === 'announcements') {
-    const announcement = created as { title: string; body: string };
+    const announcement = created as { title: string; body: string; class_id?: string | null };
     if (announcement.title && announcement.body) await notifyAnnouncementCreated(schoolId, announcement);
   }
   return created;

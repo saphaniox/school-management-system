@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import * as controller from '../controllers/admissions.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { requirePasswordChanged } from '../middleware/require-password-change.js';
+import { requireTrustedOrigin } from '../middleware/require-origin.js';
+import { authorize } from '../middleware/authorize.js';
+import { academicAdminRoles } from '../utils/roles.js';
+const routes = Router();
+routes.use(authenticate, requirePasswordChanged, authorize(...academicAdminRoles));
+routes.get('/applications', controller.list);
+routes.post('/applications', requireTrustedOrigin, controller.create);
+routes.patch('/applications/:id', requireTrustedOrigin, controller.review);
+routes.post('/applications/:id/enroll', requireTrustedOrigin, controller.enroll);
+routes.post('/applications/:id/documents', requireTrustedOrigin, controller.document);
+routes.post('/promote', requireTrustedOrigin, controller.batchPromote);
+export default routes;

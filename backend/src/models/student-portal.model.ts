@@ -108,9 +108,9 @@ export async function getStudentPortalSummary(schoolId: string, userId: string) 
     [schoolId, userId]
   );
   const ids = students.rows.map((row) => row.id as string);
-  if (!ids.length) return { students: [], attendance: [], marks: [], invoices: [], announcements: [], upcoming_events: [], library_loans: [] };
+  if (!ids.length) return { students: [], attendance: [], marks: [], invoices: [], announcements: [], upcoming_events: [], library_loans: [], library_books: [], library_reservations: [] };
   const classIds = [...new Set(students.rows.map((row) => row.class_id).filter((id): id is string => typeof id === 'string'))];
-  const [attendance, marks, invoices, announcements, upcomingEvents, libraryLoans] = await Promise.all([
+  const [attendance, marks, invoices, announcements, upcomingEvents, libraryLoans, libraryBooks, libraryReservations] = await Promise.all([
     pool.query(`SELECT student_id, date, status FROM attendance WHERE school_id = $1 AND student_id = ANY($2::uuid[]) ORDER BY date DESC LIMIT 100`, [schoolId, ids]),
     pool.query(`SELECT m.student_id, e.name AS exam_name, s.name AS subject_name, m.score, e.max_marks, e.exam_date
                   FROM marks m JOIN exams e ON e.id = m.exam_id AND e.school_id = m.school_id
@@ -121,7 +121,7 @@ export async function getStudentPortalSummary(schoolId: string, userId: string) 
                        t.name AS term_name
                   FROM invoices i LEFT JOIN academic_terms t ON t.id = i.term_id AND t.school_id = i.school_id
                  WHERE i.school_id = $1 AND i.student_id = ANY($2::uuid[]) ORDER BY i.created_at DESC LIMIT 100`, [schoolId, ids]),
-    pool.query(`SELECT id, title, body, pinned, created_at FROM announcements WHERE school_id = $1 ORDER BY pinned DESC, created_at DESC LIMIT 50`, [schoolId]),
+    pool.query(`SELECT id, title, body, pinned, class_id, created_at FROM announcements WHERE school_id = $1 AND (class_id IS NULL OR class_id = ANY($2::uuid[])) ORDER BY pinned DESC, created_at DESC LIMIT 50`, [schoolId, classIds]),
     pool.query(
       `SELECT id, title, start_date, start_time, event_type, class_id
          FROM school_events
@@ -144,8 +144,21 @@ export async function getStudentPortalSummary(schoolId: string, userId: string) 
         ORDER BY l.returned_at NULLS FIRST, l.due_date, l.created_at DESC LIMIT 100`,
       [schoolId, ids]
     ),
+    pool.query(
+      `SELECT b.id, b.title, b.author, b.category,
+              greatest(b.total_copies - count(l.id) FILTER (WHERE l.returned_at IS NULL), 0)::int AS available_copies
+         FROM library_books b LEFT JOIN library_loans l ON l.book_id = b.id AND l.school_id = b.school_id
+        WHERE b.school_id = $1 AND b.is_active = true
+        GROUP BY b.id ORDER BY lower(b.title) LIMIT 500`, [schoolId]
+    ),
+    pool.query(
+      `SELECT r.id, r.student_id, b.title AS book_title, r.status, r.created_at
+         FROM library_reservations r JOIN library_books b ON b.id = r.book_id AND b.school_id = r.school_id
+        WHERE r.school_id = $1 AND r.student_id = ANY($2::uuid[]) AND r.status IN ('waiting','ready')
+        ORDER BY r.created_at`, [schoolId, ids]
+    ),
   ]);
-  return { students: students.rows, attendance: attendance.rows, marks: marks.rows, invoices: invoices.rows, announcements: announcements.rows, upcoming_events: upcomingEvents.rows, library_loans: libraryLoans.rows };
+  return { students: students.rows, attendance: attendance.rows, marks: marks.rows, invoices: invoices.rows, announcements: announcements.rows, upcoming_events: upcomingEvents.rows, library_loans: libraryLoans.rows, library_books: libraryBooks.rows, library_reservations: libraryReservations.rows };
 }
 
 export async function getStudentFamilyRecipients(schoolId: string, studentIds: string[]) {

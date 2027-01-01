@@ -117,6 +117,8 @@ export interface StudentPortalSummary {
   announcements: Announcement[];
   upcoming_events: { id: string; title: string; start_date: string; start_time: string | null; event_type: string; class_id: string | null }[];
   library_loans: { id: string; student_id: string; book_title: string; due_date: string; returned_at: string | null; overdue: boolean }[];
+  library_books: { id: string; title: string; author: string | null; category: string | null; available_copies: number }[];
+  library_reservations: { id: string; student_id: string; book_title: string; status: 'waiting' | 'ready'; created_at: string }[];
 }
 
 export interface PlatformSchool {
@@ -227,7 +229,7 @@ export interface Student {
 }
 
 export interface LibraryBook {
-  id: string; school_id: string; title: string; author: string; isbn: string | null;
+  id: string; school_id: string; title: string; author: string | null; isbn: string | null;
   publisher: string | null; category: string | null; published_year: number | null;
   shelf_location: string | null; total_copies: number; is_active: boolean;
   checked_out: number; available_copies: number; created_at: string; updated_at: string;
@@ -235,9 +237,21 @@ export interface LibraryBook {
 export interface LibraryLoan {
   id: string; school_id: string; book_id: string; student_id: string; due_date: string;
   returned_at: string | null; notes: string | null; created_at: string;
-  book_title: string; book_author: string; isbn: string | null; admission_no: string | null;
-  student_name: string; status: 'checked_out' | 'overdue' | 'returned';
+  book_title: string; book_author: string | null; isbn: string | null; admission_no: string | null;
+  student_name: string; status: 'checked_out' | 'overdue' | 'returned'; renewal_count?: number; fine_amount?: number | string; fine_paid_amount?: number | string;
 }
+export interface AdmissionApplication {
+  id: string; school_id: string; application_no: string; first_name: string; last_name: string;
+  date_of_birth: string | null; gender: Student['gender']; guardian_name: string | null;
+  guardian_phone: string | null; guardian_email: string | null; desired_class_id: string | null;
+  desired_class_name: string | null; status: 'submitted' | 'under_review' | 'accepted' | 'waitlisted' | 'rejected' | 'withdrawn' | 'enrolled';
+  review_notes: string | null; document_count: number; converted_student_id: string | null; created_at: string;
+  documents: Array<{ id: string; file_id: string; document_type: string; created_at: string }>;
+}
+export interface MessageStudent { id: string; first_name: string; last_name: string; admission_no: string | null; class_id: string | null }
+export interface MessageRecipient { id: string; full_name: string; role: Role }
+export interface StudentMessage { id: string; student_id: string; sender_id: string; recipient_id: string; body: string; read_at: string | null; created_at: string; sender_name?: string; recipient_name?: string }
+export interface UserNotification { id: string; category: 'announcement' | 'attendance' | 'finance' | 'message' | 'system'; title: string; body: string; href: string; read_at: string | null; created_at: string }
 
 export interface Term {
   id: string;
@@ -426,6 +440,7 @@ export interface Announcement {
   title: string;
   body: string;
   pinned: boolean;
+  class_id: string | null;
   created_by: string | null;
   created_at: string;
 }
