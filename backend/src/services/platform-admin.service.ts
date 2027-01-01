@@ -39,6 +39,7 @@ export async function getPlatformSchools(input: {
   return {
     ...result,
     items: result.items.map(({ database_name, ...school }) => ({
+      ...school,
       database: school.status === 'provisioning'
         ? { available: null, size_bytes: null }
         : {
