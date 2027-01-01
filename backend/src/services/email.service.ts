@@ -8,6 +8,7 @@ import { recordEmailFailure, recordEmailSubmission } from '../models/email-deliv
 
 type EmailMessage = { to: string; subject: string; html: string; text: string; preview: string };
 type Person = { email: string; fullName: string; schoolName?: string };
+const PRODUCT_NAME = 'Saptech School Management System';
 
 export const EMAIL_TEMPLATE_CATALOG = [
   { id: 'staff_invitation', name: 'Staff account invitation' },
@@ -40,14 +41,14 @@ export const EMAIL_TEMPLATE_CATALOG = [
   { id: 'school_failed_login_alert', name: 'School account failed sign-in alert' },
   { id: 'platform_login_alert', name: 'Platform account sign-in alert' },
   { id: 'platform_failed_login_alert', name: 'Platform account failed sign-in alert' },
-  { id: 'newsletter_confirmation', name: 'Saptech newsletter confirmation' },
-  { id: 'newsletter_issue', name: 'Saptech newsletter issue' },
+  { id: 'newsletter_confirmation', name: `${PRODUCT_NAME} newsletter confirmation` },
+  { id: 'newsletter_issue', name: `${PRODUCT_NAME} newsletter issue` },
 ] as const;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 
 function renderEmail(message: EmailMessage) {
-  const logoUrl = `${env.CLIENT_URL}/saptech-logo.png`;
+  const logoUrl = `${env.CLIENT_URL}/saptech-logo-white.png`;
   const safePreview = escapeHtml(message.preview);
   return `<!doctype html>
 <html lang="en">
@@ -76,9 +77,9 @@ function renderEmail(message: EmailMessage) {
           <tr><td class="email-header" style="padding:22px 28px;border-bottom:1px solid #e5e7eb;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
               <td width="46" height="46" bgcolor="#ffffff" style="width:46px;height:46px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;text-align:center;vertical-align:middle;">
-                <img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="Saptech School Management System" style="display:block;width:38px;height:38px;margin:0 auto;background-color:#ffffff;object-fit:contain;">
+              <img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="${PRODUCT_NAME}" style="display:block;width:38px;height:38px;margin:0 auto;background-color:#ffffff;object-fit:contain;">
               </td>
-              <td class="email-brand-title" style="padding-left:12px;font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:#17191d;overflow-wrap:anywhere;">Saptech School Management System</td>
+              <td class="email-brand-title" style="padding-left:12px;font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:#17191d;overflow-wrap:anywhere;">${PRODUCT_NAME}</td>
             </tr></table>
           </td></tr>
           <tr><td class="email-content" style="padding:30px 28px;overflow-wrap:anywhere;word-break:break-word;">${message.html}</td></tr>
@@ -89,7 +90,7 @@ function renderEmail(message: EmailMessage) {
             SapSMS will never ask you to send your password by email.
           </td></tr>
         </table>
-        <p style="margin:14px 0 0;color:#9ca3af;font-size:11px;">&copy; ${new Date().getFullYear()} Saptech</p>
+        <p style="margin:14px 0 0;color:#9ca3af;font-size:11px;">&copy; ${new Date().getFullYear()} ${PRODUCT_NAME}</p>
       </td></tr>
     </table>
   </body>
@@ -121,88 +122,88 @@ function message(subject: string, preview: string, html: string, textLines: stri
 }
 
 function renderTextEmail(email: EmailMessage) {
-  return `${email.text}\n\nSapSMS is a product of Saptech UG.\nhttps://saptechug.com\nSupport: support@saptechug.com`;
+  return `${email.text}\n\n${PRODUCT_NAME} (SapSMS) is a product of Saptech UG.\nhttps://saptechug.com\nSupport: support@saptechug.com`;
 }
 
 function invitationEmail(input: Person & { schoolCode: string; url: string }): EmailMessage {
-  const subject = 'Invitation to join your school on Saptech';
+  const subject = `Invitation to join your school on ${PRODUCT_NAME}`;
   const preview = `${input.fullName}, your school account is ready to set up.`;
   return message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
-    paragraphs: [`You have been invited to join ${input.schoolName || 'your school'} on Saptech. Set a password to activate your staff account.`, 'This invitation link is personal and can be used once. It expires in 48 hours.'],
+    paragraphs: [`You have been invited to join ${input.schoolName || 'your school'} on ${PRODUCT_NAME}. Set a password to activate your staff account.`, 'This invitation link is personal and can be used once. It expires in 48 hours.'],
     buttonLabel: 'Set up my account', buttonUrl: input.url,
     detail: `School sign-in code: ${input.schoolCode}`,
     footer: 'If you were not expecting this invitation, you can ignore this email. No account will be activated unless the link is used.',
-  }), [`Hello ${input.fullName},`, `You have been invited to join ${input.schoolName || 'your school'} on Saptech.`, `Set up your account: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time invitation expires in 48 hours. If you were not expecting it, ignore this email.'], input.email);
+  }), [`Hello ${input.fullName},`, `You have been invited to join ${input.schoolName || 'your school'} on ${PRODUCT_NAME}.`, `Set up your account: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time invitation expires in 48 hours. If you were not expecting it, ignore this email.'], input.email);
 }
 
 function passwordResetEmail(input: Person & { schoolCode: string; url: string }): EmailMessage {
-  const subject = 'Reset your Saptech password';
+  const subject = `Reset your ${PRODUCT_NAME} password`;
   const preview = 'Use your one-time link to choose a new password.';
   return message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
-    paragraphs: ['We received a request to reset the password for your Saptech account. Use the button below to choose a new password.', 'For your security, this one-time link expires in 30 minutes.'],
+    paragraphs: [`We received a request to reset the password for your ${PRODUCT_NAME} account. Use the button below to choose a new password.`, 'For your security, this one-time link expires in 30 minutes.'],
     buttonLabel: 'Reset password', buttonUrl: input.url,
     detail: `School sign-in code: ${input.schoolCode}`,
     footer: 'If you did not request a password reset, you can ignore this email. Your current password will remain unchanged.',
-  }), [`Hello ${input.fullName},`, 'We received a request to reset your Saptech password.', `Reset your password: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time link expires in 30 minutes. If you did not request it, ignore this email.'], input.email);
+  }), [`Hello ${input.fullName},`, `We received a request to reset your ${PRODUCT_NAME} password.`, `Reset your password: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time link expires in 30 minutes. If you did not request it, ignore this email.'], input.email);
 }
 
 function welcomeEmail(input: Person & { schoolCode: string; url: string }): EmailMessage {
-  const subject = 'Welcome to Saptech';
+  const subject = `Welcome to ${PRODUCT_NAME}`;
   const preview = 'Your school workspace is ready.';
   return message(subject, preview, actionEmail({
     subject, preview, greeting: `Welcome, ${input.fullName}.`,
-    paragraphs: [`${input.schoolName || 'Your school'} now has a Saptech workspace for student records, attendance, classes, exams, staff, and fees.`, 'You can sign in and start setting up your school records whenever you are ready.'],
-    buttonLabel: 'Open Saptech', buttonUrl: input.url,
+    paragraphs: [`${input.schoolName || 'Your school'} now has a ${PRODUCT_NAME} workspace for student records, attendance, classes, exams, staff, and fees.`, 'You can sign in and start setting up your school records whenever you are ready.'],
+    buttonLabel: 'Open your school workspace', buttonUrl: input.url,
     detail: `School sign-in code: ${input.schoolCode}`,
     footer: 'Keep your school code somewhere staff can access it. Each staff member should use their own account.',
-  }), [`Welcome, ${input.fullName}.`, `${input.schoolName || 'Your school'} now has a Saptech workspace.`, `Open Saptech: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'Keep your school code available for staff sign-in.'], input.email);
+  }), [`Welcome to ${PRODUCT_NAME}, ${input.fullName}.`, `${input.schoolName || 'Your school'} now has a school workspace.`, `Open your school workspace: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'Keep your school code available for staff sign-in.'], input.email);
 }
 
 function accountReadyEmail(input: Person & { schoolCode: string; url: string }): EmailMessage {
-  const subject = 'Your Saptech staff account is active';
+  const subject = `Your ${PRODUCT_NAME} staff account is active`;
   const preview = 'Your invitation was accepted and you can sign in now.';
   return message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
     paragraphs: [`Your staff account${input.schoolName ? ` at ${input.schoolName}` : ''} is active. Sign in with the email address where you received this message and the password you just created.`, 'Your school administrator can help if you need access to a different part of the system.'],
-    buttonLabel: 'Sign in to Saptech', buttonUrl: input.url,
+    buttonLabel: 'Sign in to your school workspace', buttonUrl: input.url,
     detail: `School sign-in code: ${input.schoolCode}`,
   }), [`Hello ${input.fullName},`, 'Your staff account is active.', `Sign in: ${input.url}`, `School sign-in code: ${input.schoolCode}`], input.email);
 }
 
 function passwordChangedEmail(input: Person & { url: string }): EmailMessage {
-  const subject = 'Your Saptech password was changed';
+  const subject = `Your ${PRODUCT_NAME} password was changed`;
   const preview = 'A password change was completed for your account.';
   return message(subject, preview, actionEmail({
     subject, preview, greeting: `Hello ${input.fullName},`,
-    paragraphs: ['The password for your Saptech account was changed successfully.'],
-    buttonLabel: 'Open Saptech', buttonUrl: input.url,
+    paragraphs: [`The password for your ${PRODUCT_NAME} account was changed successfully.`],
+    buttonLabel: 'Open your school workspace', buttonUrl: input.url,
     footer: 'If you did not make this change, contact your school administrator as soon as possible.',
-  }), [`Hello ${input.fullName},`, 'The password for your Saptech account was changed successfully.', `Open Saptech: ${input.url}`, 'If you did not make this change, contact your school administrator.'], input.email);
+  }), [`Hello ${input.fullName},`, `The password for your ${PRODUCT_NAME} account was changed successfully.`, `Open your school workspace: ${input.url}`, 'If you did not make this change, contact your school administrator.'], input.email);
 }
 
 function studentPortalInvitationEmail(input: Person & { studentName: string; schoolCode: string; url: string; role: 'parent' | 'student'; relationship?: string | null }): EmailMessage {
-  const subject = input.role === 'parent' ? 'Family access to Saptech' : 'Your student account on Saptech';
+  const subject = input.role === 'parent' ? `Family access to ${PRODUCT_NAME}` : `Your student account on ${PRODUCT_NAME}`;
   const preview = `Set up secure access to ${input.studentName}'s school information.`;
   const relationship = input.relationship ? ` Your relationship is recorded as ${input.relationship}.` : '';
   return message(subject, preview, actionEmail({
     subject,
     preview,
     greeting: `Hello ${input.fullName},`,
-    paragraphs: [`${input.role === 'parent' ? 'The school has invited you to view' : 'Your school has prepared access to'} ${input.studentName}'s school information in Saptech.${relationship}`, 'Create a password to view the records shared with this account. This invitation expires in 48 hours and can be used once.'],
+    paragraphs: [`${input.role === 'parent' ? 'The school has invited you to view' : 'Your school has prepared access to'} ${input.studentName}'s school information in ${PRODUCT_NAME}.${relationship}`, 'Create a password to view the records shared with this account. This invitation expires in 48 hours and can be used once.'],
     buttonLabel: 'Set up portal access',
     buttonUrl: input.url,
     detail: `School sign-in code: ${input.schoolCode}`,
     footer: 'If you were not expecting this message, contact the school before using the link.',
-  }), [`Hello ${input.fullName},`, `You have been invited to access ${input.studentName}'s school information on Saptech.`, `Set up portal access: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time invitation expires in 48 hours.'], input.email);
+  }), [`Hello ${input.fullName},`, `You have been invited to access ${input.studentName}'s school information on ${PRODUCT_NAME}.`, `Set up portal access: ${input.url}`, `School sign-in code: ${input.schoolCode}`, 'This one-time invitation expires in 48 hours.'], input.email);
 }
 
 function senderEmail() {
   if (!emailConfig.from) throw new HttpError(503, 'Email is not configured. Set EMAIL_FROM and a supported email provider.');
   const match = emailConfig.from.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
   const email = match?.[2] ?? emailConfig.from.trim();
-  const name = match?.[1]?.replace(/^"|"$/g, '') || 'Saptech';
+  const name = match?.[1]?.replace(/^"|"$/g, '') || PRODUCT_NAME;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(503, 'EMAIL_FROM must be an email address or a display name and email address.');
   return { name, email };
 }
@@ -341,7 +342,7 @@ async function sendOptionalEmail(email: EmailMessage) {
     if (!await isEmailDeliveryConfigured()) return;
     await sendEmail(email);
   } catch {
-    console.error(`Failed to send a Saptech ${email.subject.toLowerCase()} email.`);
+    console.error(`Failed to send a ${PRODUCT_NAME} ${email.subject.toLowerCase()} email.`);
   }
 }
 
@@ -363,13 +364,13 @@ export async function sendNewSchoolRegistrationAlert(input: {
   email: string; fullName: string; schoolName: string; schoolCode: string; country: string; ownerEmail: string;
 }) {
   const subject = `New school registered: ${input.schoolName}`;
-  const preview = `${input.schoolName} has registered on Saptech School Management System.`;
+  const preview = `${input.schoolName} has registered on ${PRODUCT_NAME}.`;
   await sendOptionalEmail(message(subject, preview, actionEmail({
     subject,
     preview,
     greeting: `Hello ${input.fullName},`,
     paragraphs: [
-      `${input.schoolName} has completed registration on Saptech School Management System.`,
+      `${input.schoolName} has completed registration on ${PRODUCT_NAME}.`,
       `Country: ${input.country}. School code: ${input.schoolCode}. Registration contact: ${input.ownerEmail}.`,
       'Open the platform console to review the school account and its setup status.',
     ],
@@ -457,7 +458,7 @@ function preparedNotice(input: Person & {
     `Hello ${input.fullName},`,
     ...input.paragraphs,
     ...(input.detail ? [input.detail] : []),
-    ...(input.buttonUrl ? [`Open Saptech: ${input.buttonUrl}`] : []),
+    ...(input.buttonUrl ? [`Open ${PRODUCT_NAME}: ${input.buttonUrl}`] : []),
   ], input.email);
 }
 
@@ -468,13 +469,13 @@ export async function sendSecuritySignInAlert(input: Person & {
   ipAddress: string;
   device: string;
 }) {
-  const account = input.accountType === 'platform' ? 'Saptech platform' : input.schoolName ?? `school ${input.schoolCode ?? ''}`;
-  const subject = `New sign-in to your ${input.accountType === 'platform' ? 'Saptech platform' : 'school'} account`;
+  const account = input.accountType === 'platform' ? PRODUCT_NAME : input.schoolName ?? `school ${input.schoolCode ?? ''}`;
+  const subject = `New sign-in to your ${input.accountType === 'platform' ? PRODUCT_NAME : 'school'} account`;
   await sendOptionalEmail(preparedNotice({
     ...input, subject, preview: `A sign-in to your ${account} account was completed.`,
     paragraphs: [`A sign-in to your ${account} account was completed at ${input.occurredAt}.`, 'If this was you, no action is needed. If you do not recognise this activity, change your password and contact support or your school administrator.'],
     detail: `IP address: ${input.ipAddress}\nDevice: ${input.device}${input.schoolCode ? `\nSchool code: ${input.schoolCode}` : ''}`,
-    buttonLabel: 'Open Saptech', buttonUrl: env.CLIENT_URL,
+    buttonLabel: 'Open your account', buttonUrl: env.CLIENT_URL,
   }));
 }
 
@@ -485,8 +486,8 @@ export async function sendSecurityFailedSignInAlert(input: Person & {
   ipAddress: string;
   device: string;
 }) {
-  const account = input.accountType === 'platform' ? 'Saptech platform' : input.schoolName ?? `school ${input.schoolCode ?? ''}`;
-  const subject = `Unsuccessful sign-in attempt on your ${input.accountType === 'platform' ? 'Saptech platform' : 'school'} account`;
+  const account = input.accountType === 'platform' ? PRODUCT_NAME : input.schoolName ?? `school ${input.schoolCode ?? ''}`;
+  const subject = `Unsuccessful sign-in attempt on your ${input.accountType === 'platform' ? PRODUCT_NAME : 'school'} account`;
   await sendOptionalEmail(preparedNotice({
     ...input, subject, preview: `A sign-in attempt for your ${account} account was unsuccessful.`,
     paragraphs: [`An unsuccessful sign-in attempt for your ${account} account was recorded at ${input.occurredAt}. A failed attempt does not mean the account was accessed.`, 'If you did not try to sign in, use a unique password and contact support or your school administrator if attempts continue.'],
@@ -496,14 +497,14 @@ export async function sendSecurityFailedSignInAlert(input: Person & {
 }
 
 export async function sendNewsletterConfirmationEmail(input: { email: string; token: string }) {
-  const subject = 'Confirm your Saptech newsletter subscription';
+  const subject = `Confirm your ${PRODUCT_NAME} newsletter subscription`;
   const url = `${env.CLIENT_URL}/newsletter/confirm?token=${encodeURIComponent(input.token)}`;
-  await sendEmail(message(subject, 'Confirm that you want to receive occasional Saptech updates.', actionEmail({
-    subject, preview: 'Confirm that you want to receive occasional Saptech updates.',
+  await sendEmail(message(subject, `Confirm that you want to receive occasional ${PRODUCT_NAME} updates.`, actionEmail({
+    subject, preview: `Confirm that you want to receive occasional ${PRODUCT_NAME} updates.`,
     greeting: 'Confirm your subscription',
-    paragraphs: ['Please confirm that you want to receive occasional product news and practical school management updates from Saptech.', 'If you did not request this, you can ignore this email. We will not add your address to the newsletter unless you confirm.'],
+    paragraphs: [`Please confirm that you want to receive occasional product news and practical school management updates from ${PRODUCT_NAME}.`, 'If you did not request this, you can ignore this email. We will not add your address to the newsletter unless you confirm.'],
     buttonLabel: 'Confirm subscription', buttonUrl: url,
-  }), ['Please confirm your Saptech newsletter subscription.', `Confirm subscription: ${url}`, 'If you did not request this, ignore this email.'], input.email));
+  }), [`Please confirm your ${PRODUCT_NAME} newsletter subscription.`, `Confirm subscription: ${url}`, 'If you did not request this, ignore this email.'], input.email));
 }
 
 export async function sendNewsletterIssueEmail(input: { email: string; subject: string; body: string; unsubscribeUrl: string }) {
@@ -511,9 +512,9 @@ export async function sendNewsletterIssueEmail(input: { email: string; subject: 
   const preview = (paragraphs[0] || input.subject).slice(0, 140);
   await sendEmail(message(input.subject, preview, actionEmail({
     subject: input.subject, preview, greeting: 'Hello,', paragraphs,
-    buttonLabel: 'Visit Saptech', buttonUrl: env.CLIENT_URL,
+    buttonLabel: 'Visit Saptech School Management System', buttonUrl: env.CLIENT_URL,
     footer: `You received this newsletter because you confirmed a subscription. Unsubscribe: ${input.unsubscribeUrl}`,
-  }), ['Saptech newsletter', '', ...paragraphs, '', `Unsubscribe: ${input.unsubscribeUrl}`], input.email));
+  }), [`${PRODUCT_NAME} newsletter`, '', ...paragraphs, '', `Unsubscribe: ${input.unsubscribeUrl}`], input.email));
 }
 
 export async function sendTermStartingNotice(input: Person & { termName: string; startDate: string }) {
@@ -569,7 +570,7 @@ export async function sendSchoolReopeningNotice(input: Person & { reopeningDate:
 }
 
 export async function sendProfileUpdatedNotice(input: Person & { changedDetails: string }) {
-  await sendOptionalEmail(preparedNotice({ ...input, subject: 'Your Saptech profile was updated', preview: 'A school administrator updated profile details on your account.', paragraphs: [`A school administrator updated profile information for your Saptech account${input.schoolName ? ` at ${input.schoolName}` : ''}.`, `Updated details: ${input.changedDetails}`, 'Contact your school administrator if you did not expect this change.'], buttonLabel: 'Open Saptech', buttonUrl: env.CLIENT_URL }));
+  await sendOptionalEmail(preparedNotice({ ...input, subject: `Your ${PRODUCT_NAME} profile was updated`, preview: 'A school administrator updated profile details on your account.', paragraphs: [`A school administrator updated profile information for your ${PRODUCT_NAME} account${input.schoolName ? ` at ${input.schoolName}` : ''}.`, `Updated details: ${input.changedDetails}`, 'Contact your school administrator if you did not expect this change.'], buttonLabel: 'Open your account', buttonUrl: env.CLIENT_URL }));
 }
 
 export async function sendDataExportReadyNotice(input: Person & { downloadUrl: string; expiresAt?: string }) {
