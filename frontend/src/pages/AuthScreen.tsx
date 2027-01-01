@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, Loader2 } from 'lucide-react';
+import { ArrowLeft, Moon, Sun, Loader2 } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
 import { PasswordInput, SearchableSelect } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -71,20 +71,29 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
 
       <div className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center justify-between">
-            <div className="flex items-center gap-2 lg:hidden">
-              <div className="grid h-10 w-10 place-items-center rounded-lg bg-white p-0.5">
-                <BrandMark className="h-full w-full" />
+          <div className="mb-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 lg:hidden">
+                <div className="grid h-10 w-10 place-items-center rounded-lg bg-white p-0.5">
+                  <BrandMark className="h-full w-full" />
+                </div>
+                <span className="text-xl font-bold text-slate-900 dark:text-white">Saptech</span>
               </div>
-              <span className="text-xl font-bold text-slate-900 dark:text-white">Saptech</span>
+              <button
+                onClick={toggleTheme}
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"
+                aria-label={translateCurrent('Toggle dark mode')}
+              >
+                {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </button>
             </div>
-            <button
-              onClick={toggleTheme}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"
-              aria-label={translateCurrent('Toggle dark mode')}
+            <Link
+              to="/"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg py-2 text-sm font-medium text-slate-600 hover:text-primary-700 dark:text-slate-300 dark:hover:text-primary-300"
             >
-              {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to home
+            </Link>
           </div>
 
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
