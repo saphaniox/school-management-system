@@ -62,11 +62,11 @@ For an existing deployment, use the existing PostgreSQL server in `DATABASE_URL`
 
 ## Email delivery
 
-Saptech sends branded HTML and plain-text emails for school welcome, staff invitations, invitation acceptance, password reset, and password changes. Set provider credentials in Dokploy or `backend/.env`, then choose the primary and optional fallback provider in the platform dashboard under **Email delivery**. Only superadmins can change that selection:
+Saptech sends branded HTML and plain-text emails for school welcome, staff invitations, invitation acceptance, password reset, and password changes. Set provider credentials in Dokploy or `backend/.env`, then choose the primary and optional fallback provider in the platform dashboard under **Email delivery**. The initial default is Brevo. `EMAIL_PROVIDER` and `EMAIL_FALLBACK_PROVIDER` are optional backend defaults; the saved dashboard selection takes precedence. Only superadmins can change that selection:
 
 - **Resend:** set `RESEND_API_KEY`.
 - **Brevo:** set `BREVO_API_KEY`.
-- **SMTP:** set `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`, and `SMTP_SECURE`; set both `SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication. Earlier non-Compose deployments with `SMTP_HOST` and no `EMAIL_PROVIDER` continue to use SMTP and may keep `SMTP_FROM` as the sender fallback.
+- **SMTP:** set `SMTP_HOST`, `SMTP_PORT`, and `SMTP_SECURE`; set both `SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication. The superadmin can select SMTP in the dashboard and may use `SMTP_FROM` as a sender fallback for older deployments.
 
 For all providers, set `EMAIL_FROM="Saptech <accounts@sapsms.com>"`. The superadmin's dashboard selection is saved in the registry database and takes precedence over `EMAIL_PROVIDER` after it is saved.
 
@@ -116,7 +116,7 @@ Before deploying:
 
    In Coolify, use an interactive terminal for the running API container and run the same Node command. The first super-admin is created only once; use **Admin accounts** in the platform console to add other administrators. Open `/#/platform/login` on the deployed HTTPS origin to sign in.
 
-Migrations run manually from the API container after its database environment is configured. Run them again when deploying schema changes. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. To enable email, set the selected provider variables from `backend/.env.example` in the Compose resource; leave `EMAIL_PROVIDER=disabled` otherwise. Do not publish the PostgreSQL port or put database credentials in the repository.
+Migrations run manually from the API container after its database environment is configured. Run them again when deploying schema changes. The `api` service health check requires a working registry database. The `private_uploads` volume persists uploaded files across deployments. Email defaults to Brevo; set the provider API keys and sender address in the API service, then manage the selected provider and fallback from the superadmin dashboard. Do not publish the PostgreSQL port or put database credentials in the repository.
 
 ## Dokploy API with a Vercel frontend
 

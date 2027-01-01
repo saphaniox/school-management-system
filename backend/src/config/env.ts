@@ -13,7 +13,7 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   STORAGE_DIR: z.string().min(1).default('./private-uploads'),
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(20).default(8),
-  EMAIL_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default(process.env.SMTP_HOST ? 'smtp' : 'disabled'),
+  EMAIL_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default('brevo'),
   EMAIL_FALLBACK_PROVIDER: z.enum(['disabled', 'smtp', 'resend', 'brevo']).default('disabled'),
   EMAIL_FROM: z.preprocess((value) => value === '' ? undefined : value, z.string().min(3).optional()),
   EMAIL_REPLY_TO: z.preprocess((value) => value === '' ? undefined : value, z.string().email().optional()),
