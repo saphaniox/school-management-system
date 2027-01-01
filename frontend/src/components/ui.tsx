@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Loader2, Moon, Sun } from 'lucide-react';
+import { Check, ChevronDown, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
 import { translateCurrent } from '../lib/translations';
 import { useTheme } from '../lib/theme';
 
@@ -23,6 +23,24 @@ export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
   return <Loader2 className={`animate-spin ${className}`} />;
 }
 
+export function PasswordInput({ className = 'input', ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <input {...props} type={visible ? 'text' : 'password'} className={`${className} pe-11`} />
+      <button
+        type="button"
+        onClick={() => setVisible((current) => !current)}
+        className="absolute inset-y-0 end-1 inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+      >
+        {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
+
 export function PageHeader({
   title,
   subtitle,
@@ -33,12 +51,12 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{translateCurrent(title)}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{translateCurrent(subtitle)}</p>}
+    <div className="mb-6 flex min-w-0 flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
+      <div className="min-w-0 flex-1">
+        <h1 className="break-words text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">{translateCurrent(title)}</h1>
+        {subtitle && <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">{translateCurrent(subtitle)}</p>}
       </div>
-      {action}
+      {action && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">{action}</div>}
     </div>
   );
 }
@@ -140,7 +158,7 @@ export function Modal({
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
-        className="card relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto p-6"
+        className="card relative z-10 max-h-[min(90vh,calc(100dvh-2rem))] w-full max-w-lg overscroll-contain overflow-y-auto p-4 sm:p-6"
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy ?? generatedTitleId}

@@ -12,6 +12,8 @@
       "src": "/api/(.*)",
       "dest": "${SERVER_URL}/api/$1",
       "env": ["SERVER_URL"]
-    }
+    },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }

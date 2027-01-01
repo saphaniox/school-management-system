@@ -17,7 +17,7 @@ export const webPushUnsubscribeSchema = z.object({
 export const sendPushCampaignSchema = z.object({
   title: z.string().trim().min(3).max(80),
   body: z.string().trim().min(4).max(180),
-  url: z.string().trim().min(1).max(300).refine((value) => value.startsWith('/') && !value.startsWith('//'), 'Enter a link on this app.'),
+  url: z.string().trim().min(1).max(300).refine((value) => value.startsWith('/') && !value.startsWith('//') && !value.includes('#'), 'Enter a clean path on this app.'),
   target_audience: z.enum(['all', 'school_owners', 'school_admins', 'teachers', 'parents', 'students', 'visitors']),
   school_code: z.string().trim().regex(/^(?:[A-HJ-NP-Z2-9]{5}|[A-F0-9]{10}|[A-F0-9]{16})$/i).transform((value) => value.toUpperCase()).optional(),
 }).strict();

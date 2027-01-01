@@ -104,7 +104,7 @@ async function main() {
       [randomUUID(), created.rows[0].id, email.data.toLowerCase()]
     );
     await client.query('COMMIT');
-    console.info('Super-admin account created. Sign in at /#/platform/login.');
+    console.info('Super-admin account created. Sign in at /platform/login.');
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;

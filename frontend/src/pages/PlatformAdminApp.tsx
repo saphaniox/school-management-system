@@ -3,7 +3,7 @@ import { BellRing, BriefcaseBusiness, Building2, CircleHelp, ClipboardList, Layo
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, api, errorMessage } from '../lib/api';
 import type { PlatformAdmin } from '../lib/models';
-import { ErrorNote, Spinner, ThemeToggle } from '../components/ui';
+import { ErrorNote, PasswordInput, Spinner, ThemeToggle } from '../components/ui';
 import BrandMark from '../components/BrandMark';
 import PlatformAdminAudit from './platform-admin/PlatformAdminAudit';
 import PlatformAdminOverview from './platform-admin/PlatformAdminOverview';
@@ -62,9 +62,8 @@ function PlatformAdminLogin({ onLogin }: { onLogin: (admin: PlatformAdmin) => vo
           </label>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Password
-            <input
+            <PasswordInput
               className="input mt-1.5"
-              type="password"
               autoComplete="current-password"
               placeholder="Enter your password"
               value={password}
@@ -132,15 +131,15 @@ function ChangePlatformAdminPassword({
         <form className="space-y-4" onSubmit={(event) => void submit(event)}>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Current password
-            <input className="input mt-1.5" type="password" autoComplete="current-password" placeholder="Enter your current password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
+            <PasswordInput className="input mt-1.5" autoComplete="current-password" placeholder="Enter your current password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
           </label>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             New password (at least 4 characters)
-            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Create a new password (4 characters minimum)" minLength={4} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
+            <PasswordInput className="input mt-1.5" autoComplete="new-password" placeholder="Create a new password (4 characters minimum)" minLength={4} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
           </label>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Confirm new password
-            <input className="input mt-1.5" type="password" autoComplete="new-password" placeholder="Enter the new password again" minLength={4} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+            <PasswordInput className="input mt-1.5" autoComplete="new-password" placeholder="Enter the new password again" minLength={4} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
           </label>
           <div className="flex gap-3">
             <button type="submit" className="btn-primary flex-1" disabled={busy}>
@@ -187,7 +186,7 @@ function PlatformLayout({
             <p className="text-xs text-slate-500 dark:text-slate-400">Platform console</p>
           </div>
         </div>
-        <nav aria-label="Platform administration" className="flex gap-1 overflow-x-auto p-3 lg:flex-1 lg:flex-col">
+        <nav aria-label="Platform administration" className="flex max-w-full gap-1 overflow-x-auto overscroll-x-contain p-3 lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto">
           {links.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -212,7 +211,7 @@ function PlatformLayout({
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64 lg:p-8">
-        <div className="mx-auto max-w-7xl"><Outlet /></div>
+        <div className="mx-auto w-full max-w-screen-2xl"><Outlet /></div>
       </main>
     </div>
   );

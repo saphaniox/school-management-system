@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
 import { ThemeProvider } from './lib/theme';
 import AppLayout from './components/AppLayout';
@@ -111,6 +111,9 @@ function ProtectedApp() {
 
 function AppRouter() {
   const location = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
   if (location.pathname.startsWith('/platform')) return <PlatformAdminApp />;
   if (location.pathname === '/accept-invitation') return <AcceptInvitation />;
   if (location.pathname === '/accept-portal-invitation') return <AcceptPortalInvitation />;
@@ -120,11 +123,16 @@ function AppRouter() {
 }
 
 export default function App() {
+  // Keep invitation and email links sent before the clean-URL update working.
+  if (window.location.hash.startsWith('#/')) {
+    const legacyRoute = new URL(window.location.hash.slice(1), window.location.origin);
+    window.history.replaceState(null, '', `${legacyRoute.pathname}${legacyRoute.search}${legacyRoute.hash}`);
+  }
   return (
     <ThemeProvider>
       <AuthProvider>
         <ToastViewport />
-        <HashRouter>
+        <BrowserRouter>
           <Suspense
             fallback={
               <div className="flex min-h-screen items-center justify-center bg-slate-100 dark:bg-slate-950">
@@ -134,7 +142,7 @@ export default function App() {
           >
             <AppRouter />
           </Suspense>
-        </HashRouter>
+        </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -3,7 +3,7 @@ import { Plus, Search, Users, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { Staff, StaffAccessRequest, StaffAccountRole, StaffAccessStatus } from '../lib/models';
 import { useAuth } from '../lib/auth';
-import { PageHeader, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
+import { PageHeader, PasswordInput, SearchableSelect, Spinner, ErrorNote, EmptyState, Modal, Field } from '../components/ui';
 import { useConfirm } from '../lib/useConfirm';
 import { translateCurrent } from '../lib/translations';
 import ProfileImageField from '../components/ProfileImageField';
@@ -401,9 +401,8 @@ export default function StaffPage() {
             {accessMethod === 'temporary_password' ? (
               <>
                 <Field label={translateCurrent("Temporary password (minimum 4 characters)")}>
-                  <input
+                  <PasswordInput
                     className="input"
-                    type="password"
                     autoComplete="new-password"
                     placeholder="Enter a temporary password (4 characters minimum)"
                     minLength={4}

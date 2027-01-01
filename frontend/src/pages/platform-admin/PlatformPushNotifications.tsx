@@ -14,28 +14,28 @@ const audienceNames: Record<string, string> = {
 };
 
 const pushTemplates = [
-  { id: 'custom', label: 'Write a new message', title: '', body: '', audience: 'all', url: '/#/' },
-  { id: 'school_announcement', label: 'School announcement', title: 'A new school announcement is available', body: 'Sign in to Saptech to read the latest update from your school.', audience: 'all', url: '/#/announcements' },
-  { id: 'term_dates', label: 'Academic dates updated', title: 'Academic dates have been updated', body: 'Please check Saptech for the latest term dates and school calendar information.', audience: 'parents', url: '/#/terms' },
-  { id: 'exam_schedule', label: 'Exam schedule reminder', title: 'Exam schedule reminder', body: 'The school exam schedule is available. Sign in to review dates and instructions.', audience: 'students', url: '/#/exams' },
-  { id: 'results_ready', label: 'Results available', title: 'Results are available', body: 'New assessment results have been shared with your account. Sign in to review them.', audience: 'parents', url: '/#/' },
-  { id: 'fee_statement', label: 'Fee statement reminder', title: 'Please review the fee statement', body: 'A current school fee statement is available in the family portal.', audience: 'parents', url: '/#/' },
-  { id: 'fee_payment_recorded', label: 'Payment recorded', title: 'A school payment was recorded', body: 'A payment has been added to the school account. Sign in to review the current fee statement.', audience: 'parents', url: '/#/' },
-  { id: 'attendance_followup', label: 'Attendance follow-up', title: 'Please review an attendance update', body: 'There is an attendance update for a student linked to your account.', audience: 'parents', url: '/#/attendance' },
-  { id: 'staff_invitation', label: 'Staff invitation', title: 'You have a Saptech school invitation', body: 'A school administrator invited you to set up your staff account. Use the invitation link sent to your email.', audience: 'school_admins', url: '/#/login' },
-  { id: 'portal_invitation', label: 'Family portal access', title: 'Your school portal is ready', body: 'Your school has prepared parent or student portal access. Check your email for the secure setup link.', audience: 'parents', url: '/#/login' },
-  { id: 'term_start', label: 'Term starting', title: 'The new school term is approaching', body: 'Check with your school for the latest start date, schedule, and preparations.', audience: 'all', url: '/#/terms' },
-  { id: 'term_end', label: 'Term ending', title: 'The current school term is nearing its end', body: 'Please review upcoming assessments and end of term arrangements with your school.', audience: 'all', url: '/#/terms' },
-  { id: 'parent_meeting', label: 'Parent meeting', title: 'A school meeting is coming up', body: 'Please review the meeting date and arrangements shared by your school.', audience: 'parents', url: '/#/' },
-  { id: 'school_closure', label: 'School closure notice', title: 'School schedule update', body: 'Your school has shared an update about its opening schedule. Review the latest notice.', audience: 'all', url: '/#/announcements' },
-  { id: 'new_features', label: 'Feature update', title: 'A new Saptech feature is available', body: 'Sign in to see the latest tools available to your school account.', audience: 'all', url: '/#/' },
-  { id: 'security_reminder', label: 'Account security reminder', title: 'Keep your account secure', body: 'Use your own account and do not share your password or sign-in link with anyone.', audience: 'all', url: '/#/support' },
-  { id: 'maintenance', label: 'Planned maintenance', title: 'Planned service maintenance', body: 'Saptech maintenance is planned. Save your work and check back later for service updates.', audience: 'all', url: '/#/' },
-  { id: 'visitor_welcome', label: 'Visitor welcome', title: 'Welcome to Saptech', body: 'Explore practical tools for school records, attendance, fees, and communication.', audience: 'visitors', url: '/#/' },
-  { id: 'visitor_getting_started', label: 'Visitor getting started', title: 'A practical place to start', body: 'See how Saptech helps school teams organise records, staff access, and daily work.', audience: 'visitors', url: '/#/' },
-  { id: 'visitor_school_setup', label: 'Visitor school setup', title: 'Set up a school workspace', body: 'When you are ready, create an account and organise your school with role based access.', audience: 'visitors', url: '/#/register' },
-  { id: 'visitor_support', label: 'Visitor support', title: 'Questions about Saptech?', body: 'Visit the support page for help with school setup, accounts, and available features.', audience: 'visitors', url: '/#/support' },
-  { id: 'visitor_return', label: 'Visitor return reminder', title: 'Continue exploring Saptech', body: 'Come back to review the features and decide whether Saptech fits your school.', audience: 'visitors', url: '/#/' },
+  { id: 'custom', label: 'Write a new message', title: '', body: '', audience: 'all', url: '/' },
+  { id: 'school_announcement', label: 'School announcement', title: 'A new school announcement is available', body: 'Sign in to Saptech to read the latest update from your school.', audience: 'all', url: '/announcements' },
+  { id: 'term_dates', label: 'Academic dates updated', title: 'Academic dates have been updated', body: 'Please check Saptech for the latest term dates and school calendar information.', audience: 'parents', url: '/terms' },
+  { id: 'exam_schedule', label: 'Exam schedule reminder', title: 'Exam schedule reminder', body: 'The school exam schedule is available. Sign in to review dates and instructions.', audience: 'students', url: '/exams' },
+  { id: 'results_ready', label: 'Results available', title: 'Results are available', body: 'New assessment results have been shared with your account. Sign in to review them.', audience: 'parents', url: '/' },
+  { id: 'fee_statement', label: 'Fee statement reminder', title: 'Please review the fee statement', body: 'A current school fee statement is available in the family portal.', audience: 'parents', url: '/' },
+  { id: 'fee_payment_recorded', label: 'Payment recorded', title: 'A school payment was recorded', body: 'A payment has been added to the school account. Sign in to review the current fee statement.', audience: 'parents', url: '/' },
+  { id: 'attendance_followup', label: 'Attendance follow-up', title: 'Please review an attendance update', body: 'There is an attendance update for a student linked to your account.', audience: 'parents', url: '/attendance' },
+  { id: 'staff_invitation', label: 'Staff invitation', title: 'You have a Saptech school invitation', body: 'A school administrator invited you to set up your staff account. Use the invitation link sent to your email.', audience: 'school_admins', url: '/login' },
+  { id: 'portal_invitation', label: 'Family portal access', title: 'Your school portal is ready', body: 'Your school has prepared parent or student portal access. Check your email for the secure setup link.', audience: 'parents', url: '/login' },
+  { id: 'term_start', label: 'Term starting', title: 'The new school term is approaching', body: 'Check with your school for the latest start date, schedule, and preparations.', audience: 'all', url: '/terms' },
+  { id: 'term_end', label: 'Term ending', title: 'The current school term is nearing its end', body: 'Please review upcoming assessments and end of term arrangements with your school.', audience: 'all', url: '/terms' },
+  { id: 'parent_meeting', label: 'Parent meeting', title: 'A school meeting is coming up', body: 'Please review the meeting date and arrangements shared by your school.', audience: 'parents', url: '/' },
+  { id: 'school_closure', label: 'School closure notice', title: 'School schedule update', body: 'Your school has shared an update about its opening schedule. Review the latest notice.', audience: 'all', url: '/announcements' },
+  { id: 'new_features', label: 'Feature update', title: 'A new Saptech feature is available', body: 'Sign in to see the latest tools available to your school account.', audience: 'all', url: '/' },
+  { id: 'security_reminder', label: 'Account security reminder', title: 'Keep your account secure', body: 'Use your own account and do not share your password or sign-in link with anyone.', audience: 'all', url: '/support' },
+  { id: 'maintenance', label: 'Planned maintenance', title: 'Planned service maintenance', body: 'Saptech maintenance is planned. Save your work and check back later for service updates.', audience: 'all', url: '/' },
+  { id: 'visitor_welcome', label: 'Visitor welcome', title: 'Welcome to Saptech', body: 'Explore practical tools for school records, attendance, fees, and communication.', audience: 'visitors', url: '/' },
+  { id: 'visitor_getting_started', label: 'Visitor getting started', title: 'A practical place to start', body: 'See how Saptech helps school teams organise records, staff access, and daily work.', audience: 'visitors', url: '/' },
+  { id: 'visitor_school_setup', label: 'Visitor school setup', title: 'Set up a school workspace', body: 'When you are ready, create an account and organise your school with role based access.', audience: 'visitors', url: '/register' },
+  { id: 'visitor_support', label: 'Visitor support', title: 'Questions about Saptech?', body: 'Visit the support page for help with school setup, accounts, and available features.', audience: 'visitors', url: '/support' },
+  { id: 'visitor_return', label: 'Visitor return reminder', title: 'Continue exploring Saptech', body: 'Come back to review the features and decide whether Saptech fits your school.', audience: 'visitors', url: '/' },
 ];
 
 type Campaign = {
@@ -48,7 +48,7 @@ export default function PlatformPushNotifications() {
   const [title, setTitle] = useState('');
   const [templateId, setTemplateId] = useState('custom');
   const [body, setBody] = useState('');
-  const [url, setUrl] = useState('/#/');
+  const [url, setUrl] = useState('/');
   const [audience, setAudience] = useState('all');
   const [schoolCode, setSchoolCode] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -108,7 +108,7 @@ export default function PlatformPushNotifications() {
           {audience !== 'visitors' && <Field label="School code (optional)"><input className="input" value={schoolCode} onChange={(event) => setSchoolCode(event.target.value.toUpperCase())} placeholder="Send to one school only" maxLength={16} /></Field>}
           <Field label="Notification title"><input className="input" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} placeholder="For example: Term dates updated" /><span className="mt-1 block text-right text-xs text-slate-400">{title.length}/80</span></Field>
           <Field label="Message"><textarea className="input min-h-24 resize-y" value={body} onChange={(event) => setBody(event.target.value)} maxLength={180} placeholder="Write a concise update for recipients." /><span className="mt-1 block text-right text-xs text-slate-400">{body.length}/180</span></Field>
-          <Field label="Open this page when selected"><input className="input" value={url} onChange={(event) => setUrl(event.target.value)} maxLength={300} placeholder="/#/" /><span className="mt-1 block text-xs text-slate-500">Use a path within Saptech, such as /#/ or /#/announcements.</span></Field>
+          <Field label="Open this page when selected"><input className="input" value={url} onChange={(event) => setUrl(event.target.value)} maxLength={300} placeholder="/" /><span className="mt-1 block text-xs text-slate-500">Use a path within Saptech, such as / or /announcements.</span></Field>
           <button type="button" className="btn-primary inline-flex items-center gap-2" disabled={title.trim().length < 3 || body.trim().length < 4 || !url.startsWith('/')} onClick={() => { setError(null); setConfirmOpen(true); }}><Send className="h-4 w-4" />Review and send</button>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950/50">

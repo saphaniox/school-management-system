@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saptech-shell-v1';
+const CACHE_NAME = 'saptech-shell-v2';
 const APP_SHELL = ['/', '/index.html', '/site.webmanifest', '/pwa-192.png', '/pwa-512.png', '/pwa-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, KeyRound, LoaderCircle, Mail } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api';
-import { ThemeToggle } from '../components/ui';
+import { PasswordInput, ThemeToggle } from '../components/ui';
 import BrandMark from '../components/BrandMark';
 
 export default function PasswordRecovery({ mode }: { mode: 'request' | 'reset' }) {
@@ -60,8 +60,8 @@ export default function PasswordRecovery({ mode }: { mode: 'request' | 'reset' }
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Account email<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="input mt-1.5" /></label>
           </>}
           {mode === 'reset' && <>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">New password<input required type="password" minLength={4} maxLength={128} autoComplete="new-password" placeholder="Create a new password (4 characters minimum)" value={password} onChange={(event) => setPassword(event.target.value)} className="input mt-1.5" /><span className="mt-1 block text-xs font-normal text-slate-500">Use at least 4 characters.</span></label>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Confirm new password<input required type="password" minLength={4} maxLength={128} autoComplete="new-password" placeholder="Enter the new password again" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="input mt-1.5" /></label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">New password<PasswordInput required minLength={4} maxLength={128} autoComplete="new-password" placeholder="Create a new password (4 characters minimum)" value={password} onChange={(event) => setPassword(event.target.value)} className="input mt-1.5" /><span className="mt-1 block text-xs font-normal text-slate-500">Use at least 4 characters.</span></label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Confirm new password<PasswordInput required minLength={4} maxLength={128} autoComplete="new-password" placeholder="Enter the new password again" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="input mt-1.5" /></label>
           </>}
           <button type="submit" disabled={busy} className="btn-primary mt-2 w-full justify-center py-3">{busy && <LoaderCircle className="h-4 w-4 animate-spin" />}{busy ? 'Please wait…' : mode === 'request' ? 'Send reset link' : 'Change password'}</button>
         </form>}

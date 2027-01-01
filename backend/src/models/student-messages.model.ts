@@ -67,7 +67,7 @@ export async function sendStudentMessage(schoolId: string, senderId: string, rol
       category: 'message',
       title: 'New family message',
       body: `${sender.rows[0]?.full_name ?? 'A school contact'} sent you a message.`,
-      href: '/#/messages',
+      href: '/messages',
     });
   } catch {
     console.error('A family inbox notification could not be saved.');

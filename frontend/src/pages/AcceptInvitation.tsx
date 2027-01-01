@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ErrorNote } from '../components/ui';
+import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ErrorNote, PasswordInput } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { translateCurrent } from '../lib/translations';
@@ -57,9 +57,8 @@ export default function AcceptInvitation() {
         {error && <ErrorNote message={error} />}
         <label className="block text-sm font-medium">
           New password
-          <input
+          <PasswordInput
             className="input mt-1"
-            type="password"
             autoComplete="new-password"
             placeholder="Create a password (4 characters minimum)"
             minLength={4}
@@ -72,9 +71,8 @@ export default function AcceptInvitation() {
         </label>
         <label className="block text-sm font-medium">
           Confirm password
-          <input
+          <PasswordInput
             className="input mt-1"
-            type="password"
             autoComplete="new-password"
             placeholder="Enter the new password again"
             minLength={4}
@@ -88,6 +86,9 @@ export default function AcceptInvitation() {
         <button type="submit" className="btn-primary w-full" disabled={saving || !token || !schoolCode}>
           {saving ? 'Creating account...' : 'Accept invitation'}
         </button>
+        <Link to="/login" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">
+          <ArrowLeft className="h-4 w-4" />Back to school sign in
+        </Link>
       </form>
     </div>
   );

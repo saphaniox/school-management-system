@@ -98,7 +98,7 @@ export async function sendNewsletterCampaign(adminId: string, input: { subject: 
     const batch = recipients.rows.slice(offset, offset + 5);
     const results = await Promise.all(batch.map(async (recipient) => {
       const token = unsubscribeTokenFor(recipient.id);
-      const unsubscribeUrl = `${env.CLIENT_URL}/#/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
+      const unsubscribeUrl = `${env.CLIENT_URL}/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
       try {
         await sendNewsletterIssueEmail({ email: recipient.email, subject: input.subject, body: input.body, unsubscribeUrl });
         return true;

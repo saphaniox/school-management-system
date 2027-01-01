@@ -342,12 +342,12 @@ async function sendOptionalEmail(email: EmailMessage) {
 }
 
 export async function sendStaffInvitation(input: Person & { schoolCode: string; token: string }) {
-  const url = `${env.CLIENT_URL}/#/accept-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
+  const url = `${env.CLIENT_URL}/accept-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
   await sendEmail(invitationEmail({ ...input, url }));
 }
 
 export async function sendSchoolPasswordReset(input: Person & { schoolCode: string; token: string }) {
-  const url = `${env.CLIENT_URL}/#/reset-password?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
+  const url = `${env.CLIENT_URL}/reset-password?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
   await sendEmail(passwordResetEmail({ ...input, url }));
 }
 
@@ -364,7 +364,7 @@ export async function sendPasswordChanged(input: Person) {
 }
 
 export async function sendStudentPortalInvitation(input: Person & { studentName: string; schoolCode: string; token: string; role: 'parent' | 'student'; relationship?: string | null }) {
-  const url = `${env.CLIENT_URL}/#/accept-portal-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
+  const url = `${env.CLIENT_URL}/accept-portal-invitation?school_code=${encodeURIComponent(input.schoolCode)}&token=${encodeURIComponent(input.token)}`;
   await sendEmail(studentPortalInvitationEmail({ ...input, url }));
 }
 
@@ -464,13 +464,13 @@ export async function sendSecurityFailedSignInAlert(input: Person & {
     ...input, subject, preview: `A sign-in attempt for your ${account} account was unsuccessful.`,
     paragraphs: [`An unsuccessful sign-in attempt for your ${account} account was recorded at ${input.occurredAt}. A failed attempt does not mean the account was accessed.`, 'If you did not try to sign in, use a unique password and contact support or your school administrator if attempts continue.'],
     detail: `IP address: ${input.ipAddress}\nDevice: ${input.device}${input.schoolCode ? `\nSchool code: ${input.schoolCode}` : ''}`,
-    buttonLabel: 'Review account security', buttonUrl: `${env.CLIENT_URL}/#/support`,
+    buttonLabel: 'Review account security', buttonUrl: `${env.CLIENT_URL}/support`,
   }));
 }
 
 export async function sendNewsletterConfirmationEmail(input: { email: string; token: string }) {
   const subject = 'Confirm your Saptech newsletter subscription';
-  const url = `${env.CLIENT_URL}/#/newsletter/confirm?token=${encodeURIComponent(input.token)}`;
+  const url = `${env.CLIENT_URL}/newsletter/confirm?token=${encodeURIComponent(input.token)}`;
   await sendEmail(message(subject, 'Confirm that you want to receive occasional Saptech updates.', actionEmail({
     subject, preview: 'Confirm that you want to receive occasional Saptech updates.',
     greeting: 'Confirm your subscription',

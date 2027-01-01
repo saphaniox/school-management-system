@@ -10,7 +10,7 @@ test('visitor push campaigns are a supported audience', () => {
   const result = sendPushCampaignSchema.safeParse({
     title: 'Welcome to Saptech',
     body: 'Explore school management features.',
-    url: '/#/',
+    url: '/',
     target_audience: 'visitors',
   });
   assert.equal(result.success, true);

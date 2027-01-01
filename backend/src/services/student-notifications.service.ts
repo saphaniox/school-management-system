@@ -53,7 +53,7 @@ export async function notifyAttendanceChanges(
     const alerts = rows.filter((row) => row.status === 'absent' || row.status === 'late');
     const recipients = uniqueRecipients(await getStudentFamilyRecipients(schoolId, alerts.map((row) => row.student_id)));
     await notifyPortalUsers(alerts.map((row) => row.student_id), {
-      category: 'attendance', title: 'Attendance update', body: 'A new attendance update is available in your family portal.', href: '/#/notifications',
+      category: 'attendance', title: 'Attendance update', body: 'A new attendance update is available in your family portal.', href: '/notifications',
     });
     const byStudent = new Map(alerts.map((row) => [row.student_id, row]));
     await Promise.allSettled(recipients.map((recipient) => {
@@ -75,7 +75,7 @@ export async function notifyInvoiceCreated(schoolId: string, invoice: { student_
   await safeNotify(async () => {
     const recipients = uniqueRecipients(await getStudentFamilyRecipients(schoolId, [invoice.student_id]));
     await notifyPortalUsers([invoice.student_id], {
-      category: 'finance', title: 'New school invoice', body: 'A new invoice is available in your family portal.', href: '/#/notifications',
+      category: 'finance', title: 'New school invoice', body: 'A new invoice is available in your family portal.', href: '/notifications',
     });
     await Promise.allSettled(recipients.map((recipient) => sendInvoiceNotice({
       email: recipient.email,
@@ -99,7 +99,7 @@ export async function notifyPaymentRecorded(schoolId: string, payment: {
   await safeNotify(async () => {
     const recipients = uniqueRecipients(await getStudentFamilyRecipients(schoolId, [payment.student_id]));
     await notifyPortalUsers([payment.student_id], {
-      category: 'finance', title: 'Payment recorded', body: 'A school payment was recorded. View the receipt in your family portal.', href: '/#/notifications',
+      category: 'finance', title: 'Payment recorded', body: 'A school payment was recorded. View the receipt in your family portal.', href: '/notifications',
     });
     await Promise.allSettled(recipients.map((recipient) => sendPaymentReceipt({
       email: recipient.email,
@@ -122,7 +122,7 @@ export async function notifyAnnouncementCreated(schoolId: string, announcement: 
     );
     const recipients = uniqueRecipients(await getStudentFamilyRecipients(schoolId, students.rows.map((student) => student.id)));
     await notifyPortalUsers(students.rows.map((student) => student.id), {
-      category: 'announcement', title: announcement.title, body: announcement.body.slice(0, 1000), href: '/#/notifications',
+      category: 'announcement', title: announcement.title, body: announcement.body.slice(0, 1000), href: '/notifications',
     });
     await Promise.allSettled(recipients.map((recipient) => sendAnnouncementNotice({
       email: recipient.email,

@@ -16,8 +16,10 @@ export type InAppNotification = {
 export async function createUserNotifications(userIds: string[], notification: InAppNotification) {
   const recipients = [...new Set(userIds)];
   if (!recipients.length) return;
-  const href = notification.href ?? '/#/notifications';
-  if (!href.startsWith('/#/')) throw new Error('Notification links must stay inside SapSMS.');
+  const href = notification.href ?? '/notifications';
+  if (!href.startsWith('/') || href.startsWith('//') || href.includes('#')) {
+    throw new Error('Notification links must stay inside SapSMS and use a clean path.');
+  }
   await queryTenant(
     `INSERT INTO user_notifications (school_id, user_id, category, title, body, href)
      SELECT current_setting('app.school_id')::uuid, recipient, $2, $3, $4, $5

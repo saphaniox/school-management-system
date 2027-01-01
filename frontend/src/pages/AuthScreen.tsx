@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Moon, Sun, Loader2 } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
-import { SearchableSelect } from '../components/ui';
+import { PasswordInput, SearchableSelect } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { configureDocumentLocale, countryOptions, currencyOptions, defaultCurrencyForCountry } from '../lib/regional-data';
@@ -235,9 +235,8 @@ export default function AuthScreen({ initialMode = 'signin' }: { initialMode?: M
               <label htmlFor="auth-password" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 {translateCurrent("Password")}
               </label>
-              <input
+              <PasswordInput
                 id="auth-password"
-                type="password"
                 className={inputClass}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

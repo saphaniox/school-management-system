@@ -5,9 +5,16 @@
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
   }
   body {
     @apply bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200;
+    min-width: 320px;
+    overflow-x: clip;
+  }
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 }
 

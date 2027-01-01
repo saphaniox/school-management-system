@@ -185,8 +185,8 @@ export default function LandingPage() {
   const scrollTo = useCallback((id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), []);
 
   return (
-    <main className="min-h-screen bg-[#f7f8f5] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200/80 bg-[#f7f8f5] dark:border-slate-800 dark:bg-slate-950">
+    <main className="min-h-screen bg-[#fffaf7] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <header className="border-b border-rose-100 bg-[#fffaf7] dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-12">
           <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Saptech home">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white p-0.5 dark:bg-slate-900"><BrandMark className="h-full w-full" /></span>
@@ -205,12 +205,12 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <section id="top" className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_.95fr] lg:gap-16 lg:px-12 lg:pb-24 lg:pt-20">
+      <section id="top" className="border-b border-rose-100 bg-[#fff2eb] dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_.95fr] lg:gap-16 lg:px-12 lg:pb-24 lg:pt-20">
         <div className="max-w-2xl">
-          <p className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:text-primary-300"><span className="h-2 w-2 rounded-full bg-primary-700" /> School management, made clear</p>
-          <h1 className="max-w-2xl text-[2.65rem] font-semibold leading-[1.06] tracking-[-.055em] text-slate-950 dark:text-white sm:text-5xl lg:text-6xl">Saptech School Management System</h1>
-          <p className="mt-5 max-w-xl text-xl font-medium leading-8 text-primary-900 dark:text-primary-200 sm:text-2xl">A clear place to manage your school, from admissions through graduation.</p>
-          <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Bring student records, academics, fees, staff, family communication, and daily operations together in one school workspace.</p>
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[.16em] text-primary-800 dark:border-primary-900 dark:bg-slate-900 dark:text-primary-300"><span className="h-2 w-2 rounded-full bg-primary-700" /> School management, made clear</p>
+          <h1 className="max-w-2xl text-[2.65rem] font-semibold leading-[1.06] tracking-[-.055em] text-slate-950 dark:text-white sm:text-6xl lg:text-[4.2rem]">Bring your school’s daily work into <span className="font-serif italic font-medium text-primary-800 dark:text-primary-300">one clear view.</span></h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">Manage student records, attendance, exams, fees, and staff access from one school account. Spend less time chasing records and more time supporting your school.</p>
           <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
             <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-800 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-900">Register your school <ArrowRight className="h-4 w-4" /></Link>
             <button onClick={() => scrollTo('features')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-primary-700 hover:text-primary-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-500 dark:hover:text-primary-300">Explore the features <ArrowDown className="h-4 w-4" /></button>
@@ -224,8 +224,8 @@ export default function LandingPage() {
         </div>
 
         <div className="mx-auto w-full max-w-xl lg:mr-0">
-          <div className="rounded-[1.6rem] border border-slate-200 bg-white p-3 shadow-[0_24px_70px_-38px_rgba(15,53,42,.38)] dark:border-slate-700 dark:bg-slate-900 sm:rounded-[2rem] sm:p-4">
-            <div className="rounded-[1.2rem] bg-[#f4f7f3] p-4 dark:bg-slate-800 sm:rounded-[1.5rem] sm:p-6">
+          <div className="rounded-[1.6rem] border border-rose-200 bg-white p-3 shadow-[0_24px_70px_-38px_rgba(127,29,29,.35)] dark:border-slate-700 dark:bg-slate-900 sm:rounded-[2rem] sm:p-4">
+            <div className="rounded-[1.2rem] bg-[#fff8f4] p-4 dark:bg-slate-800 sm:rounded-[1.5rem] sm:p-6">
               <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-700 sm:pb-5">
                 <div className="flex min-w-0 items-center gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-800 text-white"><Landmark className="h-5 w-5" /></div><div className="min-w-0"><p className="text-sm font-bold text-slate-900 dark:text-slate-100">School overview</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">A practical view of the day</p></div></div>
                 <span className="rounded-full border border-primary-900/10 bg-white px-2.5 py-1 text-[10px] font-semibold text-primary-900 dark:border-primary-800 dark:bg-slate-900 dark:text-primary-200 sm:text-xs">Dashboard</span>
@@ -242,6 +242,7 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       <section className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
@@ -254,9 +255,11 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[.8fr_1.2fr] md:items-center lg:px-12">
+      <section className="border-y border-amber-200 bg-[#fff8e9] dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-[.8fr_1.2fr] md:items-center lg:px-12">
         <div><p className="text-xs font-bold uppercase tracking-[.17em] text-primary-800 dark:text-primary-300">Welcome</p><h2 className="mt-3 text-3xl font-semibold tracking-[-.04em] sm:text-4xl">Welcome to Saptech</h2></div>
         <div><p className="text-base leading-7 text-slate-600 dark:text-slate-300">Running a school means keeping track of people, learning, communication, and finances every day. Saptech gives your team a shared workspace for those jobs, with family access and staff permissions shaped around your school.</p><Link to="/register" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-800 hover:underline dark:text-primary-300">Create your school workspace <ArrowRight className="h-4 w-4" /></Link></div>
+        </div>
       </section>
 
       <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
@@ -276,8 +279,8 @@ export default function LandingPage() {
         <div className="grid gap-3 sm:grid-cols-2">{safeguards.map(([title, copy]) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><ShieldCheck className="h-5 w-5 text-primary-800 dark:text-primary-300" /><h3 className="mt-3 text-sm font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div>
       </section>
 
-      <section className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto max-w-7xl px-5 py-14 text-center sm:px-8 sm:py-16 lg:px-12"><FileText className="mx-auto h-6 w-6 text-primary-800 dark:text-primary-300" /><h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Give your school a better way to stay organised.</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Create a school account and set up your classes, terms, staff, and school preferences.</p><Link to="/register" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary-800 px-6 py-3 text-sm font-semibold text-white hover:bg-primary-900">Get started with Saptech <ArrowRight className="h-4 w-4" /></Link></div>
+      <section className="border-y border-primary-950 bg-primary-950 text-white dark:border-black dark:bg-black">
+        <div className="mx-auto max-w-7xl px-5 py-14 text-center sm:px-8 sm:py-16 lg:px-12"><FileText className="mx-auto h-6 w-6 text-accent-300" /><h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Give your school a better way to stay organised.</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-rose-100">Create a school account and set up your classes, terms, staff, and school preferences.</p><Link to="/register" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-400 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-accent-300">Get started with Saptech <ArrowRight className="h-4 w-4" /></Link></div>
       </section>
 
       <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">

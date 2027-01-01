@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
-import { ErrorNote } from '../components/ui';
+import { ErrorNote, PasswordInput } from '../components/ui';
 import { translateCurrent } from '../lib/translations';
 
 export default function ChangePassword() {
@@ -53,9 +53,8 @@ export default function ChangePassword() {
         {error && <ErrorNote message={error} />}
         <label className="block text-sm font-medium">
           Current temporary password
-          <input
+          <PasswordInput
             className="input mt-1"
-            type="password"
             autoComplete="current-password"
             placeholder="Enter your current password"
             required
@@ -65,9 +64,8 @@ export default function ChangePassword() {
         </label>
         <label className="block text-sm font-medium">
           New password
-          <input
+          <PasswordInput
             className="input mt-1"
-            type="password"
             autoComplete="new-password"
             placeholder="Create a new password (4 characters minimum)"
             minLength={4}
@@ -79,9 +77,8 @@ export default function ChangePassword() {
         </label>
         <label className="block text-sm font-medium">
           Confirm new password
-          <input
+          <PasswordInput
             className="input mt-1"
-            type="password"
             autoComplete="new-password"
             placeholder="Enter the new password again"
             minLength={4}
