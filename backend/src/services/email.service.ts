@@ -60,6 +60,7 @@ function renderEmail(message: EmailMessage) {
         .email-outer { padding: 16px 8px !important; }
         .email-header, .email-content, .email-footer { padding-left: 20px !important; padding-right: 20px !important; }
         .email-header { padding-top: 18px !important; padding-bottom: 18px !important; }
+        .email-brand-title { font-size: 16px !important; line-height: 1.3 !important; }
         .email-content { padding-top: 24px !important; padding-bottom: 24px !important; }
         .email-title { font-size: 21px !important; line-height: 1.35 !important; }
         .email-cta { box-sizing: border-box !important; max-width: 100% !important; }
@@ -72,9 +73,11 @@ function renderEmail(message: EmailMessage) {
       <tr><td align="center" class="email-outer" style="padding:32px 12px;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
           <tr><td class="email-header" style="padding:22px 28px;border-bottom:1px solid #e5e7eb;">
-            <table role="presentation" cellspacing="0" cellpadding="0"><tr>
-              <td width="42"><img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="SapSMS" style="display:block;width:38px;height:38px;object-fit:contain;"></td>
-              <td style="padding-left:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;color:#17191d;">SapSMS</td>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+              <td width="46" height="46" bgcolor="#ffffff" style="width:46px;height:46px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;text-align:center;vertical-align:middle;">
+                <img src="${escapeHtml(logoUrl)}" width="38" height="38" alt="Saptech School Management System" style="display:block;width:38px;height:38px;margin:0 auto;background-color:#ffffff;object-fit:contain;">
+              </td>
+              <td class="email-brand-title" style="padding-left:12px;font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:#17191d;overflow-wrap:anywhere;">Saptech School Management System</td>
             </tr></table>
           </td></tr>
           <tr><td class="email-content" style="padding:30px 28px;overflow-wrap:anywhere;word-break:break-word;">${message.html}</td></tr>

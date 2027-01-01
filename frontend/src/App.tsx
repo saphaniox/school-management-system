@@ -69,7 +69,7 @@ function ProtectedApp() {
   if (profile.must_change_password) return <ChangePassword />;
   if (profile.role === 'parent' || profile.role === 'student') return (
     <Routes>
-      <Route path="/notifications" element={<NotificationSettings />} />
+      <Route path="/notifications" element={<Navigate to="/" replace />} />
       <Route path="/support-requests" element={<SupportRequests />} />
       <Route path="/messages" element={<Messages />} />
       <Route path="*" element={<StudentPortal />} />
@@ -99,7 +99,7 @@ function ProtectedApp() {
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/settings" element={['school_owner', 'school_admin'].includes(profile.role) ? <Settings /> : <Navigate to="/" replace />} />
         <Route path="/school-data" element={['school_owner', 'school_admin'].includes(profile.role) ? <SchoolData /> : <Navigate to="/" replace />} />
-        <Route path="/notifications" element={<NotificationSettings />} />
+        <Route path="/notifications" element={['school_owner', 'school_admin'].includes(profile.role) ? <NotificationSettings /> : <Navigate to="/" replace />} />
         <Route path="/privacy" element={<PrivacyNotice />} />
         <Route path="/legal/terms" element={<TermsOfService />} />
         <Route path="/support" element={<SupportPage />} />
