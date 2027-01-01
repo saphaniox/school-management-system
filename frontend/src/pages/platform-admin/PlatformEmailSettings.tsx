@@ -90,14 +90,25 @@ export default function PlatformEmailSettingsPage({ admin }: { admin: PlatformAd
               const configured = providerStatus(provider);
               return <div key={provider} className="flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-3 last:border-0 dark:border-slate-800">
                 <div><p className="text-sm font-medium text-slate-800 dark:text-slate-200">{providerNames[provider]}</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{provider === 'resend' ? 'RESEND_API_KEY' : provider === 'brevo' ? 'BREVO_API_KEY' : 'SMTP_HOST and credentials'}</p></div>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${configured ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>{configured ? 'Configured' : 'Not configured'}</span>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${configured ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>{configured ? 'Environment ready' : 'Not set'}</span>
               </div>;
             })}
             <div className="flex items-center justify-between gap-4 border-t border-slate-100 px-4 py-3 dark:border-slate-800">
               <div><p className="text-sm font-medium text-slate-800 dark:text-slate-200">Sender address</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">EMAIL_FROM</p></div>
-              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${settings?.sender_configured ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>{settings?.sender_configured ? 'Configured' : 'Not configured'}</span>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${settings?.sender_configured ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>{settings?.sender_configured ? 'Set' : 'Missing'}</span>
             </div>
           </div>
+          <section aria-labelledby="email-auth-heading" className="rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-900 dark:bg-primary-950/30 sm:p-5">
+            <h2 id="email-auth-heading" className="text-sm font-semibold text-slate-900 dark:text-white">Before sending production email</h2>
+            <ol className="mt-3 list-inside list-decimal space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
+              <li>Use a sender on a domain you own, such as <span className="font-medium">Saptech &lt;accounts@sapsms.com&gt;</span>, and set a monitored reply address.</li>
+              <li>Verify the sending domain separately in every selected provider, including the fallback. Publish the SPF and DKIM records shown by each provider.</li>
+              <li>Keep one SPF record per DNS hostname; combine provider mechanisms only as their setup guides direct. Publish DMARC for the sender domain and align the visible From domain with authenticated SPF or DKIM.</li>
+              <li>Send a test to Gmail and Outlook, then inspect the received message headers for <span className="font-medium">SPF: PASS</span>, <span className="font-medium">DKIM: PASS</span>, and <span className="font-medium">DMARC: PASS</span>.</li>
+              <li>Start with expected account emails and increase volume gradually. Send only messages recipients expect.</li>
+            </ol>
+            <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-400">“Environment ready” only means the backend has the provider key and sender setting. It does not confirm DNS authentication or inbox placement.</p>
+          </section>
           <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">Provider keys and the verified sender address stay in the backend environment. Set them in Dokploy, then return here to select a primary provider and optional fallback. Only superadmins can change this setting.</p>
           {admin.role === 'super_admin' && <div className="flex justify-end"><button type="submit" className="btn-primary" disabled={busy}>{busy && <Spinner />}Save email settings</button></div>}
         </form>
