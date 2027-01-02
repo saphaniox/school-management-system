@@ -1,0 +1,172 @@
+{
+  "/": {
+    "title": "Saptech School Management System | School Management Software",
+    "description": "Saptech School Management System helps schools manage admissions, student records, attendance, exams, fees, library activity, staff, and family communication.",
+    "heading": "Saptech School Management System",
+    "intro": "Bring your school's daily work into one clear view. Manage school records, support staff and families, and keep essential information organized in one place.",
+    "sections": [
+      {
+        "heading": "School administration in one workspace",
+        "paragraphs": [
+          "Manage student records, admissions, staff, classes, school terms, and family portal access from a shared school workspace.",
+          "Give staff access based on their school role, and keep each school's operational records in its own database."
+        ]
+      },
+      {
+        "heading": "Attendance, learning, and progress",
+        "paragraphs": [
+          "Record attendance, exams, marks, timetables, and academic calendar events. Review student history and prepare reports for school use."
+        ]
+      },
+      {
+        "heading": "Fees and school communication",
+        "paragraphs": [
+          "Organize fee structures, invoices, and payment records. Share announcements and communicate with linked families through the school portal."
+        ]
+      }
+    ],
+    "links": [
+      { "href": "/register", "label": "Create a school account" },
+      { "href": "/login", "label": "Sign in" },
+      { "href": "/help", "label": "Read the help guides" },
+      { "href": "/support", "label": "Contact support" }
+    ]
+  },
+  "/help": {
+    "title": "Help and User Guides | Saptech School Management System",
+    "description": "Find practical guides for school setup, student records, admissions, attendance, exams, fees, library, family access, and reports in Sapsms.",
+    "heading": "Help and user guides",
+    "intro": "Practical guidance for setting up a school workspace and using Sapsms for school administration.",
+    "sections": [
+      {
+        "heading": "Getting started and account access",
+        "paragraphs": [
+          "Learn how to create a school account, sign in with a school code, reset a password, and accept a staff or family invitation.",
+          "School directors and administrators can configure school settings, academic terms, classes, subjects, and staff access."
+        ]
+      },
+      {
+        "heading": "Students, admissions, and families",
+        "paragraphs": [
+          "Guides cover student records and history, admissions review, enrollment, student progression, and linking parent or student portal accounts.",
+          "Family portal access is limited to student records linked by the school."
+        ]
+      },
+      {
+        "heading": "Teaching, attendance, and reports",
+        "paragraphs": [
+          "Find help for attendance, exams and marks, calendars, class timetables, fees, invoices, payments, library records, and reports."
+        ]
+      },
+      {
+        "heading": "Need more help?",
+        "paragraphs": [
+          "For student records, account permissions, or school-specific information, contact your school administrator. For Sapsms account or service help, contact support."
+        ]
+      }
+    ],
+    "links": [
+      { "href": "/register", "label": "Create a school account" },
+      { "href": "/login", "label": "Sign in" },
+      { "href": "/support", "label": "Contact support" }
+    ]
+  },
+  "/support": {
+    "title": "Contact Sapsms Support | School Management System",
+    "description": "Contact Sapsms for help with the school management system, account access, setup, and technical issues.",
+    "heading": "Contact support",
+    "intro": "Get help with Sapsms account access, setup, and technical issues.",
+    "sections": [
+      {
+        "heading": "School records and permissions",
+        "paragraphs": [
+          "For school records, access permissions, fee information, or family portal access, contact your school administrator first. They can verify your identity and manage the school's account."
+        ]
+      },
+      {
+        "heading": "Account access",
+        "paragraphs": [
+          "Use Forgot password on the sign-in page to request a reset link. Invitation links expire; ask your school administrator to send another invitation if yours has expired.",
+          "Never send your password or a password reset link to support."
+        ]
+      },
+      {
+        "heading": "Sapsms service support",
+        "paragraphs": [
+          "Email support@saptechug.com for Sapsms service help. Include your school name and school sign-in code, but do not include passwords or sensitive student information."
+        ]
+      }
+    ],
+    "links": [
+      { "href": "/help", "label": "Read the help and user guides" },
+      { "href": "mailto:support@saptechug.com", "label": "Email support@saptechug.com" }
+    ]
+  },
+  "/privacy": {
+    "title": "Privacy Notice | Saptech School Management System",
+    "description": "Read how Saptech School Management System handles school account, student, family, and website information.",
+    "heading": "Privacy notice",
+    "intro": "Sapsms is school management software. Schools decide which student, staff, and family records to enter and which staff accounts can access them. Saptech UG operates Sapsms and stores those records for each school.",
+    "sections": [
+      {
+        "heading": "Information in the service",
+        "paragraphs": [
+          "Depending on how a school uses Sapsms, records can include names, student IDs, contact details, class assignments, attendance, exam results, invoices, payments, announcements, and profile images or documents. Account records include names, email addresses, roles, and password hashes."
+        ]
+      },
+      {
+        "heading": "How information is used",
+        "paragraphs": [
+          "The service uses records to provide school administration features, control access by role, send requested account emails, and maintain audit history. Saptech UG does not sell student or school records."
+        ]
+      },
+      {
+        "heading": "Storage and access",
+        "paragraphs": [
+          "School records are stored in a separate PostgreSQL database for each school. Uploaded files are stored privately and served through authenticated requests. Family portal access is limited to student records linked by a school administrator."
+        ]
+      },
+      {
+        "heading": "Retention and privacy requests",
+        "paragraphs": [
+          "Contact your school administrator about a student or school record, correction, or deletion request. Backups may retain deleted records until they expire under the deployment's backup policy.",
+          "For Sapsms service privacy concerns, email support@saptechug.com."
+        ]
+      }
+    ],
+    "links": [
+      { "href": "/legal/terms", "label": "Terms of service" },
+      { "href": "/support", "label": "Contact support" }
+    ]
+  },
+  "/legal/terms": {
+    "title": "Terms of Service | Saptech School Management System",
+    "description": "Review the terms for using Saptech School Management System and its school, staff, student, and family account features.",
+    "heading": "Terms of service",
+    "intro": "These terms describe use of the Sapsms school management service. By creating or using an account, you agree to use the service for lawful school administration and follow your school's access rules.",
+    "sections": [
+      {
+        "heading": "School accounts and records",
+        "paragraphs": [
+          "The person registering a school must be authorized to create its account. School administrators manage staff access and school records. Schools are responsible for the accuracy of information entered and the authority they have to store and share student, guardian, and staff information."
+        ]
+      },
+      {
+        "heading": "Acceptable use",
+        "paragraphs": [
+          "Do not attempt to access another school's account, bypass permissions, disrupt the service, upload malicious files, or use Sapsms to harass, defraud, or unlawfully disclose information."
+        ]
+      },
+      {
+        "heading": "Availability and support",
+        "paragraphs": [
+          "The service depends on internet access and hosting, database, and email providers. No service can guarantee uninterrupted availability or eliminate every security risk. For Sapsms service help, email support@saptechug.com."
+        ]
+      }
+    ],
+    "links": [
+      { "href": "/privacy", "label": "Privacy notice" },
+      { "href": "/support", "label": "Contact support" }
+    ]
+  }
+}

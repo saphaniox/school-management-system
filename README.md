@@ -181,6 +181,8 @@ The API exposes `/api/health/live` and `/api/health/ready`. Schedule `npm run mo
 
 The frontend uses `https://sapsms.com/` as its canonical public address. After the domain points to Vercel and HTTPS works, add the domain as a Domain property in Google Search Console, verify ownership with its DNS TXT record, and submit `https://sapsms.com/sitemap.xml`. Use URL Inspection to request a crawl of the homepage. The site includes public page titles and descriptions, organization and software structured data, a crawlable sitemap, and a white-backed favicon/PWA icon set. These help search engines understand the site, but do not guarantee indexing or a particular rank; keep the homepage and help guides useful and earn links from real school and education sites.
 
+The frontend build generates crawlable HTML for the homepage, help, support, privacy, and terms pages, including route-specific titles, descriptions, canonicals, and visible page content. Edit `frontend/src/lib/public-seo-pages.json` to update those public-page summaries; the build uses it for the client metadata, static page output, and sitemap. Login, registration, and school workspace routes are intentionally excluded from the sitemap.
+
 To test a completed backup without overwriting production databases, run `ops/restore-drill.sh` from a PostgreSQL tools container with `RESTORE_FROM` and `DATABASE_URL` set. The script restores the registry and every tenant dump into uniquely named temporary databases, checks key tables, extracts uploads into a temporary directory, then removes only databases bearing its generated drill prefix. Keep the provisioner role limited to the backup/restore container and run drills against a staging PostgreSQL server where possible.
 
 ## Checks

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
 import { ThemeProvider } from './lib/theme';
+import publicSeoPages from './lib/public-seo-pages.json';
 import AppLayout from './components/AppLayout';
 import { Spinner } from './components/ui';
 import ToastViewport from './components/ToastViewport';
@@ -41,29 +42,6 @@ const Library = lazy(() => import('./pages/Library'));
 const Admissions = lazy(() => import('./pages/Admissions'));
 const StudentProgression = lazy(() => import('./pages/StudentProgression'));
 const Messages = lazy(() => import('./pages/Messages'));
-
-const publicSeoPages: Record<string, { title: string; description: string }> = {
-  '/': {
-    title: 'Saptech School Management System | School Management Software',
-    description: 'Saptech School Management System helps schools manage admissions, student records, attendance, exams, fees, library activity, staff, and family communication.',
-  },
-  '/help': {
-    title: 'Help and User Guides | Saptech School Management System',
-    description: 'Find practical guides for school setup, student records, admissions, attendance, exams, fees, library, family access, and reports in Sapsms.',
-  },
-  '/support': {
-    title: 'Contact Sapsms Support | School Management System',
-    description: 'Contact Sapsms for help with the school management system, account access, setup, and technical issues.',
-  },
-  '/privacy': {
-    title: 'Privacy Notice | Saptech School Management System',
-    description: 'Read how Saptech School Management System handles school account, student, family, and website information.',
-  },
-  '/legal/terms': {
-    title: 'Terms of Service | Saptech School Management System',
-    description: 'Review the terms for using Saptech School Management System and its school, staff, student, and family account features.',
-  },
-};
 
 function ProtectedApp() {
   const { profile, loading } = useAuth();
@@ -136,11 +114,15 @@ function ProtectedApp() {
 
 function AppRouter() {
   const location = useLocation();
+  const pathname = location.pathname === '/'
+    ? '/'
+    : location.pathname.replace(/\/+$/, '');
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [location.pathname]);
   useEffect(() => {
-    const page = publicSeoPages[location.pathname];
+    const page = Object.entries(publicSeoPages)
+      .find(([publicPath]) => publicPath === pathname)?.[1];
     const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (robots) robots.content = page ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
     document.title = page?.title ?? 'Saptech School Management System';
@@ -152,7 +134,7 @@ function AppRouter() {
         canonical.rel = 'canonical';
         document.head.append(canonical);
       }
-      canonical.href = new URL(location.pathname, window.location.origin).href;
+      canonical.href = new URL(pathname, window.location.origin).href;
     } else canonical?.remove();
 
     if (!page) return;
@@ -163,17 +145,17 @@ function AppRouter() {
     const socialDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
     if (socialDescription) socialDescription.content = page.description;
     const socialUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (socialUrl) socialUrl.content = new URL(location.pathname, window.location.origin).href;
+    if (socialUrl) socialUrl.content = new URL(pathname, window.location.origin).href;
     const twitterTitle = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
     if (twitterTitle) twitterTitle.content = page.title;
     const twitterDescription = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
     if (twitterDescription) twitterDescription.content = page.description;
-  }, [location.pathname]);
-  if (location.pathname.startsWith('/platform')) return <PlatformAdminApp />;
-  if (location.pathname === '/accept-invitation') return <AcceptInvitation />;
-  if (location.pathname === '/accept-portal-invitation') return <AcceptPortalInvitation />;
-  if (location.pathname.startsWith('/newsletter/')) return <NewsletterAction />;
-  if (location.pathname === '/help') return <HelpPage />;
+  }, [location.pathname, pathname]);
+  if (pathname.startsWith('/platform')) return <PlatformAdminApp />;
+  if (pathname === '/accept-invitation') return <AcceptInvitation />;
+  if (pathname === '/accept-portal-invitation') return <AcceptPortalInvitation />;
+  if (pathname.startsWith('/newsletter/')) return <NewsletterAction />;
+  if (pathname === '/help') return <HelpPage />;
   return <ProtectedApp />;
 }
 
